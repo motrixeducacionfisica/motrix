@@ -1,0 +1,379 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#081d39">
+<title>MOTRIX - Educación Física</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#f5f8fc;
+  color:#081d39;
+}
+header{
+  background:white;
+  padding:22px;
+  text-align:center;
+  border-bottom:1px solid #e2e8f0;
+}
+.logo{
+  font-size:36px;
+  font-weight:900;
+  font-style:italic;
+  letter-spacing:2px;
+}
+.logo span{color:#ff8c22}
+.subtitle{
+  color:#1677ff;
+  font-size:12px;
+  font-weight:bold;
+  letter-spacing:3px;
+}
+main{
+  max-width:650px;
+  margin:auto;
+  padding:20px 18px 110px;
+}
+.hero{
+  text-align:center;
+  padding:25px 0;
+}
+.avatar{
+  width:125px;
+  height:125px;
+  margin:auto;
+  background:#e0efff;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  font-size:70px;
+}
+h1{
+  font-size:35px;
+  margin:20px 0 10px;
+}
+h1 span{color:#1677ff}
+p{line-height:1.6;color:#64748b}
+.module{
+  width:100%;
+  display:flex;
+  align-items:center;
+  text-align:left;
+  background:white;
+  border:1px solid #dce4ef;
+  border-radius:18px;
+  padding:18px;
+  margin:14px 0;
+  box-shadow:0 4px 0 #dce4ef;
+  cursor:pointer;
+  color:#081d39;
+}
+.icon{
+  font-size:30px;
+  margin-right:15px;
+}
+.module strong{font-size:17px}
+.module small{
+  display:block;
+  margin-top:6px;
+  color:#64748b;
+  font-size:13px;
+}
+.arrow{margin-left:auto;font-size:22px}
+nav{
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  background:#081d39;
+  display:flex;
+  justify-content:space-around;
+  padding:15px 4px;
+}
+nav button{
+  border:0;
+  background:none;
+  color:white;
+  font-size:12px;
+  cursor:pointer;
+}
+nav span{
+  display:block;
+  font-size:23px;
+  margin-bottom:5px;
+}
+.action{
+  background:#1677ff;
+  color:white;
+  border:0;
+  border-radius:12px;
+  padding:15px;
+  margin:8px 0;
+  width:100%;
+  font-size:16px;
+  cursor:pointer;
+}
+.panel{
+  background:white;
+  padding:20px;
+  border-radius:18px;
+  margin:15px 0;
+  border:1px solid #dce4ef;
+}
+input{
+  width:100%;
+  padding:16px;
+  border:1px solid #cbd5e1;
+  border-radius:14px;
+  font-size:16px;
+}
+footer{
+  text-align:center;
+  color:#64748b;
+  font-size:12px;
+  margin-top:25px;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">MOTRI<span>X</span></div>
+  <div class="subtitle">EDUCACIÓN FÍSICA</div>
+</header>
+
+<main id="contenido"></main>
+
+<nav>
+  <button onclick="inicio()">
+    <span>⌂</span>Inicio
+  </button>
+  <button onclick="abrir('temas')">
+    <span>📚</span>Estudiar
+  </button>
+  <button onclick="simulacro()">
+    <span>⚡</span>Entrenar
+  </button>
+  <button onclick="progreso()">
+    <span>📊</span>Progreso
+  </button>
+  <button onclick="abrir('mas')">
+    <span>☰</span>Más
+  </button>
+</nav>
+
+<script>
+const pantalla=document.getElementById("contenido");
+
+const temas=[
+"Motricidad y habilidades motrices",
+"Corporeidad y esquema corporal",
+"Coordinación y equilibrio",
+"Expresión corporal",
+"Capacidades físicas",
+"Sistemas energéticos",
+"Condición física y salud",
+"Primeros auxilios",
+"Juegos y deportes",
+"Técnica, táctica y estrategia",
+"Evaluación formativa",
+"DUA e inclusión"
+];
+
+function modulo(icono,titulo,descripcion,accion){
+return `<button class="module" onclick="${accion}">
+<span class="icon">${icono}</span>
+<div><strong>${titulo}</strong>
+<small>${descripcion}</small></div>
+<span class="arrow">›</span>
+</button>`;
+}
+
+function inicio(){
+pantalla.innerHTML=`
+<section class="hero">
+<div class="avatar">👨‍🏫</div>
+<h1>¿Qué aprenderemos <span>hoy?</span></h1>
+<p>El conocimiento también se entrena.</p>
+</section>
+${modulo("📚","Quiero aprender un tema",
+"Videos y conocimientos disciplinares","abrir('temas')")}
+${modulo("⚡","Quiero ponerme a prueba",
+"Preguntas y simulacros","simulacro()")}
+${modulo("🧠","Quiero memorizar y repasar",
+"Mnemotecnias y cartillas","abrir('memoria')")}
+${modulo("📄","Biblioteca digital",
+"Documentos PDF y recursos","abrir('biblioteca')")}
+${modulo("🏆","Exámenes anteriores",
+"Nombramiento, Ascenso y Contratación","abrir('examenes')")}
+<input id="buscador" placeholder="Escribe un tema..."
+oninput="buscar(this.value)">
+<div id="resultados"></div>
+<footer>MOTRIX · Educación Física · Profe JM</footer>`;
+}
+
+function buscar(texto){
+document.getElementById("resultados").innerHTML=
+texto.trim()?temas.filter(t=>
+t.toLowerCase().includes(texto.toLowerCase()))
+.map(t=>`<div class="panel">${t}</div>`).join(""):"";
+}
+
+function abrir(tipo){
+let contenido="";
+if(tipo==="temas"){
+contenido="<h2>Aprende un tema</h2>"+
+temas.map(t=>`<div class="panel"><b>${t}</b>
+<p>Videos y materiales pendientes de incorporar.</p>
+</div>`).join("");
+}
+if(tipo==="memoria"){
+contenido=`<h2>Mnemotecnias</h2>
+<div class="panel">
+<h3>FReVeFle</h3>
+<p>Capacidades físicas</p>
+<details><summary>Revelar significado</summary>
+<p>Fuerza, Resistencia, Velocidad y Flexibilidad.</p>
+</details></div>
+<div class="panel">
+<h3>LoNoMa</h3>
+<p>Habilidades motrices</p>
+<details><summary>Revelar significado</summary>
+<p>Locomotoras, No locomotoras y Manipulativas.</p>
+</details></div>
+<div class="panel">
+<h3>ExProInter</h3>
+<p>Tipos de sensaciones</p>
+<details><summary>Revelar significado</summary>
+<p>Exteroceptivas, Propioceptivas e Interoceptivas.</p>
+</details></div>`;
+}
+if(tipo==="biblioteca"){
+contenido=`<h2>Biblioteca digital</h2>
+<div class="panel">
+<h3>Documentos oficiales MINEDU</h3>
+<a href="https://evaluaciondocente.perueduca.pe/"
+target="_blank" rel="noopener">Portal de Evaluación Docente</a>
+</div>
+<p>Próximamente incorporaremos nuestra colección de PDF.</p>`;
+}
+if(tipo==="examenes"){
+contenido=`<h2>Exámenes anteriores</h2>
+<div class="panel">Nombramiento docente</div>
+<div class="panel">Ascenso de escala</div>
+<div class="panel">Contratación docente</div>
+<p>Repositorio de exámenes pendiente de incorporar.</p>`;
+}
+if(tipo==="mas"){
+contenido=`<h2>Acerca de MOTRIX</h2>
+<div class="panel">
+<h3>MOTRIX - Educación Física</h3>
+<p>Plataforma educativa para docentes del Perú.</p>
+<p>El conocimiento también se entrena.</p>
+<p>Proyecto del profesor JM.</p>
+</div>`;
+}
+pantalla.innerHTML=contenido+
+`<button class="action" onclick="inicio()">Volver al inicio</button>`;
+window.scrollTo(0,0);
+}
+
+const preguntas=[
+{
+p:"¿Cuál es una capacidad curricular de Educación Física?",
+a:["Fuerza","Comprende su cuerpo","Velocidad"],
+r:1,
+e:"Comprende su cuerpo es una capacidad curricular. Fuerza y velocidad son conocimientos disciplinares."
+},
+{
+p:"¿Qué sensación permite reconocer la posición del cuerpo sin observarlo?",
+a:["Propioceptiva","Exteroceptiva","Interoceptiva"],
+r:0,
+e:"La propiocepción informa sobre la posición y movimiento corporal."
+},
+{
+p:"¿Qué competencia se relaciona principalmente con la regulación saludable del esfuerzo físico?",
+a:["Interactúa a través de sus habilidades sociomotrices","Asume una vida saludable","Se desenvuelve de manera autónoma a través de su motricidad"],
+r:1,
+e:"Regular el esfuerzo contribuye a incorporar prácticas saludables."
+}
+];
+
+let actual=0,aciertos=0,bloqueado=false;
+
+function simulacro(){
+actual=0;
+aciertos=0;
+mostrarPregunta();
+}
+
+function mostrarPregunta(){
+bloqueado=false;
+const q=preguntas[actual];
+pantalla.innerHTML=`
+<h2>Entrenamiento MOTRIX</h2>
+<p>Pregunta ${actual+1} de ${preguntas.length}</p>
+<div class="panel">
+<h3>${q.p}</h3>
+${q.a.map((a,i)=>`<button class="module"
+onclick="responder(${i})">${a}</button>`).join("")}
+<div id="respuesta"></div>
+</div>`;
+}
+
+function responder(i){
+if(bloqueado)return;
+bloqueado=true;
+const q=preguntas[actual];
+if(i===q.r)aciertos++;
+document.getElementById("respuesta").innerHTML=`
+<h3 style="color:${i===q.r?"green":"red"}">
+${i===q.r?"¡Correcto!":"Respuesta incorrecta"}
+</h3>
+<b>${q.a[q.r]}</b>
+<p>${q.e}</p>
+<button class="action" onclick="siguiente()">Continuar</button>`;
+}
+
+function siguiente(){
+actual++;
+if(actual<preguntas.length){
+mostrarPregunta();
+}else{
+const nota=Math.round(aciertos/preguntas.length*100);
+try{
+localStorage.setItem("motrixResultado",nota);
+}catch(e){}
+pantalla.innerHTML=`
+<div class="hero">
+<div style="font-size:70px">🏆</div>
+<h1>${nota}%</h1>
+<h2>Entrenamiento completado</h2>
+<p>${aciertos} de ${preguntas.length} respuestas correctas.</p>
+<button class="action" onclick="simulacro()">Volver a practicar</button>
+<button class="action" onclick="inicio()">Inicio</button>
+</div>`;
+}
+}
+
+function progreso(){
+let nota=null;
+try{nota=localStorage.getItem("motrixResultado")}catch(e){}
+pantalla.innerHTML=`
+<h2>Mi progreso</h2>
+<div class="panel">
+<h3>Último entrenamiento</h3>
+<h1>${nota===null?"Sin resultados":nota+"%"}</h1>
+<p>Tu progreso se guarda en este dispositivo.</p>
+</div>
+<button class="action" onclick="simulacro()">Entrenar ahora</button>`;
+}
+
+inicio();
+</script>
+</body>
+</html>
