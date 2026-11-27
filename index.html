@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#081d39">
 <title>MOTRIX - Educación Física</title>
+<meta name="author" content="Olger Jhohan Manrique Retamoso">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="MOTRIX Educación Física">
 <meta property="og:title" content="MOTRIX - ¡Únete a nuestra comunidad de aprendizaje!">
@@ -191,6 +192,24 @@ main{padding:10px 12px 88px}.hero{margin-bottom:9px}
 nav{padding:5px 4px calc(5px + env(safe-area-inset-bottom));border-radius:15px 15px 0 0}nav svg{width:22px;height:22px}nav span{margin-bottom:2px}
 footer{margin-top:12px}
 }
+
+/* Ajuste móvil final: conservar lectura y área táctil */
+@media(max-width:599px){
+header{padding:4px 12px}.brand{height:45px;width:min(156px,60vw)}
+main{padding:8px 12px calc(76px + env(safe-area-inset-bottom))}
+.hero{margin-bottom:6px}.welcome{min-height:100px;padding:3px 9px 0;border-radius:14px}
+.portrait{height:105px;width:30%}.welcome-copy{padding:4px 0 6px}
+.welcome h1{font-size:clamp(16px,4.5vw,23px)}.welcome p{font-size:12px;margin-top:4px}
+.author{padding:4px 0 0}.author p{line-height:1.15;margin:0!important}.author strong{line-height:1.2}
+#buscador{padding:6px 10px;min-height:36px;font-size:16px}
+.home-modules .module{min-height:49px;padding:5px 8px;margin:5px 0;gap:8px;border-radius:12px}
+.home-modules .icon{flex-basis:34px;height:34px;border-radius:9px}.home-modules .icon svg{width:21px;height:21px}
+.home-modules .module strong{font-size:14px;line-height:1.2}.home-modules .module small{font-size:11px;line-height:1.2;margin-top:2px}
+nav{padding:4px 4px calc(8px + env(safe-area-inset-bottom))}nav button{min-height:44px;padding:2px 0}nav svg{width:20px;height:20px}
+footer{margin-top:8px}
+}
+.author strong{color:#0756ad!important}
+@media(max-width:599px){.author strong{font-size:13px!important}.author p{font-size:11px!important}}
 </style>
 </head>
 <body>
@@ -253,7 +272,7 @@ pantalla.innerHTML=`
 
 <div class="author">
   <p style="font-size:12px; margin:0;">
-    Creado por:
+    Autor y creador:
   </p>
   <p style="font-size:14px; color:#081d39; margin:4px 0;">
     Profesor de Educación Física
@@ -284,11 +303,12 @@ ${modulo('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-widt
 <footer>
   © 2026 MOTRIX - Educación Física
   <br>
-  Creado por el Profesor de Educación Física
+  Autor y creador: Profesor de Educación Física
   <br>
   <strong>Olger Jhohan Manrique Retamoso</strong>
   <br>
-  Arequipa - Perú
+  Arequipa - Perú<br>
+  Todos los derechos reservados.
 </footer>`;
 }
 
@@ -351,7 +371,7 @@ contenido=`<h2>Acerca de MOTRIX</h2>
 <h3>MOTRIX - Educación Física</h3>
 <p>Plataforma educativa para docentes del Perú.</p>
 <p>El conocimiento también se entrena.</p>
-<p>Proyecto del profesor JM.</p>
+<p><b>Autor y creador</b><br>Profesor de Educación Física<br><strong>Olger Jhohan Manrique Retamoso</strong><br>Arequipa – Perú</p><p>© 2026 MOTRIX – Educación Física. Todos los derechos reservados.</p>
 </div>`;
 }
 pantalla.innerHTML=contenido+
