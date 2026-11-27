@@ -198,7 +198,20 @@ pantalla.innerHTML=`
 <section class="hero">
 <div class="avatar">👨‍🏫</div>
 <h1>¿Qué aprenderemos <span>hoy?</span></h1>
+
 <p>El conocimiento también se entrena.</p>
+
+<div style="text-align:center; margin-top:18px;">
+  <p style="font-size:12px; margin:0;">
+    Creado por:
+  </p>
+  <p style="font-size:14px; color:#081d39; margin:4px 0;">
+    Profesor de Educación Física
+  </p>
+  <strong style="font-size:16px; color:#1677ff;">
+    Olger Jhohan Manrique Retamoso
+  </strong>
+</div>
 </section>
 ${modulo("📚","Quiero aprender un tema",
 "Videos y conocimientos disciplinares","abrir('temas')")}
@@ -213,7 +226,16 @@ ${modulo("🏆","Exámenes anteriores",
 <input id="buscador" placeholder="Escribe un tema..."
 oninput="buscar(this.value)">
 <div id="resultados"></div>
-<footer>MOTRIX · Educación Física · Profe JM</footer>`;
+
+<footer>
+  © 2026 MOTRIX - Educación Física
+  <br>
+  Creado por el Profesor de Educación Física
+  <br>
+  <strong>Olger Jhohan Manrique Retamoso</strong>
+  <br>
+  Arequipa - Perú
+</footer>
 }
 
 function buscar(texto){
