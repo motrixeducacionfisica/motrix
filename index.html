@@ -149,32 +149,54 @@ footer{
   font-size:12px;
   margin-top:25px;
 }
+
+/* Renovación visual MOTRIX */
+body{font-family:system-ui,Arial,sans-serif;background:#f3f7fc}
+header{padding:10px 16px;box-shadow:0 2px 12px #081d3910}
+.brand{display:block;width:min(260px,75vw);height:76px;object-fit:contain;margin:auto}
+main{max-width:760px;padding:14px 14px 105px}
+.hero{padding:0;margin:0 0 16px}
+.welcome{display:flex;align-items:center;overflow:hidden;min-height:190px;border-radius:22px;background:linear-gradient(135deg,#081d39,#124d88);position:relative;text-align:left;padding:12px 12px 0;gap:8px}
+.portrait{width:43%;height:220px;object-fit:contain;object-position:bottom;align-self:flex-end}
+.welcome-copy{flex:1;min-width:0;padding:10px 0 16px}
+.welcome h1{font-size:clamp(22px,5.4vw,38px);line-height:1.12;margin:0;color:white;letter-spacing:-.7px}
+.welcome h1 span{color:#ff9c32}.welcome p{color:#e2efff;font-size:14px;line-height:1.4;margin:12px 0 0}
+.author{padding:10px 5px 0}.author strong{display:block;font-size:14px!important}
+.module{gap:12px;padding:13px 12px;margin:10px 0;border-radius:15px;box-shadow:0 3px 10px #081d390b;min-height:70px;font:inherit}
+.module>div{flex:1;min-width:0}.module strong{font-size:15px;line-height:1.25}.module small{font-size:12px;line-height:1.35;margin-top:4px}.module .arrow{font-size:26px}
+.module .icon{display:grid;place-items:center;flex:0 0 48px;height:48px;border-radius:13px;color:white;background:linear-gradient(135deg,#19a3ef,#0756ad);margin:0}
+.module .icon svg{width:27px;height:27px}.hero+.module{border-color:#8ac9ff}.hero+.module+.module{border-color:#ffbd80}.hero+.module+.module .icon{background:linear-gradient(135deg,#ffb126,#f46b08)}
+.hero+.module+.module+.module{border-color:#c8a5ff}.hero+.module+.module+.module .icon{background:linear-gradient(135deg,#a66bf4,#6431b0)}
+.hero+.module+.module+.module+.module{border-color:#8ad7d5}.hero+.module+.module+.module+.module .icon{background:linear-gradient(135deg,#16a9a5,#087a89)}
+.hero+.module+.module+.module+.module+.module{border-color:#90d6a2}.hero+.module+.module+.module+.module+.module .icon{background:linear-gradient(135deg,#22b65c,#087b3a)}
+nav{z-index:10;padding:10px 4px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -3px 16px #081d3920;border-radius:20px 20px 0 0}
+nav button{flex:1;padding:4px 0;font:inherit;font-size:11px}nav span{margin:0 auto 4px}nav svg{width:24px;height:24px;display:block;margin:auto}nav button.active{color:#ffb900;font-weight:700}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #ff9c32;outline-offset:2px}
+@media(min-width:600px){.portrait{height:270px}.welcome{padding:16px 30px 0}.welcome p{font-size:18px}.module strong{font-size:17px}.module small{font-size:14px}}
+
 </style>
 </head>
 <body>
 
-<header>
-  <div class="logo">MOTRI<span>X</span></div>
-  <div class="subtitle">EDUCACIÓN FÍSICA</div>
-</header>
+<header><a href="./" aria-label="MOTRIX Inicio"><img class="brand" src="logo-motrix.png" alt="MOTRIX Educación Física"></a></header>
 
 <main id="contenido"></main>
 
 <nav>
   <button onclick="inicio()">
-    <span>⌂</span>Inicio
+    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v11h-6v-7H9v7H3z"/></svg></span>Inicio
   </button>
   <button onclick="abrir('temas')">
-    <span>📚</span>Estudiar
+    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v14M3 4c4-1 7 0 9 3 2-3 5-4 9-3v15c-4-1-7 0-9 2-2-2-5-3-9-2z"/></svg></span>Estudiar
   </button>
   <button onclick="simulacro()">
-    <span>⚡</span>Entrenar
+    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-12h-7z"/></svg></span>Entrenar
   </button>
   <button onclick="progreso()">
-    <span>📊</span>Progreso
+    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20v-6h4v6zm6 0V9h4v11zm6 0V4h4v16z"/></svg></span>Progreso
   </button>
   <button onclick="abrir('mas')">
-    <span>☰</span>Más
+    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>Más
   </button>
 </nav>
 
@@ -205,15 +227,14 @@ return `<button class="module" onclick="${accion}">
 </button>`;
 }
 
+function marcarNav(i){document.querySelectorAll("nav button").forEach((b,j)=>{b.classList.toggle("active",i===j);if(i===j)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});}
 function inicio(){
+marcarNav(0);window.scrollTo(0,0);
 pantalla.innerHTML=`
 <section class="hero">
-<div class="avatar">👨‍🏫</div>
-<h1>¿Qué aprenderemos <span>hoy?</span></h1>
+<div class="welcome"><img class="portrait" src="profesor-jm.png" alt="Profesor JM"><div class="welcome-copy"><h1>¿Qué aprenderemos <span>hoy?</span></h1><p>El conocimiento también se entrena.</p></div></div>
 
-<p>El conocimiento también se entrena.</p>
-
-<div style="text-align:center; margin-top:18px;">
+<div class="author">
   <p style="font-size:12px; margin:0;">
     Creado por:
   </p>
@@ -225,15 +246,15 @@ pantalla.innerHTML=`
   </strong>
 </div>
 </section>
-${modulo("📚","Quiero aprender un tema",
+${modulo('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v14M3 4c4-1 7 0 9 3 2-3 5-4 9-3v15c-4-1-7 0-9 2-2-2-5-3-9-2z"/></svg>',"Quiero aprender un tema",
 "Videos y conocimientos disciplinares","abrir('temas')")}
-${modulo("⚡","Quiero ponerme a prueba",
+${modulo('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-12h-7z"/></svg>',"Quiero ponerme a prueba",
 "Preguntas y simulacros","simulacro()")}
-${modulo("🧠","Quiero memorizar y repasar",
+${modulo('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5c-4-5-10 0-8 5-4 3-1 9 3 8 0 5 5 4 5 0V5zm0 0c4-5 10 0 8 5 4 3 1 9-3 8 0 5-5 4-5 0M5 10l3 2m11-2-3 2"/></svg>',"Quiero memorizar y repasar",
 "Mnemotecnias y cartillas","abrir('memoria')")}
-${modulo("📄","Biblioteca digital",
+${modulo('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l5 5v13H6zM14 3v6h5M9 13h7m-7 4h7"/></svg>',"Biblioteca digital",
 "Documentos PDF y recursos","abrir('biblioteca')")}
-${modulo("🏆","Exámenes anteriores",
+${modulo('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 5V3h6v2m-6 8 2 2 4-4"/></svg>',"Exámenes anteriores",
 "Nombramiento, Ascenso y Contratación","abrir('examenes')")}
 <input id="buscador" placeholder="Escribe un tema..."
 oninput="buscar(this.value)">
@@ -259,6 +280,7 @@ t.toLowerCase().includes(texto.toLowerCase()))
 }
 
 function abrir(tipo){
+marcarNav(tipo==="temas"?1:4);
 let contenido="";
 if(tipo==="temas"){
 contenido="<h2>Aprende un tema</h2>"+
@@ -341,6 +363,7 @@ e:"Regular el esfuerzo contribuye a incorporar prácticas saludables."
 let actual=0,aciertos=0,bloqueado=false;
 
 function simulacro(){
+marcarNav(2);window.scrollTo(0,0);
 actual=0;
 aciertos=0;
 mostrarPregunta();
@@ -396,6 +419,7 @@ pantalla.innerHTML=`
 }
 
 function progreso(){
+marcarNav(3);window.scrollTo(0,0);
 let nota=null;
 try{nota=localStorage.getItem("motrixResultado")}catch(e){}
 pantalla.innerHTML=`
