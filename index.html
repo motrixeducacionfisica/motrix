@@ -210,6 +210,24 @@ footer{margin-top:8px}
 }
 .author strong{color:#0756ad!important}
 @media(max-width:599px){.author strong{font-size:13px!important}.author p{font-size:11px!important}}
+
+/* V9: identidad integrada y navegación sin superposición */
+body.home-page header{display:none}
+main{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+.home-hero{background:linear-gradient(135deg,#081d39,#124d88);border-radius:16px;overflow:hidden;margin-bottom:8px;padding:7px 10px}
+.home-hero .welcome{background:none;min-height:0;padding:0;gap:8px;border-radius:0}
+.home-hero .portrait{width:30%;height:142px;object-fit:contain;align-self:center}
+.home-hero .welcome-copy{padding:0;display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+.hero-brand{display:block;width:min(100%,180px);height:48px;object-fit:contain;background:#fff;border-radius:8px;padding:3px 7px}
+.home-hero h1{font-size:clamp(17px,4.6vw,28px);line-height:1.12;margin:0}
+.home-hero .welcome p{font-size:12px;margin:0;line-height:1.3}
+.home-hero .author{border-top:1px solid #ffffff30;margin-top:4px;padding:5px 0 1px;text-align:center}
+.home-hero .author p{color:#e2efff;font-size:11px!important;margin:0;line-height:1.2}
+.home-hero .author strong{color:#ffb45f!important;font-size:13px!important;line-height:1.3}
+.home-modules .module{min-height:48px;margin:5px 0;padding:5px 8px}
+#buscador{min-height:40px;padding:7px 10px}
+@media(min-width:600px){.home-hero .portrait{height:185px}.hero-brand{height:64px;width:230px}.home-hero .welcome p{font-size:16px}.home-hero{padding:12px 20px}}
+@media(max-width:599px){main{padding:8px 10px calc(86px + env(safe-area-inset-bottom))}.home-hero .portrait{height:112px}.hero-brand{height:38px;width:145px}.home-hero .welcome-copy{gap:3px}.home-hero .welcome p{font-size:11px}.home-hero .author strong{font-size:12px!important}footer{font-size:10px;line-height:1.3}}
 </style>
 </head>
 <body>
@@ -263,24 +281,13 @@ return `<button class="module" onclick="${accion}">
 </button>`;
 }
 
-function marcarNav(i){document.querySelectorAll("nav button").forEach((b,j)=>{b.classList.toggle("active",i===j);if(i===j)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});}
+function marcarNav(i){if(i!==0)document.body.classList.remove("home-page");document.querySelectorAll("nav button").forEach((b,j)=>{b.classList.toggle("active",i===j);if(i===j)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});}
 function inicio(){
-marcarNav(0);window.scrollTo(0,0);
+document.body.classList.add("home-page");marcarNav(0);window.scrollTo(0,0);
 pantalla.innerHTML=`
-<section class="hero">
-<div class="welcome"><img class="portrait" src="profesor-jm.png" alt="Profesor JM"><div class="welcome-copy"><h1>¿Qué aprenderemos <span>hoy?</span></h1><p>El conocimiento también se entrena.</p></div></div>
-
-<div class="author">
-  <p style="font-size:12px; margin:0;">
-    Autor y creador:
-  </p>
-  <p style="font-size:14px; color:#081d39; margin:4px 0;">
-    Profesor de Educación Física
-  </p>
-  <strong style="font-size:16px; color:#1677ff;">
-    Olger Jhohan Manrique Retamoso
-  </strong>
-</div>
+<section class="hero home-hero">
+<div class="welcome"><img class="portrait" src="profesor-jm.png" alt="Profesor JM"><div class="welcome-copy"><img class="hero-brand" src="logo-motrix.png" alt="MOTRIX Educación Física"><h1>¿Qué aprenderemos <span>hoy?</span></h1><p>El conocimiento también se entrena.</p></div></div>
+<div class="author"><p>Autor y creador · Profesor de Educación Física</p><strong>Olger Jhohan Manrique Retamoso</strong></div>
 </section>
 <input id="buscador" placeholder="Escribe un tema..."
 oninput="buscar(this.value)">
