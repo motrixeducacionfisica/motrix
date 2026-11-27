@@ -263,6 +263,21 @@ body.home-page{background:radial-gradient(ellipse at 0% 20%,#c4e9ff,transparent 
 .home-modules>.module:nth-child(5){background:linear-gradient(110deg,#218300,#006a2b)}
 .credit{margin:9px 0 0;line-height:1.45;font-size:12px;color:#081d39;text-align:center}.credit strong{display:block;background:#fff0d8;color:#963800;border-radius:12px;padding:3px 5px;font-size:12px}
 @media(min-width:600px){.sport-banner{max-height:300px;object-fit:contain}.credit{font-size:14px}.credit strong{font-size:14px}}
+
+/* V12: distribución adaptable al alto disponible, sin recortar contenido */
+@media(max-width:599px){
+ body.home-page #contenido{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;gap:clamp(7px,1.2dvh,13px);padding:8px 10px calc(67px + env(safe-area-inset-bottom));}
+ body.home-page .home-hero{margin:0;flex-shrink:0;}
+ body.home-page .sport-banner{aspect-ratio:auto;height:auto;}
+ body.home-page .search-wrap{flex-shrink:0;}
+ body.home-page #buscador{min-height:44px;}
+ body.home-page #resultados:empty{display:none;}
+ body.home-page .sport-heading{margin:0 auto;padding:6px 12px;flex-shrink:0;}
+ body.home-page .home-modules{display:flex;flex-direction:column;flex:1 0 auto;gap:clamp(7px,1.1dvh,12px);}
+ body.home-page .home-modules>.module{flex:1 0 auto;min-height:54px;margin:0;padding:7px 9px;}
+ body.home-page .home-modules .icon{flex-basis:36px;height:36px;}
+ body.home-page .credit{margin:0;flex-shrink:0;padding:0 0 3px;}
+}
 </style>
 </head>
 <body>
