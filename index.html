@@ -284,6 +284,7 @@ body.home-page{background:radial-gradient(ellipse at 0% 20%,#c4e9ff,transparent 
 #iaRespuesta h3{font-size:1.12em;color:#0755a5;margin:1.25em 0 .45em;border-left:3px solid #ff8c22;padding-left:10px;line-height:1.4}
 #iaRespuesta p{margin:.65em 0;color:inherit}#iaRespuesta strong{color:#102b49}#iaRespuesta ul,#iaRespuesta ol{padding-left:1.5em;margin:.65em 0}#iaRespuesta li{margin:.35em 0}#iaRespuesta hr{border:0;border-top:1px solid #dbe5ef;margin:1.2em 0}#iaRespuesta blockquote{margin:.8em 0;padding:10px 12px;background:#eef5ff;border-left:3px solid #1677ff}#iaRespuesta .ia-table-wrap{overflow-x:auto;max-width:100%;margin:1em 0}#iaRespuesta table{border-collapse:collapse;width:100%;font-size:.9em}#iaRespuesta th,#iaRespuesta td{border:1px solid #dbe5ef;padding:8px;text-align:left;vertical-align:top}#iaRespuesta th{background:#e5effb;color:#081d39}#iaRespuesta code{background:#eef3f8;padding:2px 4px;border-radius:3px}
 </style>
+<style>.motrix-quiz{border:1px solid #c8d8eb;border-radius:14px;padding:14px;margin:16px 0;background:#f8fbff}.motrix-quiz fieldset{border:0;padding:0;margin:12px 0;min-width:0}.motrix-quiz legend{font-weight:600;margin-bottom:8px}.motrix-quiz label{display:flex;align-items:flex-start;gap:9px;border:1px solid #b8cce2;border-radius:9px;padding:10px;margin:8px 0;background:white;cursor:pointer}.motrix-quiz input{width:auto;flex:none;margin-top:4px;accent-color:#1677ff}.motrix-quiz button{width:100%;margin:6px 0}.motrix-quiz button:disabled{opacity:.55}.motrix-quiz .quiz-ok{background:#e4f6e9;border-color:#278344}.motrix-quiz .quiz-bad{background:#fff0ee;border-color:#bc3b36}.motrix-quiz [hidden]{display:none!important}</style>
 </head>
 <body>
 
@@ -433,85 +434,15 @@ pantalla.innerHTML=flecha+contenido+
 window.scrollTo(0,0);
 }
 
-const preguntas=[
-{
-p:"¿Cuál es una capacidad curricular de Educación Física?",
-a:["Fuerza","Comprende su cuerpo","Velocidad"],
-r:1,
-e:"Comprende su cuerpo es una capacidad curricular. Fuerza y velocidad son conocimientos disciplinares."
-},
-{
-p:"¿Qué sensación permite reconocer la posición del cuerpo sin observarlo?",
-a:["Propioceptiva","Exteroceptiva","Interoceptiva"],
-r:0,
-e:"La propiocepción informa sobre la posición y movimiento corporal."
-},
-{
-p:"¿Qué competencia se relaciona principalmente con la regulación saludable del esfuerzo físico?",
-a:["Interactúa a través de sus habilidades sociomotrices","Asume una vida saludable","Se desenvuelve de manera autónoma a través de su motricidad"],
-r:1,
-e:"Regular el esfuerzo contribuye a incorporar prácticas saludables."
-}
-];
-
-let actual=0,aciertos=0,bloqueado=false;
-
-function renderSimulacro(){
-marcarNav(2);window.scrollTo(0,0);
-actual=0;
-aciertos=0;
-mostrarPregunta();
-}
-
-function mostrarPregunta(){
-bloqueado=false;
-const q=preguntas[actual];
-pantalla.innerHTML=`
-${flecha}<h2>Entrenamiento MOTRIX</h2>
-<p>Pregunta ${actual+1} de ${preguntas.length}</p>
-<div class="panel">
-<h3>${q.p}</h3>
-${q.a.map((a,i)=>`<button class="module"
-onclick="responder(${i})">${a}</button>`).join("")}
-<div id="respuesta"></div>
-</div>`;
-}
-
-function responder(i){
-if(bloqueado)return;
-bloqueado=true;
-const q=preguntas[actual];
-if(i===q.r)aciertos++;
-document.getElementById("respuesta").innerHTML=`
-<h3 style="color:${i===q.r?"green":"red"}">
-${i===q.r?"¡Correcto!":"Respuesta incorrecta"}
-</h3>
-<b>${q.a[q.r]}</b>
-<p>${q.e}</p>
-<button class="action" onclick="siguiente()">Continuar</button>`;
-}
-
-function siguiente(){
-actual++;
-if(actual<preguntas.length){
-mostrarPregunta();
-}else{
-enCurso=false;
-const nota=Math.round(aciertos/preguntas.length*100);
-try{
-localStorage.setItem("motrixResultado",nota);
-}catch(e){}
-pantalla.innerHTML=`
-<div class="hero">
-<div style="font-size:70px">🏆</div>
-<h1>${nota}%</h1>
-<h2>Entrenamiento completado</h2>
-<p>${aciertos} de ${preguntas.length} respuestas correctas.</p>
-<button class="action" onclick="simulacro()">Volver a practicar</button>
-<button class="action" onclick="inicio()">Inicio</button>
-</div>`;
-}
-}
+let preguntas=[], banco=[], actual=0, aciertos=0, bloqueado=false, modo='rapida', respuestas=[], filtro='', limite=10, inicioTiempo=0, timer=null;
+const escQuiz=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const barajar=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+function erroresGuardados(){try{return JSON.parse(localStorage.getItem('motrixErrores')||'[]')}catch{return []}}
+async function renderSimulacro(){marcarNav(2);enCurso=false;clearInterval(timer);window.scrollTo(0,0);pantalla.innerHTML=flecha+'<h2>Entrenamiento MOTRIX</h2><p>Cargando banco de preguntas…</p>';try{if(!banco.length){const r=await fetch('./preguntas.json');if(!r.ok)throw Error();banco=await r.json();}if(ruta!=='simulacro')return;const exams=[...new Set(banco.map(q=>q.concurso+' '+q.year+' · '+q.nivel))];pantalla.innerHTML=flecha+`<h2>Quiero ponerme a prueba</h2><div class="panel"><p>${banco.length} preguntas de exámenes desarrollados</p><label for="examenFiltro">Examen</label><select id="examenFiltro" style="width:100%;padding:12px;margin:8px 0"><option value="">Todos los exámenes</option>${exams.map(x=>`<option>${escQuiz(x)}</option>`).join('')}</select><button class="action" onclick="empezarQuiz('rapida',10)">Práctica rápida · 10 preguntas</button><button class="action" onclick="empezarQuiz('examen',0)">Practicar examen completo</button><button class="action" onclick="empezarQuiz('simulacro',30)">Simulacro · 30 preguntas</button><button class="action" onclick="empezarQuiz('simulacro',60)">Simulacro · 60 preguntas</button><button class="action" onclick="empezarQuiz('errores',0)">Repasar mis errores (${erroresGuardados().length})</button></div>`;}catch(e){pantalla.innerHTML=flecha+'<p>No se pudo cargar preguntas.json. Verifica que ambos archivos estén publicados.</p><button class="action" onclick="renderSimulacro()">Reintentar</button>';}}
+function empezarQuiz(m,n){modo=m;filtro=document.getElementById('examenFiltro').value;let pool=banco.filter(q=>!filtro||q.concurso+' '+q.year+' · '+q.nivel===filtro);if(m==='errores')pool=pool.filter(q=>erroresGuardados().includes(q.id));if(!pool.length){alert('No hay preguntas para esta selección.');return;}preguntas=(m==='examen'?pool:barajar(pool)).slice(0,n||pool.length);actual=0;aciertos=0;respuestas=[];enCurso=true;inicioTiempo=Date.now();mostrarPregunta();}
+function mostrarPregunta(){bloqueado=false;const q=preguntas[actual];const ctx=q.context.map(x=>x.image?`<img style="max-width:100%" src="${x.image}" alt="Figura del examen">`:`<p style="white-space:pre-line">${escQuiz(x.text)}</p>`).join('');pantalla.innerHTML=`${flecha}<h2>Entrenamiento MOTRIX</h2><p>${escQuiz(q.concurso)} ${q.year} · ${q.nivel} · Pregunta original ${q.n}</p><p>Pregunta ${actual+1} de ${preguntas.length}${modo==='simulacro'?'':` · Aciertos: ${aciertos} · Errores: ${actual-aciertos}`}</p><progress style="width:100%" value="${actual+1}" max="${preguntas.length}"></progress><div class="panel">${ctx?`<div style="background:#eef5ff;padding:12px;border-radius:10px">${ctx}</div>`:''}<h3 style="white-space:pre-line">${escQuiz(q.p)}</h3>${q.images.map(x=>`<img style="max-width:100%" src="${x}" alt="Figura del examen">`).join('')}${q.a.map((a,i)=>`<button class="module quiz-option" style="width:100%;text-align:left;white-space:pre-line" onclick="responder(${i})">${'ABC'[i]}) ${escQuiz(a)}</button>`).join('')}<div id="respuesta" aria-live="polite"></div></div>`;window.scrollTo(0,0);}
+function responder(i){if(bloqueado)return;bloqueado=true;const q=preguntas[actual];respuestas.push(i);if(i===q.r)aciertos++;try{let e=new Set(erroresGuardados());if(i===q.r)e.delete(q.id);else e.add(q.id);localStorage.setItem('motrixErrores',JSON.stringify([...e]));}catch{}document.querySelectorAll('.quiz-option').forEach((b,j)=>{b.disabled=true;if(modo!=='simulacro'){if(j===q.r){b.style.background='#dcfce7';b.style.color='#166534';b.style.border='2px solid #16a34a';}else if(j===i){b.style.background='#fee2e2';b.style.color='#991b1b';b.style.border='2px solid #dc2626';}}else if(j===i)b.style.border='2px solid #1677ff';});document.getElementById('respuesta').innerHTML=(modo==='simulacro'?'':`<h3 style="color:${i===q.r?'#166534':'#991b1b'}">${i===q.r?'¡Correcto!':'Respuesta incorrecta'}</h3><b>Respuesta: ${'ABC'[q.r]}) ${escQuiz(q.a[q.r])}</b><h4>Fundamentación</h4><p>${escQuiz(q.e)}</p><small>Solucionario El Profe Caicedo · ${q.concurso} ${q.year} · página ${q.page}</small>`)+`<button class="action" onclick="siguiente()">${actual+1===preguntas.length?'Ver resultados':'Siguiente pregunta'}</button>`;}
+function siguiente(){if(!bloqueado)return;actual++;if(actual<preguntas.length){mostrarPregunta();return;}enCurso=false;const nota=Math.round(aciertos/preguntas.length*100);try{localStorage.setItem('motrixResultado',nota)}catch{}pantalla.innerHTML=`<div class="hero"><h1>${nota}%</h1><h2>Entrenamiento completado</h2><p>${aciertos} aciertos · ${preguntas.length-aciertos} errores</p><p>Tiempo: ${Math.round((Date.now()-inicioTiempo)/1000)} segundos</p><button class="action" onclick="renderSimulacro()">Volver a practicar</button><button class="action" onclick="inicio()">Inicio</button></div>${modo==='simulacro'?preguntas.map((q,i)=>`<div class="panel"><h3>${i+1}. ${escQuiz(q.p)}</h3><p>Tu respuesta: ${'ABC'[respuestas[i]]} · Correcta: ${'ABC'[q.r]}</p><p>${escQuiz(q.e)}</p></div>`).join(''):''}`;window.scrollTo(0,0);}
 
 function renderProgreso(){
 marcarNav(3);window.scrollTo(0,0);
@@ -572,6 +503,34 @@ function renderRespuestaIA(root, source){
  flush();
 }
 
+function extraerQuizIA(source){
+ const clean=s=>s.replace(/\*\*|__|`/g,'').trim();
+ const m=source.match(/(?:^|\n)\s*#{1,6}\s*7\.\s*Pregunta tipo examen[^\n]*\n([\s\S]*?)(?=\n\s*#{1,6}\s*8\.|$)/i);
+ if(!m)return null;
+ const s=clean(m[1]);
+ const answer=s.match(/(?:^|\n)\s*(?:Respuesta correcta|Respuesta)\s*:\s*([A-D])\b[^\n]*/i);
+ if(!answer)return null;
+ const body=s.slice(0,answer.index); const marks=[...body.matchAll(/(?:^|\s)(?:[-•]\s*)?([A-D])[.)]\s+/g)];
+ if(marks.length!==4||marks.map(x=>x[1]).join('')!=='ABCD')return null;
+ const options=marks.map((x,i)=>body.slice(x.index+x[0].length,marks[i+1]?.index??body.length).trim());
+ const question=body.slice(0,marks[0].index).replace(/^#{1,6}\s*/gm,'').trim();
+ const explanation=s.slice(answer.index+answer[0].length).replace(/^\s*(?:Explicación|Fundamentación|Retroalimentación)\s*:\s*/i,'').replace(/\s*---\s*$/,'').trim();
+ if(!question||options.some(x=>!x))return null;
+ return {before:source.slice(0,m.index),after:source.slice(m.index+m[0].length),question,options,correct:answer[1].toUpperCase(),explanation};
+}
+function renderRespuestaConQuizIA(root,source){
+ const q=extraerQuizIA(source); if(!q){renderRespuestaIA(root,source);return;}
+ renderRespuestaIA(root,q.before); const card=document.createElement('section');card.className='motrix-quiz';root.append(card);
+ const add=(tag,text,parent=card)=>{const e=document.createElement(tag);e.textContent=text;parent.append(e);return e;};
+ add('h3','7. Pregunta tipo examen');add('p',q.question);const form=add('fieldset','');add('legend','Marca una alternativa',form);let selected='';const labels=[];
+ const check= document.createElement('button');check.type='button';check.hidden=true;check.disabled=true;
+ q.options.forEach((option,i)=>{const letter='ABCD'[i];const label=add('label','',form);labels.push(label);const input=document.createElement('input');input.type='radio';input.name='motrix-quiz-ia';input.value=letter;label.append(input,document.createTextNode(letter+'. '+option));input.addEventListener('change',()=>{selected=letter;check.disabled=false;check.onclick();});});
+ card.append(check);const feedback=add('div','');feedback.setAttribute('aria-live','polite');const retry=add('button','Volver a intentar');retry.type='button';retry.hidden=true;
+ check.onclick=()=>{if(!selected)return;form.disabled=true;check.disabled=true;labels.forEach((l,i)=>{if('ABCD'[i]===q.correct)l.classList.add('quiz-ok');else if('ABCD'[i]===selected)l.classList.add('quiz-bad');});feedback.replaceChildren();add('strong',selected===q.correct?'¡Respuesta correcta!':'Respuesta incorrecta',feedback);add('p','Respuesta correcta: '+q.correct+'. '+q.options['ABCD'.indexOf(q.correct)],feedback);if(q.explanation)add('p',q.explanation,feedback);retry.hidden=false;};
+ retry.onclick=()=>{selected='';form.disabled=false;form.querySelectorAll('input').forEach(x=>x.checked=false);labels.forEach(l=>l.classList.remove('quiz-ok','quiz-bad'));feedback.replaceChildren();check.disabled=true;retry.hidden=true;};
+ const tail=add('div','',root);renderRespuestaIA(tail,q.after);
+}
+
 async function consultarIA(event){
  event.preventDefault();
  const pregunta=document.getElementById('iaPregunta').value.trim();
@@ -584,7 +543,7 @@ async function consultarIA(event){
  if(!r.ok)throw new Error('HTTP '+r.status);
  const d=await r.json();
  if(d.estado!=='OK'||typeof d.respuesta!=='string')throw new Error(d.mensaje||'Respuesta inválida');
- renderRespuestaIA(salida,d.respuesta); estado.textContent=d.completa===false?'Respuesta parcial':'Respuesta recibida';
+ renderRespuestaConQuizIA(salida,d.respuesta); estado.textContent=d.completa===false?'Respuesta parcial':'Respuesta recibida';
  }catch(e){estado.textContent='No se pudo conectar o procesar la consulta. Revisa el acceso del servidor y vuelve a intentar.';}
  finally{clearTimeout(timeout);boton.disabled=false;}
 }
