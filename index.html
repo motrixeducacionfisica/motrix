@@ -341,6 +341,7 @@ pantalla.innerHTML=`
 <div id="resultados"></div>
 <h2 class="sport-heading">Elige tu entrenamiento</h2>
 <div class="home-modules">
+${modulo('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z"/></svg>',"MOTRIX IA","Asistente de Educación Física","abrir('ia')")}
 ${modulo('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v14M3 4c4-1 7 0 9 3 2-3 5-4 9-3v15c-4-1-7 0-9 2-2-2-5-3-9-2z"/></svg>',"Quiero aprender un tema",
 "Videos y conocimientos disciplinares","abrir('temas')")}
 ${modulo('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-12h-7z"/></svg>',"Quiero ponerme a prueba",
@@ -373,6 +374,9 @@ contenido="<h2>Aprende un tema</h2>"+
 temas.map(t=>`<div class="panel"><b>${t}</b>
 <p>Videos y materiales pendientes de incorporar.</p>
 </div>`).join("");
+}
+if(tipo==="ia"){
+contenido=`<h2>MOTRIX IA</h2><div class="panel"><p>Consulta sobre Educación Física y preparación docente.</p><form onsubmit="consultarIA(event)"><label for="iaPregunta">Tu consulta</label><textarea id="iaPregunta" required maxlength="1000" rows="5" placeholder="Ejemplo: Explica el esquema corporal" style="display:block;width:100%;box-sizing:border-box;padding:12px;margin:12px 0;border:1px solid #aab8c9;border-radius:12px;font:inherit"></textarea><button id="iaEnviar" class="action" type="submit">Consultar a MOTRIX IA</button></form><p id="iaEstado" role="status"></p><div id="iaRespuesta" style="white-space:pre-wrap;overflow-wrap:anywhere"></div><p><small>Respuesta generada por IA. Verifica las referencias y la normativa oficial. No ingreses datos personales.</small></p></div>`;
 }
 if(tipo==="memoria"){
 contenido=`<h2>Mnemotecnias</h2>
@@ -536,6 +540,23 @@ window.addEventListener('popstate',e=>{
  enCurso=false;mostrar(destino);
 });
 history.replaceState({motrix:'base'},'');history.pushState({motrix:'inicio'},'');mostrar('inicio');
+
+async function consultarIA(event){
+ event.preventDefault();
+ const pregunta=document.getElementById('iaPregunta').value.trim();
+ const boton=document.getElementById('iaEnviar'), estado=document.getElementById('iaEstado'), salida=document.getElementById('iaRespuesta');
+ if(!pregunta || boton.disabled)return;
+ boton.disabled=true; estado.textContent='Consultando…'; salida.textContent='';
+ const control=new AbortController(); const timeout=setTimeout(()=>control.abort(),90000);
+ try{
+ const r=await fetch('https://script.google.com/macros/s/AKfycbzyPmgPxLfPQbDmoghI4kBfWris7_i191EGiDC1YF2bja4kpqln8ndaDGt3gdEqQ8yK/exec',{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({codigo:'',pregunta}),signal:control.signal});
+ if(!r.ok)throw new Error('HTTP '+r.status);
+ const d=await r.json();
+ if(d.estado!=='OK'||typeof d.respuesta!=='string')throw new Error(d.mensaje||'Respuesta inválida');
+ salida.textContent=d.respuesta; estado.textContent=d.completa===false?'Respuesta parcial':'Respuesta recibida';
+ }catch(e){estado.textContent='No se pudo conectar o procesar la consulta. Revisa el acceso del servidor y vuelve a intentar.';}
+ finally{clearTimeout(timeout);boton.disabled=false;}
+}
 </script>
 </body>
 </html>
