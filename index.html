@@ -524,11 +524,10 @@ function renderRespuestaConQuizIA(root,source){
  renderRespuestaIA(root,q.before); const card=document.createElement('section');card.className='motrix-quiz';root.append(card);
  const add=(tag,text,parent=card)=>{const e=document.createElement(tag);e.textContent=text;parent.append(e);return e;};
  add('h3','7. Pregunta tipo examen');add('p',q.question);const form=add('fieldset','');add('legend','Marca una alternativa',form);let selected='';const labels=[];
- const check= document.createElement('button');check.type='button';check.hidden=true;check.disabled=true;
- q.options.forEach((option,i)=>{const letter='ABC'[i];const label=add('label','',form);labels.push(label);const input=document.createElement('input');input.type='radio';input.name='motrix-quiz-ia';input.value=letter;label.append(input,document.createTextNode(letter+'. '+option));input.addEventListener('change',()=>{selected=letter;check.disabled=false;check.onclick();});});
- card.append(check);const feedback=add('div','');feedback.setAttribute('aria-live','polite');const retry=add('button','Volver a intentar');retry.type='button';retry.hidden=true;
- check.onclick=()=>{if(!selected)return;form.disabled=true;check.disabled=true;labels.forEach((l,i)=>{if('ABC'[i]===q.correct)l.classList.add('quiz-ok');else if('ABC'[i]===selected)l.classList.add('quiz-bad');});feedback.replaceChildren();add('strong',selected===q.correct?'¡Respuesta correcta!':'Respuesta incorrecta',feedback);add('p','Respuesta correcta: '+q.correct+'. '+q.options['ABC'.indexOf(q.correct)],feedback);if(q.explanation)add('p',q.explanation,feedback);retry.hidden=false;};
- retry.onclick=()=>{selected='';form.disabled=false;form.querySelectorAll('input').forEach(x=>x.checked=false);labels.forEach(l=>l.classList.remove('quiz-ok','quiz-bad'));feedback.replaceChildren();check.disabled=true;retry.hidden=true;};
+ const feedback= document.createElement('div');feedback.setAttribute('aria-live','polite');
+ function corregir(letter){if(selected)return;selected=letter;form.disabled=true;labels.forEach((l,i)=>{if('ABC'[i]===q.correct)l.classList.add('quiz-ok');else if('ABC'[i]===selected)l.classList.add('quiz-bad');});add('strong',selected===q.correct?'¡Respuesta correcta!':'Respuesta incorrecta',feedback);add('h4','Retroalimentación',feedback);if(q.explanation)add('p',q.explanation,feedback);}
+ q.options.forEach((option,i)=>{const letter='ABC'[i];const label=add('label','',form);labels.push(label);const input=document.createElement('input');input.type='radio';input.name='motrix-quiz-ia';input.value=letter;label.append(input,document.createTextNode(letter+'. '+option));input.addEventListener('change',()=>corregir(letter));});
+ card.append(feedback);
  
 }
 
