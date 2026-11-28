@@ -284,7 +284,7 @@ body.home-page{background:radial-gradient(ellipse at 0% 20%,#c4e9ff,transparent 
 #iaRespuesta h3{font-size:1.12em;color:#0755a5;margin:1.25em 0 .45em;border-left:3px solid #ff8c22;padding-left:10px;line-height:1.4}
 #iaRespuesta p{margin:.65em 0;color:inherit}#iaRespuesta strong{color:#102b49}#iaRespuesta ul,#iaRespuesta ol{padding-left:1.5em;margin:.65em 0}#iaRespuesta li{margin:.35em 0}#iaRespuesta hr{border:0;border-top:1px solid #dbe5ef;margin:1.2em 0}#iaRespuesta blockquote{margin:.8em 0;padding:10px 12px;background:#eef5ff;border-left:3px solid #1677ff}#iaRespuesta .ia-table-wrap{overflow-x:auto;max-width:100%;margin:1em 0}#iaRespuesta table{border-collapse:collapse;width:100%;font-size:.9em}#iaRespuesta th,#iaRespuesta td{border:1px solid #dbe5ef;padding:8px;text-align:left;vertical-align:top}#iaRespuesta th{background:#e5effb;color:#081d39}#iaRespuesta code{background:#eef3f8;padding:2px 4px;border-radius:3px}
 </style>
-<style>.motrix-quiz{border:1px solid #c8d8eb;border-radius:14px;padding:14px;margin:16px 0;background:#f8fbff}.motrix-quiz fieldset{border:0;padding:0;margin:12px 0;min-width:0}.motrix-quiz legend{font-weight:600;margin-bottom:8px}.motrix-quiz label{display:flex;align-items:flex-start;gap:9px;border:1px solid #b8cce2;border-radius:9px;padding:10px;margin:8px 0;background:white;cursor:pointer}.motrix-quiz input{width:auto;flex:none;margin-top:4px;accent-color:#1677ff}.motrix-quiz button{width:100%;margin:6px 0}.motrix-quiz button:disabled{opacity:.55}.motrix-quiz .quiz-ok{background:#e4f6e9;border-color:#278344}.motrix-quiz .quiz-bad{background:#fff0ee;border-color:#bc3b36}.motrix-quiz [hidden]{display:none!important}</style>
+<style>.motrix-quiz{border:1px solid #c8d8eb;border-radius:14px;padding:14px;margin:16px 0;background:#f8fbff}.motrix-quiz fieldset{border:0;padding:0;margin:12px 0;min-width:0}.motrix-quiz legend{font-weight:600;margin-bottom:8px}.motrix-quiz label{display:flex;align-items:flex-start;gap:9px;border:1px solid #b8cce2;border-radius:9px;padding:10px;margin:8px 0;background:white;cursor:pointer}.motrix-quiz input{width:auto;flex:none;margin-top:4px;accent-color:#1677ff}.motrix-quiz button{width:100%;margin:10px 0;padding:12px;border:0;border-radius:10px;background:#1677ff;color:white;font-weight:600;cursor:pointer}.motrix-quiz button:disabled{opacity:.55}.motrix-quiz .quiz-ok{background:#e4f6e9;border-color:#278344}.motrix-quiz .quiz-bad{background:#fff0ee;border-color:#bc3b36}.motrix-quiz [hidden]{display:none!important}</style>
 </head>
 <body>
 
@@ -480,8 +480,8 @@ function renderRespuestaIA(root, source){
  root.replaceChildren();
  function inline(el,s){
   const re=/(\*\*([^*]+)\*\*|__([^_]+)__|\*([^*]+)\*|`([^`]+)`)/g; let pos=0;
-  for(const m of s.matchAll(re)){el.append(document.createTextNode(s.slice(pos,m.index)));const n=document.createElement(m[2]||m[3]?'strong':m[4]?'em':'code');n.textContent=m[2]||m[3]||m[4]||m[5];el.append(n);pos=m.index+m[0].length;}
-  el.append(document.createTextNode(s.slice(pos)));
+  for(const m of s.matchAll(re)){el.append(document.createTextNode(s.slice(pos,m.index).replace(/[*`]/g,'')));const n=document.createElement(m[2]||m[3]?'strong':m[4]?'em':'code');n.textContent=m[2]||m[3]||m[4]||m[5];el.append(n);pos=m.index+m[0].length;}
+  el.append(document.createTextNode(s.slice(pos).replace(/[*`]/g,'')));
  }
  function add(tag,s,parent=root){const el=document.createElement(tag);inline(el,s);parent.append(el);return el;}
  const lines=source.replace(/\r\n?/g,'\n').split('\n');
@@ -504,14 +504,14 @@ function renderRespuestaIA(root, source){
 }
 
 function extraerQuizIA(source){
- const clean=s=>s.replace(/\*\*|__|`/g,'').trim();
+ const clean=s=>s.replace(/[*`]|__/g,'').trim();
  const m=source.match(/(?:^|\n)\s*#{1,6}\s*7\.\s*Pregunta tipo examen[^\n]*\n([\s\S]*?)(?=\n\s*#{1,6}\s*8\.|$)/i);
  if(!m)return null;
  const s=clean(m[1]);
- const answer=s.match(/(?:^|\n)\s*(?:Respuesta correcta|Respuesta)\s*:\s*([A-D])\b[^\n]*/i);
+ const answer=s.match(/(?:^|\n)\s*(?:Respuesta correcta|Respuesta)\s*:\s*([A-C])\b[^\n]*/i);
  if(!answer)return null;
- const body=s.slice(0,answer.index); const marks=[...body.matchAll(/(?:^|\s)(?:[-•]\s*)?([A-D])[.)]\s+/g)];
- if(marks.length!==4||marks.map(x=>x[1]).join('')!=='ABCD')return null;
+ const body=s.slice(0,answer.index); const marks=[...body.matchAll(/(?:^|\s)(?:[-•]\s*)?([A-C])[.)]\s+/g)];
+ if(marks.length!==3||marks.map(x=>x[1]).join('')!=='ABC')return null;
  const options=marks.map((x,i)=>body.slice(x.index+x[0].length,marks[i+1]?.index??body.length).trim());
  const question=body.slice(0,marks[0].index).replace(/^#{1,6}\s*/gm,'').trim();
  const explanation=s.slice(answer.index+answer[0].length).replace(/^\s*(?:Explicación|Fundamentación|Retroalimentación)\s*:\s*/i,'').replace(/\s*---\s*$/,'').trim();
@@ -519,16 +519,17 @@ function extraerQuizIA(source){
  return {before:source.slice(0,m.index),after:source.slice(m.index+m[0].length),question,options,correct:answer[1].toUpperCase(),explanation};
 }
 function renderRespuestaConQuizIA(root,source){
+ source=source.split(/\n\s*#{1,6}\s*8\./i)[0];
  const q=extraerQuizIA(source); if(!q){renderRespuestaIA(root,source);return;}
  renderRespuestaIA(root,q.before); const card=document.createElement('section');card.className='motrix-quiz';root.append(card);
  const add=(tag,text,parent=card)=>{const e=document.createElement(tag);e.textContent=text;parent.append(e);return e;};
  add('h3','7. Pregunta tipo examen');add('p',q.question);const form=add('fieldset','');add('legend','Marca una alternativa',form);let selected='';const labels=[];
  const check= document.createElement('button');check.type='button';check.hidden=true;check.disabled=true;
- q.options.forEach((option,i)=>{const letter='ABCD'[i];const label=add('label','',form);labels.push(label);const input=document.createElement('input');input.type='radio';input.name='motrix-quiz-ia';input.value=letter;label.append(input,document.createTextNode(letter+'. '+option));input.addEventListener('change',()=>{selected=letter;check.disabled=false;check.onclick();});});
+ q.options.forEach((option,i)=>{const letter='ABC'[i];const label=add('label','',form);labels.push(label);const input=document.createElement('input');input.type='radio';input.name='motrix-quiz-ia';input.value=letter;label.append(input,document.createTextNode(letter+'. '+option));input.addEventListener('change',()=>{selected=letter;check.disabled=false;check.onclick();});});
  card.append(check);const feedback=add('div','');feedback.setAttribute('aria-live','polite');const retry=add('button','Volver a intentar');retry.type='button';retry.hidden=true;
- check.onclick=()=>{if(!selected)return;form.disabled=true;check.disabled=true;labels.forEach((l,i)=>{if('ABCD'[i]===q.correct)l.classList.add('quiz-ok');else if('ABCD'[i]===selected)l.classList.add('quiz-bad');});feedback.replaceChildren();add('strong',selected===q.correct?'¡Respuesta correcta!':'Respuesta incorrecta',feedback);add('p','Respuesta correcta: '+q.correct+'. '+q.options['ABCD'.indexOf(q.correct)],feedback);if(q.explanation)add('p',q.explanation,feedback);retry.hidden=false;};
+ check.onclick=()=>{if(!selected)return;form.disabled=true;check.disabled=true;labels.forEach((l,i)=>{if('ABC'[i]===q.correct)l.classList.add('quiz-ok');else if('ABC'[i]===selected)l.classList.add('quiz-bad');});feedback.replaceChildren();add('strong',selected===q.correct?'¡Respuesta correcta!':'Respuesta incorrecta',feedback);add('p','Respuesta correcta: '+q.correct+'. '+q.options['ABC'.indexOf(q.correct)],feedback);if(q.explanation)add('p',q.explanation,feedback);retry.hidden=false;};
  retry.onclick=()=>{selected='';form.disabled=false;form.querySelectorAll('input').forEach(x=>x.checked=false);labels.forEach(l=>l.classList.remove('quiz-ok','quiz-bad'));feedback.replaceChildren();check.disabled=true;retry.hidden=true;};
- const tail=add('div','',root);renderRespuestaIA(tail,q.after);
+ 
 }
 
 async function consultarIA(event){
