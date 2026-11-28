@@ -279,6 +279,10 @@ body.home-page{background:radial-gradient(ellipse at 0% 20%,#c4e9ff,transparent 
  body.home-page .credit{margin:0;flex-shrink:0;padding:0 0 3px;}
 }
 .back-link{display:inline-flex;align-items:center;border:1px solid #b8cde4;border-radius:12px;background:white;color:#081d39;font-weight:700;padding:10px 15px;margin:8px 0;cursor:pointer;font-size:15px;min-height:44px}
+
+#iaRespuesta{white-space:normal;overflow-wrap:anywhere;color:#20354b;font-size:15px;line-height:1.65;min-width:0}
+#iaRespuesta h3{font-size:1.12em;color:#0755a5;margin:1.25em 0 .45em;border-left:3px solid #ff8c22;padding-left:10px;line-height:1.4}
+#iaRespuesta p{margin:.65em 0;color:inherit}#iaRespuesta strong{color:#102b49}#iaRespuesta ul,#iaRespuesta ol{padding-left:1.5em;margin:.65em 0}#iaRespuesta li{margin:.35em 0}#iaRespuesta hr{border:0;border-top:1px solid #dbe5ef;margin:1.2em 0}#iaRespuesta blockquote{margin:.8em 0;padding:10px 12px;background:#eef5ff;border-left:3px solid #1677ff}#iaRespuesta .ia-table-wrap{overflow-x:auto;max-width:100%;margin:1em 0}#iaRespuesta table{border-collapse:collapse;width:100%;font-size:.9em}#iaRespuesta th,#iaRespuesta td{border:1px solid #dbe5ef;padding:8px;text-align:left;vertical-align:top}#iaRespuesta th{background:#e5effb;color:#081d39}#iaRespuesta code{background:#eef3f8;padding:2px 4px;border-radius:3px}
 </style>
 </head>
 <body>
@@ -376,7 +380,7 @@ temas.map(t=>`<div class="panel"><b>${t}</b>
 </div>`).join("");
 }
 if(tipo==="ia"){
-contenido=`<h2>MOTRIX IA</h2><div class="panel"><p>Consulta sobre Educación Física y preparación docente.</p><form onsubmit="consultarIA(event)"><label for="iaPregunta">Tu consulta</label><textarea id="iaPregunta" required maxlength="1000" rows="5" placeholder="Ejemplo: Explica el esquema corporal" style="display:block;width:100%;box-sizing:border-box;padding:12px;margin:12px 0;border:1px solid #aab8c9;border-radius:12px;font:inherit"></textarea><button id="iaEnviar" class="action" type="submit">Consultar a MOTRIX IA</button></form><p id="iaEstado" role="status"></p><div id="iaRespuesta" style="white-space:pre-wrap;overflow-wrap:anywhere"></div><p><small>Respuesta generada por IA. Verifica las referencias y la normativa oficial. No ingreses datos personales.</small></p></div>`;
+contenido=`<h2>MOTRIX IA</h2><div class="panel"><p>Consulta sobre Educación Física y preparación docente.</p><form onsubmit="consultarIA(event)"><label for="iaPregunta">Tu consulta</label><textarea id="iaPregunta" required maxlength="1000" rows="5" placeholder="Ejemplo: Explica el esquema corporal" style="display:block;width:100%;box-sizing:border-box;padding:12px;margin:12px 0;border:1px solid #aab8c9;border-radius:12px;font:inherit"></textarea><button id="iaEnviar" class="action" type="submit">Consultar a MOTRIX IA</button></form><p id="iaEstado" role="status"></p><div id="iaRespuesta"></div><p><small>Respuesta generada por IA. Verifica las referencias y la normativa oficial. No ingreses datos personales.</small></p></div>`;
 }
 if(tipo==="memoria"){
 contenido=`<h2>Mnemotecnias</h2>
@@ -541,6 +545,33 @@ window.addEventListener('popstate',e=>{
 });
 history.replaceState({motrix:'base'},'');history.pushState({motrix:'inicio'},'');mostrar('inicio');
 
+function renderRespuestaIA(root, source){
+ root.replaceChildren();
+ function inline(el,s){
+  const re=/(\*\*([^*]+)\*\*|__([^_]+)__|\*([^*]+)\*|`([^`]+)`)/g; let pos=0;
+  for(const m of s.matchAll(re)){el.append(document.createTextNode(s.slice(pos,m.index)));const n=document.createElement(m[2]||m[3]?'strong':m[4]?'em':'code');n.textContent=m[2]||m[3]||m[4]||m[5];el.append(n);pos=m.index+m[0].length;}
+  el.append(document.createTextNode(s.slice(pos)));
+ }
+ function add(tag,s,parent=root){const el=document.createElement(tag);inline(el,s);parent.append(el);return el;}
+ const lines=source.replace(/\r\n?/g,'\n').split('\n');
+ const cells=s=>s.trim().replace(/^\|/,'').replace(/\|$/,'').split('|').map(x=>x.trim());
+ const separator=s=>s.includes('|')&&cells(s).every(x=>/^:?-{3,}:?$/.test(x));
+ let list=null,kind='',paragraph=[];
+ function flush(){if(paragraph.length){add('p',paragraph.join(' '));paragraph=[];}}
+ for(let i=0;i<lines.length;i++){
+  const s=lines[i].trim();
+  if(!s){flush();list=null;continue;}
+  if(s.includes('|')&&i+1<lines.length&&separator(lines[i+1])){flush();list=null;const wrap=document.createElement('div');wrap.className='ia-table-wrap';const table=document.createElement('table');wrap.append(table);root.append(wrap);const head=document.createElement('thead'),body=document.createElement('tbody');table.append(head,body);const row=(line,parent,tag)=>{const tr=document.createElement('tr');parent.append(tr);cells(line).forEach(c=>add(tag,c,tr));};row(s,head,'th');i++;while(i+1<lines.length&&lines[i+1].includes('|')&&lines[i+1].trim()){row(lines[++i],body,'td');}continue;}
+  const h=s.match(/^#{1,6}\s+(.+)$/);if(h){flush();list=null;add('h3',h[1]);continue;}
+  if(/^([-*_])\1{2,}$/.test(s)){flush();list=null;root.append(document.createElement('hr'));continue;}
+  const li=s.match(/^(?:([-+*])|(\d+)[.)])\s+(.+)$/);if(li){flush();const k=li[2]?'ol':'ul';if(!list||kind!==k){list=document.createElement(k);kind=k;if(li[2])list.start=Number(li[2]);root.append(list);}add('li',li[3],list);continue;}
+  list=null;if(/^>\s?/.test(s)){flush();add('blockquote',s.replace(/^>\s?/,''));continue;}
+  if(/^\*\*[^*]+\*\*$/.test(s)){flush();add('h3',s);continue;}
+  paragraph.push(s);
+ }
+ flush();
+}
+
 async function consultarIA(event){
  event.preventDefault();
  const pregunta=document.getElementById('iaPregunta').value.trim();
@@ -553,7 +584,7 @@ async function consultarIA(event){
  if(!r.ok)throw new Error('HTTP '+r.status);
  const d=await r.json();
  if(d.estado!=='OK'||typeof d.respuesta!=='string')throw new Error(d.mensaje||'Respuesta inválida');
- salida.textContent=d.respuesta; estado.textContent=d.completa===false?'Respuesta parcial':'Respuesta recibida';
+ renderRespuestaIA(salida,d.respuesta); estado.textContent=d.completa===false?'Respuesta parcial':'Respuesta recibida';
  }catch(e){estado.textContent='No se pudo conectar o procesar la consulta. Revisa el acceso del servidor y vuelve a intentar.';}
  finally{clearTimeout(timeout);boton.disabled=false;}
 }
