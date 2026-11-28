@@ -386,7 +386,7 @@ if(tipo==="temas"){
 contenido=`<h2>Quiero aprender un tema</h2><p>Selecciona el contenido que deseas estudiar.</p><input class="estudio-buscar" type="search" aria-label="Buscar tema" placeholder="Buscar un tema" oninput="filtrarEstudio(this.value)"><div id="listaEstudio">${listaEstudio()}</div>`;
 }
 if(tipo==="ia"){
-contenido=`<h2>MOTRIX IA</h2><div class="panel"><p>Consulta sobre Educación Física y preparación docente.</p><form onsubmit="consultarIA(event)"><label for="iaPregunta">Tu consulta</label><textarea id="iaPregunta" required maxlength="1000" rows="5" placeholder="Ejemplo: Explica el esquema corporal" style="display:block;width:100%;box-sizing:border-box;padding:12px;margin:12px 0;border:1px solid #aab8c9;border-radius:12px;font:inherit"></textarea><button id="iaEnviar" class="action" type="submit">Consultar a MOTRIX IA</button></form><p id="iaEstado" role="status"></p><div id="iaRespuesta"></div><p><small>Respuesta generada por IA. Verifica las referencias y la normativa oficial. No ingreses datos personales.</small></p></div>`;
+contenido=`<h2>MOTRIX IA</h2><div class="panel"><button type="button" class="back-link" onclick="nuevoChatMotrix()">+ Nueva conversación</button><div id="iaRespuesta" aria-live="polite"></div><form onsubmit="consultarIA(event)"><label for="iaPregunta">Escribe tu mensaje</label><textarea id="iaPregunta" required maxlength="1000" rows="3" placeholder="Pregunta lo que quieras aprender…" style="display:block;width:100%;box-sizing:border-box;padding:12px;margin:12px 0;border:1px solid #aab8c9;border-radius:12px;font:inherit"></textarea><button id="iaEnviar" class="action" type="submit">Enviar mensaje</button></form><p id="iaEstado" role="status"></p><small>No ingreses datos personales. Verifica la normativa oficial.</small></div>`;
 }
 if(tipo==="memoria"){
 contenido=`<h2>Mnemotecnias</h2>
@@ -435,7 +435,7 @@ contenido=`<h2>Acerca de MOTRIX</h2>
 </div>`;
 }
 pantalla.innerHTML=flecha+contenido+
-`<button class="action" onclick="inicio()">Volver al inicio</button>`;
+`<button class="action" onclick="inicio()">Volver al inicio</button>`;if(tipo==='ia')pintarChatMotrix();
 window.scrollTo(0,0);
 }
 
@@ -538,22 +538,11 @@ function renderRespuestaConQuizIA(root,source,estudio=false){
  
 }
 
-async function consultarIA(event){
- event.preventDefault();
- const pregunta=document.getElementById('iaPregunta').value.trim();
- const boton=document.getElementById('iaEnviar'), estado=document.getElementById('iaEstado'), salida=document.getElementById('iaRespuesta');
- if(!pregunta || boton.disabled)return;
- boton.disabled=true; estado.textContent='Consultando…'; salida.textContent='';
- const control=new AbortController(); const timeout=setTimeout(()=>control.abort(),90000);
- try{
- const r=await fetch('https://script.google.com/macros/s/AKfycbzyPmgPxLfPQbDmoghI4kBfWris7_i191EGiDC1YF2bja4kpqln8ndaDGt3gdEqQ8yK/exec',{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({codigo:'',pregunta}),signal:control.signal});
- if(!r.ok)throw new Error('HTTP '+r.status);
- const d=await r.json();
- if(d.estado!=='OK'||typeof d.respuesta!=='string')throw new Error(d.mensaje||'Respuesta inválida');
- renderRespuestaConQuizIA(salida,d.respuesta); estado.textContent=d.completa===false?'Respuesta parcial':'Respuesta recibida';
- }catch(e){estado.textContent='No se pudo conectar o procesar la consulta. Revisa el acceso del servidor y vuelve a intentar.';}
- finally{clearTimeout(timeout);boton.disabled=false;}
-}
+var historialMotrix32 = [];
+var chatOcupado32 = false;
+function pintarChatMotrix(){const root=document.getElementById('iaRespuesta');if(!root)return;root.replaceChildren();const saludo=document.createElement('p');saludo.textContent='¡Hola, colega! ¿Qué entrenaremos hoy?';root.append(saludo);for(const m of historialMotrix32){const b=document.createElement('div');b.style.cssText='padding:12px;margin:10px 0;border-radius:12px;overflow-wrap:anywhere;background:'+(m.role==='user'?'#dbeafe':'#f4f7fb');const label=document.createElement('strong');label.textContent=m.role==='user'?'Tú':'MOTRIX IA';b.append(label);const content=document.createElement('div');b.append(content);if(m.role==='user')content.textContent=m.content;else renderRespuestaIA(content,m.content);root.append(b);}}
+function nuevoChatMotrix(){if(chatOcupado32)return;historialMotrix32=[];pintarChatMotrix();document.getElementById('iaEstado').textContent='';}
+async function consultarIA(event){event.preventDefault();const input=document.getElementById('iaPregunta'),boton=document.getElementById('iaEnviar'),estado=document.getElementById('iaEstado');const pregunta=input.value.trim();if(!pregunta||chatOcupado32)return;const historial=historialMotrix32.slice(-8).map(m=>({role:m.role,content:m.content.slice(0,2500)}));historialMotrix32.push({role:'user',content:pregunta});input.value='';chatOcupado32=true;boton.disabled=true;pintarChatMotrix();estado.textContent='MOTRIX está pensando…';const control=new AbortController(),timeout=setTimeout(()=>control.abort(),120000);try{const r=await fetch('https://script.google.com/macros/s/AKfycbzyPmgPxLfPQbDmoghI4kBfWris7_i191EGiDC1YF2bja4kpqln8ndaDGt3gdEqQ8yK/exec',{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({codigo:'',modo:'chat',pregunta,historial}),signal:control.signal});const d=await r.json();if(!r.ok||d.estado!=='OK'||typeof d.respuesta!=='string')throw Error('Consulta fallida');historialMotrix32.push({role:'assistant',content:d.respuesta});estado.textContent='';}catch(e){historialMotrix32.pop();input.value=pregunta;estado.textContent='No se pudo responder. Intenta nuevamente.';}finally{clearTimeout(timeout);chatOcupado32=false;boton.disabled=false;pintarChatMotrix();}}
 </script>
 </body>
 </html>
