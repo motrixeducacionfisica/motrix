@@ -7,18 +7,23 @@
 <meta name="theme-color" content="#081d39">
 <title>MOTRIX - Educación Física</title>
 <meta name="author" content="Olger Jhohan Manrique Retamoso">
+<meta name="description" content="Prepárate gratuitamente para Nombramiento, Ascenso y Contratación Docente con el profesor Jhohan Manrique.">
 <meta property="og:type" content="website">
+<meta property="og:locale" content="es_PE">
 <meta property="og:site_name" content="MOTRIX Educación Física">
 <meta property="og:title" content="MOTRIX - ¡Únete a nuestra comunidad de aprendizaje!">
 <meta property="og:description" content="Prepárate gratuitamente para Nombramiento, Ascenso y Contratación Docente. Profesor Jhohan Manrique. El conocimiento también se entrena.">
-<meta property="og:url" content="https://motrixeducacionfisica.github.io/motrix/">
-<meta property="og:image" content="https://motrixeducacionfisica.github.io/motrix/motrix.jpg">
+<meta property="og:url" content="https://motrixeducacionfisica.github.io/motrix/?v=33">
+<meta property="og:image" content="https://motrixeducacionfisica.github.io/motrix/motrix-whatsapp-v33.jpg">
+<meta property="og:image:secure_url" content="https://motrixeducacionfisica.github.io/motrix/motrix-whatsapp-v33.jpg">
 <meta property="og:image:type" content="image/jpeg">
-<meta property="og:image:secure_url" content="https://motrixeducacionfisica.github.io/motrix/motrix.jpg">
-<meta property="og:image:width" content="1000">
-<meta property="og:image:height" content="1000">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="800">
 <meta property="og:image:alt" content="MOTRIX Educación Física - Profesor Jhohan Manrique">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="MOTRIX - ¡Únete a nuestra comunidad de aprendizaje!">
+<meta name="twitter:description" content="Preparación docente gratuita en Educación Física.">
+<meta name="twitter:image" content="https://motrixeducacionfisica.github.io/motrix/motrix-whatsapp-v33.jpg">
 <style>
 *{box-sizing:border-box}
 body{
@@ -286,7 +291,7 @@ body.home-page{background:radial-gradient(ellipse at 0% 20%,#c4e9ff,transparent 
 </style>
 <style>.motrix-quiz{border:1px solid #c8d8eb;border-radius:14px;padding:14px;margin:16px 0;background:#f8fbff}.motrix-quiz fieldset{border:0;padding:0;margin:12px 0;min-width:0}.motrix-quiz legend{font-weight:600;margin-bottom:8px}.motrix-quiz label{display:flex;align-items:flex-start;gap:9px;border:1px solid #b8cce2;border-radius:9px;padding:10px;margin:8px 0;background:white;cursor:pointer}.motrix-quiz input{width:auto;flex:none;margin-top:4px;accent-color:#1677ff}.motrix-quiz button{width:100%;margin:10px 0;padding:12px;border:0;border-radius:10px;background:#1677ff;color:white;font-weight:600;cursor:pointer}.motrix-quiz button:disabled{opacity:.55}.motrix-quiz .quiz-ok{background:#e4f6e9;border-color:#278344}.motrix-quiz .quiz-bad{background:#fff0ee;border-color:#bc3b36}.motrix-quiz [hidden]{display:none!important}</style>
 <style>.estudio-bloque{background:white;border:1px solid #c8d8eb;border-radius:12px;margin:10px 0;overflow:hidden}.estudio-bloque summary{display:flex;align-items:center;gap:10px;padding:13px;cursor:pointer;font-weight:700;color:#081d39;list-style:none}.estudio-bloque summary:after{content:'⌄';margin-left:auto}.estudio-bloque[open] summary:after{content:'⌃'}.estudio-num{background:#081d39;color:white;border-radius:8px;padding:7px;min-width:28px;text-align:center}.estudio-tema{display:flex;justify-content:space-between;text-align:left;width:100%;background:white;color:#0755a5;border:0;border-top:1px solid #e2eaf4;padding:13px;cursor:pointer;font:inherit}.estudio-buscar{width:100%;box-sizing:border-box;padding:12px;border:1px solid #b8cde4;border-radius:10px;font:inherit;margin:8px 0}</style><style> .home-modules>.module:nth-child(6){background:linear-gradient(110deg,#b82d38,#861d2b)} body.home-page .sport-banner{width:100%;height:auto;max-height:220px;object-fit:contain;aspect-ratio:auto} @media(min-width:600px){body.home-page .sport-banner{max-height:260px}} @media(max-width:599px){body.home-page #contenido{gap:7px}body.home-page .home-modules{gap:6px}body.home-page .home-modules>.module{min-height:48px;padding:5px 9px}} </style>
-</head>
+<link rel="icon" type="image/png" href="./logo-motrix.png"><style>.exam-filters label{display:block;font-weight:700;margin-top:8px}.exam-filters select{display:block;width:100%;padding:12px;font:inherit;color:#081d39;background:#fff;border:1px solid #b8c9db;border-radius:9px}.exam-card h3{color:#081d39}.exam-link{display:inline-block;padding:11px 14px;margin:4px 5px 4px 0;border-radius:9px;background:#1677ff;color:white!important;text-decoration:none;font-weight:700}.exam-key{background:#a84c00}.exam-source{display:block;margin-top:10px;color:#125ab5}</style></head>
 <body>
 
 <header><a href="./" aria-label="MOTRIX Inicio"><img class="brand" src="logo-motrix.png" alt="MOTRIX Educación Física"></a></header>
@@ -379,6 +384,10 @@ function buscar(texto){
 document.getElementById("resultados").innerHTML=texto.trim()?catalogoEstudio.filter(t=>normalEstudio(t.nombre).includes(normalEstudio(texto.trim()))).map(t=>`<button class="estudio-tema" onclick="abrirTemaEstudio('${t.id}')">${escQuiz(t.nombre)} ›</button>`).join(""):"";
 }
 
+
+const mxExams = [["2024", "Nombramiento y Contratación", "Primaria / Secundaria / EBA Avanzado", "C63-EB-11", "https://evaluaciondocente.perueduca.pe/nombramiento24/nombramientoinstrumentos2024/pdfs_cuadernillos/C63-EB-11.pdf", "https://evaluaciondocente.perueduca.pe/nombramiento24/nombramientoinstrumentos2024/pdfs_claves/C63EB11CLAVES.pdf", "https://evaluaciondocente.perueduca.pe/nombramiento24/nombramientoinstrumentos2024/"], ["2024", "Nombramiento y Contratación", "Primaria / Secundaria / EBA Avanzado", "C64-EB-12", "https://evaluaciondocente.perueduca.pe/nombramiento24/nombramientoinstrumentos2024/pdfs_cuadernillos/C64-EB-12.pdf", "https://evaluaciondocente.perueduca.pe/nombramiento24/nombramientoinstrumentos2024/pdfs_claves/C64EB12CLAVES.pdf", "https://evaluaciondocente.perueduca.pe/nombramiento24/nombramientoinstrumentos2024/"], ["2026", "Ascenso de Escala", "Primaria", "A53-EBRP-11", "https://evaluaciondocente.perueduca.pe/media/11795126287A53-EBRP-11-EBR-Primaria-Educaci%C3%B3n-F%C3%ADsica_F1.pdf", "https://evaluaciondocente.perueduca.pe/media/11795126288A53-EBRP-11_H_Rpta_F1.pdf", "https://evaluaciondocente.perueduca.pe/ascenso26/cuadernillos_y_claves_de_la_prueba/"], ["2018", "Nombramiento y Contratación", "Primaria / Secundaria", "Listado oficial", "", "", "https://evaluaciondocente.perueduca.pe/nombramiento2018/nombramientoinstrumentos/"], ["2019", "Ascenso de Escala", "Primaria / Secundaria / EBA Avanzado", "Listado oficial", "", "", "https://evaluaciondocente.perueduca.pe/ascenso2019instrumentos/"], ["2021", "Ascenso de Escala", "Primaria / Secundaria / EBA Avanzado", "Listado oficial", "", "", "https://evaluaciondocente.perueduca.pe/ascenso2021/ascenso2021instrumentos/"], ["2023", "Ascenso de Escala", "Primaria / Secundaria / EBA Avanzado", "Listado oficial", "", "", "https://evaluaciondocente.perueduca.pe/ascenso2023/instrumentos-de-evaluacion/"], ["2024", "Ascenso de Escala", "Primaria / Secundaria / EBA Avanzado", "Listado oficial", "", "", "https://evaluaciondocente.perueduca.pe/ascenso24/instrumentos-de-evaluacion/"], ["2025", "Ascenso de Escala", "Primaria / Secundaria / EBA Avanzado", "Listado oficial", "", "", "https://evaluaciondocente.perueduca.pe/ascenso25/cuadernillos-y-claves-de-la-prueba/"], ["2026", "Ascenso de Escala", "Primaria / Secundaria / EBA Avanzado", "Listado oficial", "", "", "https://evaluaciondocente.perueduca.pe/ascenso26/cuadernillos_y_claves_de_la_prueba/"]];
+function mxExamRender(){const p=document.getElementById('mxProceso').value,y=document.getElementById('mxAnio').value,n=document.getElementById('mxNivel').value;const list=mxExams.filter(e=>(!p||e[1]===p)&&(!y||e[0]===y)&&(!n||e[2].includes(n))).sort((a,b)=>Number(b[0])-Number(a[0]));document.getElementById('mxExamResults').innerHTML=list.length?list.map(e=>`<article class="panel exam-card"><h3>${e[1]} ${e[0]}</h3><p>${e[3]==='Listado oficial'?'Colección oficial · Busca Educación Física':e[2]+' · '+e[3]}</p>${e[4]?`<a class="exam-link" href="${e[4]}" target="_blank" rel="noopener noreferrer">Ver examen</a><a class="exam-link exam-key" href="${e[5]}" target="_blank" rel="noopener noreferrer">Ver clave</a>`:'<p>Enlaces individuales pendientes de revisión.</p>'}<a class="exam-source" href="${e[6]}" target="_blank" rel="noopener noreferrer">Consultar publicación oficial</a></article>`).join(''):'<p>No hay documentos disponibles para esta selección.</p>';}
+
 function renderAbrir(tipo){
 marcarNav(tipo==="temas"?1:4);
 let contenido="";
@@ -419,11 +428,7 @@ target="_blank" rel="noopener">Portal de Evaluación Docente</a>
 <p>Próximamente incorporaremos nuestra colección de PDF.</p>`;
 }
 if(tipo==="examenes"){
-contenido=`<h2>Exámenes anteriores</h2>
-<div class="panel">Nombramiento docente</div>
-<div class="panel">Ascenso de escala</div>
-<div class="panel">Contratación docente</div>
-<p>Repositorio de exámenes pendiente de incorporar.</p>`;
+contenido=`<h2>Exámenes anteriores</h2><p>Educación Física · Cuadernillos y claves MINEDU</p><div class="panel exam-filters"><label for="mxProceso">Proceso</label><select id="mxProceso" onchange="mxExamRender()"><option value="">Todos</option><option>Nombramiento y Contratación</option><option>Ascenso de Escala</option></select><label for="mxAnio">Año</label><select id="mxAnio" onchange="mxExamRender()"><option value="">Todos</option>${[...new Set(mxExams.map(e=>e[0]))].sort().reverse().map(y=>`<option>${y}</option>`).join('')}</select><label for="mxNivel">Nivel</label><select id="mxNivel" onchange="mxExamRender()"><option value="">Todos</option><option>Primaria</option><option>Secundaria</option><option>EBA Avanzado</option></select></div><div id="mxExamResults" aria-live="polite"></div>`;
 }
 if(tipo==="mas"){
 contenido=`<h2>Acerca de MOTRIX</h2>
@@ -435,7 +440,7 @@ contenido=`<h2>Acerca de MOTRIX</h2>
 </div>`;
 }
 pantalla.innerHTML=flecha+contenido+
-`<button class="action" onclick="inicio()">Volver al inicio</button>`;if(tipo==='ia')pintarChatMotrix();
+`<button class="action" onclick="inicio()">Volver al inicio</button>`;if(tipo==='ia')pintarChatMotrix();if(tipo==='examenes')mxExamRender();
 window.scrollTo(0,0);
 }
 
