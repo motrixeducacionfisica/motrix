@@ -11,7 +11,7 @@ function videoCards(items){
 }
 function renderVideoLibrary(screen){
  screen.innerHTML=title('Videoteca','Videos organizados por área de estudio y campo temático.')+
- '<div class="controls video-controls"><label for="video-search">Busca un video por tema<input id="video-search" type="search" placeholder="Ej. planificación o coordinación"></label><label for="video-area">Área de estudio<select id="video-area"><option value="">Todos los temas</option>'+videoAreas.map(([name],i)=>'<option value="'+i+'">'+clean(name)+'</option>').join('')+'</select></label><label for="video-field">Campo temático<select id="video-field"></select></label></div><div id="video-results"></div>';
+ '<div class="controls video-controls"><label for="video-search">Busca un video por tema<input id="video-search" type="search" placeholder="Ej. planificación o coordinación"></label><label for="video-area">Temas de la videoteca<select id="video-area"><option value="">Todos los temas</option>'+videoAreas.map(([name],i)=>'<option value="'+i+'">'+clean(name)+'</option>').join('')+'</select></label><label for="video-field">Campo temático<select id="video-field"></select></label></div><div id="video-results"></div>';
  const search=screen.querySelector('#video-search');
  const area=screen.querySelector('#video-area');
  const field=screen.querySelector('#video-field');
