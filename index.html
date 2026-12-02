@@ -1082,7 +1082,17 @@ abrirTemaEstudio=function(id){
  const recursos=pantalla.querySelector('[data-drive-panel]');
  if(recursos)recursos.remove();
  if(id==='EF-01-01')return;
- const complementarios=id==='EF-01-10' ? [
+ const complementarios=id==='EF-01-08' ? [
+  ['Análisis de la competencia de motricidad · MINEDU · Dirección de Educación Física y Deporte','1LNA2iTWUjdO2TPtn_y7hccLjwioDGKJe'],
+  ['Motricidad · MINEDU 2020 · Curso virtual','1qoEj12HIZY1rBIgDQyoBN2FuzSIYDYUA'],
+  ['Motricidad · MINEDU 2022 · Secundaria','1LjFk5-f9I2d2Tr54HtM1ZN1MxwuPcoZ1'],
+  ['Motricidad y coordinación · MINEDU 2024 · Secundaria','1dgTkMBu12fUHBqtlfTy4a24Ip_MbjsYs']
+ ] : id==='EF-01-09' ? [
+  ['Análisis de la competencia Asume una vida saludable · MINEDU · Dirección de Educación Física y Deporte','1UjGyXeClswLI14F0Idurbcj9N2QAf1nv'],
+  ['Asume una vida saludable · MINEDU 2020 · Curso virtual','1iNHSxRdXeIxzdHFh5cAgsJSuE0WFGkf9'],
+  ['Asume una vida saludable · MINEDU 2022 · Secundaria','1E7IqvMDXGKclQoLgtQnzdtdaE3-To2AB'],
+  ['Vida saludable y capacidades físicas · MINEDU 2024 · Secundaria','1bhxnRlfDUzPddTxDvD2517DkYWNyy8pn']
+ ] : id==='EF-01-10' ? [
   ['Análisis de la competencia Interactúa a través de sus habilidades sociomotrices · MINEDU · Dirección de Educación Física y Deporte','1hH6igUWTjf4g1eOvIZCmV_Z3CHznWFV5'],
   ['Educación Física en el Currículo Nacional, enfoques y métodos de enseñanza · MINEDU 2022 · Secundaria','1Sb9ijiIRDK6_DHh_t3_MEoUDOAkNetyc'],
   ['Interactúa a través de sus habilidades sociomotrices · MINEDU 2020 · Curso virtual','1b9Dlx0Ou1SO6g20CW6Tjfxetd0sMlpmy'],
