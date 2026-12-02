@@ -5,23 +5,40 @@ const normalize=s=>String(s??'').normalize('NFD').replace(/\p{M}/gu,'').toLowerC
 const clean=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function link(url,label){return /^https:\/\//i.test(url??'')?'<a href="'+clean(url)+'" target="_blank" rel="noopener">'+clean(label)+'</a>':''}
 function title(h,p){return '<h1>'+h+'</h1><p class="muted">'+p+'</p>'}
-const videoSections=['Conocimientos pedagógicos','Fundamentos y didáctica','Metodología','Motricidad','Vida saludable','Habilidades sociomotrices'];
-const topicSection=new Map([[1, 0], [2, 0], [3, 0], [4, 0], [5, 0], [6, 0], [7, 0], [8, 0], [9, 0], [10, 0], [11, 0], [12, 0], [13, 0], [14, 0], [15, 0], [16, 0], [17, 1], [18, 1], [19, 1], [20, 1], [21, 1], [22, 2], [23, 2], [24, 2], [25, 2], [26, 3], [27, 3], [28, 3], [29, 3], [30, 3], [31, 3], [32, 3], [33, 3], [34, 3], [35, 3], [36, 3], [37, 3], [38, 3], [39, 3], [40, 4], [41, 4], [42, 4], [43, 4], [44, 4], [45, 4], [46, 4], [47, 4], [48, 4], [49, 4], [50, 4], [51, 4], [52, 4], [53, 4], [54, 4], [55, 4], [56, 4], [57, 4], [58, 4], [59, 5], [60, 5], [61, 5], [62, 5], [63, 5], [64, 5], [65, 5], [66, 5], [67, 5], [68, 5], [69, 5], [70, 5], [71, 5], [72, 5], [73, 5], [74, 5]]);
+const videoAreas=[["Conocimientos pedagógicos",[["Principios de la educación peruana",[1]],["Constructivismo y socioconstructivismo",[2]],["Enfoque por competencias en el Currículo Nacional (competencias, capacidades, estándares y desempeños)",[3]],["Enfoques transversales en el Currículo Nacional",[4]],["Aprendizajes significativos",[5]],["Planificación pedagógica",[6]],["Activación y recojo de saberes previos",[7]],["Conflicto o disonancia cognitiva",[8]],["Demanda cognitiva",[9]],["Evaluación y retroalimentación",[10]],["Gestión de los aprendizajes: aprendizaje autónomo, toma de decisiones y metacognición",[11]],["Procesos auxiliares del aprendizaje: atención, motivación, recuperación, transferencia y andamiaje",[12]],["Convivencia democrática y clima de aula",[13]],["Uso de las TIC para el aprendizaje",[14]],["Trabajo colaborativo",[15]],["Características y desarrollo del estudiante en relación con su aprendizaje: desarrollo cognitivo, socioemocional y de la identidad",[16]]]],["Fundamentos y metodología de Educación Física",[["Fundamentos del enfoque de corporeidad",[17]],["Principios pedagógicos de la Educación Física",[18]],["Estrategias motrices orientadas a desarrollar el enfoque del área",[19]],["Estrategias de inclusión y atención de estudiantes con NEE",[20]],["Construcción de la corporeidad por medio de la motricidad",[21]],["Métodos de enseñanza",[22]],["Estilos de enseñanza",[23]],["Secuencia didáctica para el desarrollo de capacidades del área",[24]],["Tipos de tarea",[25]]]],["Se desenvuelve de manera autónoma a través de su motricidad",[["Habilidades motrices",[26,27,28,29,30,31]],["Expresión corporal",[32,33,34,35]],["Capacidades coordinativas",[36,37,38,39]]]],["Asume una vida saludable",[["Capacidades físicas",[40,41,42]],["Sistemas energéticos",[43,44,45,46,47]],["Estado físico",[48,49,50,51,52]],["Cuidado del cuerpo y la salud",[53,54,55,56,57,58]]]],["Interactúa a través de sus habilidades sociomotrices",[["Capacidades sociomotrices",[59,60,61]],["El juego",[62,63,64,65,66]],["Disciplinas deportivas",[67,68,69,70,71,72,73,74]]]]];
 function videoCards(items){
  return items.map(([id,name,ns,shared])=>'<article class="card"><h3>'+clean(name)+'</h3><p class="muted">'+ns.map(n=>clean(cpmTopics[n-1][0])).join(' · ')+'</p><div class="actions video-actions">'+(shared?'<button type="button" class="secondary" data-video="'+clean(id)+'">Reproducir aquí</button>':'')+link('https://drive.google.com/file/d/'+id+'/view','Abrir en Drive')+'</div>'+(shared?'':'<small>Video restringido. Ábrelo en Drive con una cuenta que tenga permiso.</small>')+'<div class="video-frame"></div></article>').join('');
 }
-function videoLibrary(screen){
- screen.innerHTML=title('Videoteca','Videos organizados según los temas del temario de Educación Física.')+
- '<div class="controls video-controls"><label for="video-search">Escribe el tema que quieres ver<input id="video-search" type="search" placeholder="Ej. planificación o coordinación"></label><label for="video-section">Bloque<select id="video-section"><option value="">Todos</option>'+videoSections.map((n,i)=>'<option value="'+i+'">'+clean(n)+'</option>').join('')+'</select></label></div><div id="video-results"></div>';
- const search=screen.querySelector('#'+'video-search'),filter=screen.querySelector('#'+'video-section'),list=screen.querySelector('#'+'video-results');
+function renderVideoLibrary(screen){
+ screen.innerHTML=title('Videoteca','Videos organizados por área de estudio y campo temático.')+
+ '<div class="controls video-controls"><label for="video-search">Busca un video por tema<input id="video-search" type="search" placeholder="Ej. planificación o coordinación"></label><label for="video-area">Área de estudio<select id="video-area"><option value="">Todas las áreas</option>'+videoAreas.map(([name],i)=>'<option value="'+i+'">'+clean(name)+'</option>').join('')+'</select></label><label for="video-field">Campo temático<select id="video-field"></select></label></div><div id="video-results"></div>';
+ const search=screen.querySelector('#video-search');
+ const area=screen.querySelector('#video-area');
+ const field=screen.querySelector('#video-field');
+ const list=screen.querySelector('#video-results');
+ const areaFields=()=>area.value===''?[]:videoAreas[Number(area.value)][1];
  const show=()=>{
+  const fields=areaFields();
+  const selectedTopics=field.value===''?fields.flatMap(([,topics])=>topics):fields[Number(field.value)][1];
   const q=normalize(search.value);
-  const rows=classifiedVideos.filter(([,name,topics])=>(filter.value===''||topics.some(n=>topicSection.get(n)===Number(filter.value)))&&normalize([name,...topics.map(n=>cpmTopics[n-1][0])].join(' ')).includes(q));
-  list.innerHTML='<p class="muted">'+rows.length+' videos</p>'+(videoCards(rows)||'<p>No se encontraron videos.</p>');
+  const rows=classifiedVideos.filter(([,name,topics])=>
+   (area.value===''||topics.some(n=>selectedTopics.includes(n)))&&
+   normalize([name,...topics.map(n=>cpmTopics[n-1][0])].join(' ')).includes(q));
+  list.innerHTML='<p class="muted" role="status">'+rows.length+(rows.length===1?' video':' videos')+'</p>'+
+   (videoCards(rows)||'<p>No se encontraron videos con esta selección.</p>');
  };
- search.oninput=show;filter.onchange=show;show();
- screen.onclick=playVideo;
+ const updateFields=()=>{
+  field.innerHTML='<option value="">Todos los campos</option>'+areaFields().map(([name],i)=>'<option value="'+i+'">'+clean(name)+'</option>').join('');
+  field.value='';
+  field.disabled=area.value==='';
+  show();
+ };
+ search.oninput=show;
+ area.onchange=updateFields;
+ field.onchange=show;
+ updateFields();
 }
+function videoLibrary(screen){renderVideoLibrary(screen);screen.onclick=playVideo;}
 function playVideo(event){
  const control=event.target.closest('[data-video]');
  if(!control)return;
@@ -85,7 +102,8 @@ window.mostrarVideotecaMotrix = root => {
   if (!styles) {
     styles = document.createElement('style');
     styles.id = 'mx-videoteca-css';
-    styles.textContent = ".mx-videoteca .video-actions{gap:8px 12px}\n.mx-videoteca .video-actions button,.mx-videoteca .video-expand{font-size:.875rem;padding:6px 10px;min-height:38px}\n.mx-videoteca .video-actions a{font-size:.875rem}\n.mx-videoteca .video-toolbar{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 6px}\n.mx-videoteca .video-expand{margin:0}\n.mx-videoteca .video-viewport{position:relative;overflow:hidden;aspect-ratio:16/9;background:#111;border-radius:8px;width:100%;min-height:280px}\n.mx-videoteca .video-viewport.video-portrait{aspect-ratio:9/16;max-height:78vh;max-height:78dvh;max-width:480px;margin-inline:auto}\n.mx-videoteca .video-viewport iframe{position:absolute;inset:0;width:100%;height:100%;border:0}\n.mx-videoteca .video-frame.video-expanded{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;padding:8px 8px max(8px,env(safe-area-inset-bottom));background:#111}\n.mx-videoteca .video-frame.video-expanded .video-toolbar{justify-content:flex-end;margin:0 0 6px}\n.mx-videoteca .video-frame.video-expanded .video-viewport{flex:1;min-height:0;max-height:none;max-width:none;aspect-ratio:auto}\n.mx-videoteca .video-controls{display:grid;gap:10px;grid-template-columns:1fr 1fr;margin:12px 0}.mx-videoteca .video-controls label{display:grid;gap:5px}.mx-videoteca .video-controls input,.mx-videoteca .video-controls select{width:100%;min-width:0;padding:8px;font:inherit}.mx-videoteca .video-actions{display:flex;flex-wrap:wrap;align-items:center}.mx-videoteca .video-actions button,.mx-videoteca .video-expand{border:0;border-radius:8px;background:#e7eef8;color:#132d50;font:inherit;padding:6px 10px}.mx-videoteca .card{background:white;border:1px solid #d5e0ec;border-radius:12px;padding:14px;margin:10px 0}.mx-videoteca .card h3{margin:0 0 6px}.mx-videoteca .card p{margin:0 0 8px}.mx-videoteca .muted{color:#495d72}@media(max-width:640px){.mx-videoteca .video-controls{grid-template-columns:1fr}}";
+    styles.textContent = ".mx-videoteca .video-actions{gap:8px 12px}\n.mx-videoteca .video-actions button,.mx-videoteca .video-expand{font-size:.875rem;padding:6px 10px;min-height:38px}\n.mx-videoteca .video-actions a{font-size:.875rem}\n.mx-videoteca .video-toolbar{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 6px}\n.mx-videoteca .video-expand{margin:0}\n.mx-videoteca .video-viewport{position:relative;overflow:hidden;aspect-ratio:16/9;background:#111;border-radius:8px;width:100%;min-height:280px}\n.mx-videoteca .video-viewport.video-portrait{aspect-ratio:9/16;max-height:78vh;max-height:78dvh;max-width:480px;margin-inline:auto}\n.mx-videoteca .video-viewport iframe{position:absolute;inset:0;width:100%;height:100%;border:0}\n.mx-videoteca .video-frame.video-expanded{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;padding:8px 8px max(8px,env(safe-area-inset-bottom));background:#111}\n.mx-videoteca .video-frame.video-expanded .video-toolbar{justify-content:flex-end;margin:0 0 6px}\n.mx-videoteca .video-frame.video-expanded .video-viewport{flex:1;min-height:0;max-height:none;max-width:none;aspect-ratio:auto}\n.mx-videoteca .video-controls{display:grid;gap:10px;grid-template-columns:1fr 1fr;margin:12px 0}.mx-videoteca .video-controls label:first-child{grid-column:1/-1}
+.mx-videoteca .video-controls label{display:grid;gap:5px}.mx-videoteca .video-controls input,.mx-videoteca .video-controls select{width:100%;min-width:0;padding:8px;font:inherit}.mx-videoteca .video-actions{display:flex;flex-wrap:wrap;align-items:center}.mx-videoteca .video-actions button,.mx-videoteca .video-expand{border:0;border-radius:8px;background:#e7eef8;color:#132d50;font:inherit;padding:6px 10px}.mx-videoteca .card{background:white;border:1px solid #d5e0ec;border-radius:12px;padding:14px;margin:10px 0}.mx-videoteca .card h3{margin:0 0 6px}.mx-videoteca .card p{margin:0 0 8px}.mx-videoteca .muted{color:#495d72}@media(max-width:640px){.mx-videoteca .video-controls{grid-template-columns:1fr}}";
     document.head.append(styles);
   }
   root.classList.add('mx-videoteca');
