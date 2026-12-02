@@ -586,7 +586,86 @@ let mvRows=null,mvPending=null;
 function mvLoad(){if(mvRows)return Promise.resolve(mvRows);if(mvPending)return mvPending;mvPending=new Promise((resolve,reject)=>{const s=document.createElement('script'),cb='mvResponse_'+Date.now();let timer;function end(err,rows){clearTimeout(timer);s.remove();delete window[cb];if(err){mvPending=null;reject(err)}else{mvRows=rows;resolve(rows)}}window[cb]=d=>{try{if(d.status!=='ok')throw Error();end(null,d.table.rows.map(r=>Array.from({length:20},(_,i)=>String(r.c?.[i]?.v??r.c?.[i]?.f??'').trim())).filter(r=>r[0]&&r[1]&&r[7]&&mxMaterialPermitido(r[7],r[5]+' '+r[9])))}catch(e){end(e)}};s.onerror=()=>end(Error());timer=setTimeout(()=>end(Error()),12000);s.src='https://docs.google.com/spreadsheets/d/1SA3oIjGD-y4otnLACJ1ixbwCvb1aVlQc3tqR-kp0uqg/gviz/tq?gid=86014003&range=A1:T1000&headers=1&tqx='+encodeURIComponent('out:json;responseHandler:'+cb);document.head.append(s)});return mvPending;}
 function mvLink(url,label){try{const u=new URL(url);if(u.protocol!=='https:')return null;const a=document.createElement('a');a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';a.textContent=label;return a}catch(e){return null}}
 const mvPilot=[{title:'Coordinación dinámica general en educación física',id:'uc2rLm6V_sc',author:'Francisco J. Vázquez',what:'Experiencia de cuarto grado: los estudiantes diseñan y explican circuitos motrices, según la descripción del autor.',why:'Relaciona la coordinación global con el protagonismo del estudiante y el diseño de tareas motrices.',observe:'Identifica qué movimientos se combinan, cómo se ajustan al espacio y qué decisiones toman los estudiantes.',apply:'Propón circuitos de desplazamientos, giros y saltos adaptados al nivel de cada grupo.',exam:'Distingue la organización global del movimiento de las tareas con predominio óculo-manual u óculo-podal.'},{title:'Circuito motriz con estudiantes de primaria',id:'Hg7ydi7la90',author:'TÍOARIEL',what:'Propuesta de circuito motriz escolar identificada por el título del video.',why:'Permite analizar una posible aplicación escolar de la coordinación general.',observe:'Comprueba si las tareas combinan segmentos corporales, desplazamientos y ajustes posturales.',apply:'Adapta las estaciones y su dificultad a las necesidades del grupo.',exam:'Identifica la capacidad predominante según el propósito y las demandas de cada tarea.'}];
-function mvPanelOriginal(parent,query,code){const panel=document.createElement('section');panel.className='panel';panel.dataset.mvPanel='1';const add=(tag,t,p=panel)=>{const e=document.createElement(tag);e.textContent=t;p.append(e);return e};add('h3','MOTRIX VISUAL');add('p','Observa, comprende y aplica.');parent.append(panel);const q=normalEstudio(query||'');if(!(code==='EF-05-01'||(!code&&/coordinacion (dinamica )?(general|motriz)/.test(q)))){add('p','Recursos pedagógicos en preparación para este tema.');return panel;}const art=add('article','');add('h4','Organización global del movimiento',art);const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 360 145');svg.setAttribute('width','100%');svg.setAttribute('role','img');svg.setAttribute('aria-label','Esquema de correr, saltar y girar');svg.innerHTML='<rect width="360" height="145" rx="12" fill="#eef5ff"/><g stroke="#1677ff" stroke-width="5" stroke-linecap="round" fill="none"><circle cx="60" cy="29" r="10"/><path d="M60 41L72 67 47 91 M72 67L94 91 M65 50L44 64 M65 50L86 44"/><circle cx="180" cy="24" r="10"/><path d="M180 36V65L158 85 M180 65L202 85 M180 43L157 23 M180 43L203 23"/><circle cx="300" cy="30" r="10"/><path d="M300 42V70L285 98 M300 70L315 98 M280 49H320"/><path d="M275 18Q300 0 325 18" stroke="#ff8c22"/></g><g font-size="14" fill="#081d39" text-anchor="middle"><text x="60" y="125">Correr</text><text x="180" y="125">Saltar</text><text x="300" y="125">Girar</text></g></svg>';art.append(svg);add('p','¿Por qué este esquema? Permite comparar acciones globales que requieren organizar brazos, piernas y tronco. Observa los ajustes del equilibrio y la sincronización. En clase, combina estas acciones en un circuito. En el examen, analiza la demanda motriz predominante.',art);for(const v of mvPilot){const card=add('article','');card.style.cssText='border:1px solid #cbd5e1;border-radius:12px;padding:12px;margin:12px 0';add('h4',v.title,card);const frame=document.createElement('iframe');frame.src='https://www.youtube-nocookie.com/embed/'+v.id;frame.title=v.title;frame.loading='lazy';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';frame.allow='encrypted-media; picture-in-picture; fullscreen';frame.style.cssText='width:100%;aspect-ratio:16/9;border:0;border-radius:8px';card.append(frame);for(const [label,value] of [['Observemos y aprendamos',v.what],['¿Por qué es importante aprenderlo?',v.why],['Aprendamos con ejemplos',v.observe],['Llevémoslo a nuestras clases',v.apply],['Prepárate para tu examen',v.exam]]){add('strong',label,card);add('p',value,card);}add('small','Fuente: '+v.author+' · YouTube. Selección piloto; duración, revisión completa y reproducción pendientes de comprobación.',card);const link=mvLink('https://www.youtube.com/watch?v='+v.id,'Ver en YouTube');if(link)card.append(link);}return panel;}
+
+function mxVideoSource(raw){
+ try{
+  const u=new URL(raw);
+  if(u.protocol!=='https:')return null;
+  if(u.hostname==='drive.google.com'){
+   const id=u.pathname.match(/^\/file\/d\/([A-Za-z0-9_-]+)(?:\/|$)/)?.[1]||(u.pathname==='/open'?u.searchParams.get('id'):null);
+   if(!id||!/^[A-Za-z0-9_-]{10,}$/.test(id))return null;
+   const src=new URL('https://drive.google.com/file/d/'+id+'/preview');
+   const key=u.searchParams.get('resourcekey');
+   if(key)src.searchParams.set('resourcekey',key);
+   return {tag:'iframe',url:src.href};
+  }
+  if(['youtube.com','www.youtube.com','m.youtube.com','www.youtube-nocookie.com','youtu.be'].includes(u.hostname)){
+   const id=u.hostname==='youtu.be'?u.pathname.slice(1):u.pathname.match(/^\/(?:embed|shorts|live)\/([\w-]+)\/?$/)?.[1]||u.searchParams.get('v');
+   if(!/^[\w-]{11}$/.test(id||''))return null;
+   const src=new URL('https://www.youtube-nocookie.com/embed/'+id);
+   for(const key of ['start','end']){
+    const value=u.searchParams.get(key);
+    if(/^\d+$/.test(value||''))src.searchParams.set(key,value);
+   }
+   const time=u.searchParams.get('t');
+   if(!src.searchParams.has('start')&&/^\d+s?$/.test(time||''))src.searchParams.set('start',parseInt(time,10));
+   return {tag:'iframe',url:src.href};
+  }
+  if(['vimeo.com','www.vimeo.com','player.vimeo.com'].includes(u.hostname)){
+   const id=u.pathname.match(/^\/(?:video\/)?(\d+)\/?$/)?.[1];
+   return id?{tag:'iframe',url:'https://player.vimeo.com/video/'+id}:null;
+  }
+  if(/\.(?:mp4|m4v|webm|ogv|ogg)$/i.test(decodeURIComponent(u.pathname))){
+   return {tag:'video',url:mvMediaURL(u.href)||u.href};
+  }
+ }catch(e){}
+ return null;
+}
+function mxAbrirVideoEnFicha(link,title){
+ const source=mxVideoSource(link.href);
+ if(!source)return;
+ const original=link.href;
+ link.setAttribute('aria-expanded','false');
+ link.textContent='Reproducir video';
+ link.addEventListener('click',e=>{
+  if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+  e.preventDefault();
+  const current=document.querySelector('.mx-video-player');
+  const same=current?.previousElementSibling===link;
+  if(current){
+   const previous=current.previousElementSibling;
+   previous?.setAttribute('aria-expanded','false');
+   if(previous)previous.textContent='Reproducir video';
+   current.remove();
+  }
+  if(same)return;
+  const panel=document.createElement('div');
+  panel.className='mx-video-player';
+  panel.style.margin='10px 0';
+  const media=document.createElement(source.tag);
+  media.style.cssText='display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:8px;background:#0c1d32';
+  if(source.tag==='iframe'){
+   media.title=title;
+   media.allow='encrypted-media; picture-in-picture; fullscreen';
+   media.allowFullscreen=true;
+   media.referrerPolicy='strict-origin-when-cross-origin';
+  }else{
+   media.controls=true;
+   media.playsInline=true;
+   media.preload='metadata';
+   media.setAttribute('aria-label',title);
+  }
+  media.src=source.url;
+  panel.append(media);
+  const fallback=mvLink(original,'Abrir video en su sitio de origen');
+  if(fallback){fallback.style.display='inline-block';fallback.style.marginTop='8px';panel.append(fallback);}
+  link.insertAdjacentElement('afterend',panel);
+  link.setAttribute('aria-expanded','true');
+  link.textContent='Cerrar video';
+ });
+}
+
+function mvPanelOriginal(parent,query,code){const panel=document.createElement('section');panel.className='panel';panel.dataset.mvPanel='1';const add=(tag,t,p=panel)=>{const e=document.createElement(tag);e.textContent=t;p.append(e);return e};add('h3','MOTRIX VISUAL');add('p','Observa, comprende y aplica.');parent.append(panel);const q=normalEstudio(query||'');if(!(code==='EF-05-01'||(!code&&/coordinacion (dinamica )?(general|motriz)/.test(q)))){add('p','Recursos pedagógicos en preparación para este tema.');return panel;}const art=add('article','');add('h4','Organización global del movimiento',art);const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 360 145');svg.setAttribute('width','100%');svg.setAttribute('role','img');svg.setAttribute('aria-label','Esquema de correr, saltar y girar');svg.innerHTML='<rect width="360" height="145" rx="12" fill="#eef5ff"/><g stroke="#1677ff" stroke-width="5" stroke-linecap="round" fill="none"><circle cx="60" cy="29" r="10"/><path d="M60 41L72 67 47 91 M72 67L94 91 M65 50L44 64 M65 50L86 44"/><circle cx="180" cy="24" r="10"/><path d="M180 36V65L158 85 M180 65L202 85 M180 43L157 23 M180 43L203 23"/><circle cx="300" cy="30" r="10"/><path d="M300 42V70L285 98 M300 70L315 98 M280 49H320"/><path d="M275 18Q300 0 325 18" stroke="#ff8c22"/></g><g font-size="14" fill="#081d39" text-anchor="middle"><text x="60" y="125">Correr</text><text x="180" y="125">Saltar</text><text x="300" y="125">Girar</text></g></svg>';art.append(svg);add('p','¿Por qué este esquema? Permite comparar acciones globales que requieren organizar brazos, piernas y tronco. Observa los ajustes del equilibrio y la sincronización. En clase, combina estas acciones en un circuito. En el examen, analiza la demanda motriz predominante.',art);for(const v of mvPilot){const card=add('article','');card.style.cssText='border:1px solid #cbd5e1;border-radius:12px;padding:12px;margin:12px 0';add('h4',v.title,card);const frame=document.createElement('iframe');frame.src='https://www.youtube-nocookie.com/embed/'+v.id;frame.title=v.title;frame.loading='lazy';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';frame.allow='encrypted-media; picture-in-picture; fullscreen';frame.style.cssText='width:100%;aspect-ratio:16/9;border:0;border-radius:8px';card.append(frame);for(const [label,value] of [['Observemos y aprendamos',v.what],['¿Por qué es importante aprenderlo?',v.why],['Aprendamos con ejemplos',v.observe],['Llevémoslo a nuestras clases',v.apply],['Prepárate para tu examen',v.exam]]){add('strong',label,card);add('p',value,card);}add('small','Fuente: '+v.author+' · YouTube. Selección piloto; duración, revisión completa y reproducción pendientes de comprobación.',card);const link=mvLink('https://www.youtube.com/watch?v='+v.id,'Reproducir video');if(link){mxAbrirVideoEnFicha(link,v.title);card.append(link);}}return panel;}
 
 function mvPanel(parent,query,code){
  const panel=mvPanelOriginal(parent,query,code); const q=normalEstudio(query||'');
@@ -595,10 +674,10 @@ function mvPanel(parent,query,code){
  if(!codes.length)return panel;
  mvLoad().then(rows=>{const selected=rows.filter(r=>codes.includes(r[1])&&r.slice(13,18).every(Boolean)&&/youtube/i.test(r[4]));if(!selected.length){const e=document.createElement('small');e.textContent=panel.querySelector('[data-mx-local-visual]')?'Videos disponibles en el catálogo local de Drive.':'No se encontraron videos adicionales en la biblioteca externa.';panel.append(e);return;}
  const add=(tag,value,p)=>{const e=document.createElement(tag);e.textContent=value;p.append(e);return e};
- const existing=new Set(Array.from(panel.querySelectorAll('iframe')).map(f=>f.src.split('/embed/')[1]?.split('?')[0]));
+ const existing=new Set(Array.from(panel.querySelectorAll('a[href]')).map(a=>mxVideoSource(a.href)?.url.split('/embed/')[1]?.split('?')[0]).filter(Boolean));
  for(const r of selected){let u;try{u=new URL(r[18]);}catch(e){continue}if(u.protocol!=='https:'||!['www.youtube-nocookie.com','www.youtube.com'].includes(u.hostname)||!/^\/embed\/[\w-]{11}$/.test(u.pathname))continue;const id=u.pathname.split('/').pop();if(existing.has(id)&&!u.search)continue;
  const placeholder=Array.from(panel.children).find(e=>e.textContent==='Recursos pedagógicos en preparación para este tema.');if(placeholder)placeholder.remove();
- const card=add('article','',panel);card.style.cssText='border:1px solid #cbd5e1;border-radius:12px;padding:12px;margin:12px 0';add('h4',r[5],card);const frame=document.createElement('iframe');frame.src=u.href;frame.title=r[5];frame.loading='lazy';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';frame.allow='encrypted-media; picture-in-picture; fullscreen';frame.style.cssText='width:100%;aspect-ratio:16/9;border:0;border-radius:8px';card.append(frame);
+ const card=add('article','',panel);card.style.cssText='border:1px solid #cbd5e1;border-radius:12px;padding:12px;margin:12px 0';add('h4',r[5],card);const play=mvLink(u.href,'Reproducir video');if(play){mxAbrirVideoEnFicha(play,r[5]);card.append(play);}
  for(const [i,label] of ['Observemos y aprendamos','¿Por qué es importante aprenderlo?','Aprendamos con ejemplos','Llevémoslo a nuestras clases','Prepárate para tu examen'].entries()){add('strong',label,card);add('p',r[13+i],card)}add('small','Fuente: '+r[9]+' · '+r[12],card);const link=mvLink(r[7],'Consultar recurso original');if(link){link.style.display='block';card.append(link)}existing.add(id);
  }
  }).catch(()=>{{const e=document.createElement('small');e.textContent='No se pudo consultar la biblioteca multimedia. Se conservan los recursos locales disponibles.';panel.append(e)}});return panel;
@@ -628,7 +707,7 @@ function mxDrivePanel(parent,rows,title,before){
  function paint(){list.replaceChildren();const q=normalEstudio(search.value);const matches=rows.filter(r=>(filter.value==='Todos'||r.type===filter.value)&&normalEstudio(r.title+' '+(catalogoEstudio.find(t=>t.id===r.code)?.nombre||'')).includes(q));
  if(!matches.length)add('p','No se encontraron materiales.',list);
  for(const r of matches){const card=add('article','',list);card.className='mv-card45';add('h4',r.title,card);add('p',r.type+' · '+(catalogoEstudio.find(t=>t.id===r.code)?.nombre||''),card);
- const a=add('a',r.type==='Video'?'Reproducir video':r.type==='PDF'?'Leer documento':'Ver recurso',card);a.href=r.url||'https://drive.google.com/file/d/'+r.id+'/view';a.target='_blank';a.rel='noopener noreferrer';a.className='action';a.style.cssText='display:block;text-align:center;text-decoration:none;box-sizing:border-box';
+ const a=add('a',r.type==='Video'?'Reproducir video':r.type==='PDF'?'Leer documento':'Ver recurso',card);a.href=r.url||'https://drive.google.com/file/d/'+r.id+'/view';a.target='_blank';a.rel='noopener noreferrer';a.className='action';a.style.cssText='display:block;text-align:center;text-decoration:none;box-sizing:border-box';if(r.type==='Video')mxAbrirVideoEnFicha(a,r.title);
  }}search.oninput=paint;filter.onchange=paint;paint();add('small','El acceso depende de los permisos de Google Drive.');parent.insertBefore(panel,before||null);
 }
 const mxDriveTemaOriginal=abrirTemaEstudio;
@@ -654,7 +733,7 @@ function mxBiblioteca47(parent,before){
  function unique(resources=rows){const seen=new Set();return resources.filter(r=>{const k=key(r);if(seen.has(k))return false;seen.add(k);return true})}
  function options(el,values,label){const prev=el.value;el.replaceChildren();const o=add('option',label,el);o.value='';for(const v of values){const o=add('option',v,el);o.value=v;}if(values.includes(prev))el.value=prev;}
  function refresh(){options(format,['PDF','Video','GIF','Infografía','Imagen','Presentación','Carpeta','Otros materiales'],'Todos los formatos');options(topic,[...new Set(rows.map(r=>topicName(r.code)))].sort((a,b)=>a.localeCompare(b,'es')),'Todos los temas');paint();}
- function paint(){const q=normalEstudio(search.value.trim());const matches=unique(rows.filter(r=>(!format.value||format.value===r.type)&&(!topic.value||topic.value===topicName(r.code))&&normalEstudio(r.title+' '+topicName(r.code)+' '+r.type+' '+r.source).includes(q)));list.replaceChildren();count.textContent=matches.length+' recursos encontrados';if(!matches.length)add('p','No se encontraron recursos con estos filtros.',list);for(const r of matches.slice(0,limit)){const card=add('article','',list);card.className='mv-card45';add('h4',r.title,card);add('p',r.type+' · '+topicName(r.code),card);add('small',r.source,card);const a=mvLink(r.url,r.type==='Video'?'Ver video':r.type==='PDF'?'Leer documento':'Consultar recurso');if(a){a.className='action';a.style.cssText='display:block;text-align:center;text-decoration:none;box-sizing:border-box';card.append(a)}if(catalogoEstudio.some(t=>t.id===r.code)){const b=add('button','Ir al tema relacionado',card);b.type='button';b.className='action';b.onclick=()=>abrirTemaEstudio(r.code);}}more.hidden=matches.length<=limit;more.textContent='Ver más recursos ('+Math.max(0,matches.length-limit)+')';}
+ function paint(){const q=normalEstudio(search.value.trim());const matches=unique(rows.filter(r=>(!format.value||format.value===r.type)&&(!topic.value||topic.value===topicName(r.code))&&normalEstudio(r.title+' '+topicName(r.code)+' '+r.type+' '+r.source).includes(q)));list.replaceChildren();count.textContent=matches.length+' recursos encontrados';if(!matches.length)add('p','No se encontraron recursos con estos filtros.',list);for(const r of matches.slice(0,limit)){const card=add('article','',list);card.className='mv-card45';add('h4',r.title,card);add('p',r.type+' · '+topicName(r.code),card);add('small',r.source,card);const a=mvLink(r.url,r.type==='Video'?'Ver video':r.type==='PDF'?'Leer documento':'Consultar recurso');if(a){a.className='action';a.style.cssText='display:block;text-align:center;text-decoration:none;box-sizing:border-box';if(r.type==='Video')mxAbrirVideoEnFicha(a,r.title);card.append(a)}if(catalogoEstudio.some(t=>t.id===r.code)){const b=add('button','Ir al tema relacionado',card);b.type='button';b.className='action';b.onclick=()=>abrirTemaEstudio(r.code);}}more.hidden=matches.length<=limit;more.textContent='Ver más recursos ('+Math.max(0,matches.length-limit)+')';}
  search.oninput=format.onchange=topic.onchange=()=>{limit=24;paint()};more.onclick=()=>{limit+=24;paint()};refresh();
  mvLoad().then(data=>{if(!panel.isConnected)return;for(const r of data){if(!r[5]||!mvLink(r[7],''))continue;rows.push({code:r[1],title:r[5],type:kind(r[4],r[7]),url:r[7],source:r[9]||'Catálogo multimedia MOTRIX'});}status.textContent='Colección local y catálogo multimedia de MOTRIX.';refresh()}).catch(()=>{if(panel.isConnected)status.textContent='Catálogo multimedia no disponible temporalmente. Los recursos locales siguen disponibles.'});
  add('small','Los enlaces externos dependen de los permisos y disponibilidad de sus fuentes.');
@@ -689,7 +768,7 @@ abrirTemaEstudio=function(id){
   for(const r of new Map(rows.map(r=>[r.id,r])).values()){
    const card=document.createElement('article');card.className='mv-card45';local.append(card);
    const h=document.createElement('h4');h.textContent=r.title;card.append(h);
-   const a=document.createElement('a');a.className='action';a.style.cssText='display:block;text-align:center;text-decoration:none';a.href=r.url||'https://drive.google.com/file/d/'+r.id+'/view';a.target='_blank';a.rel='noopener noreferrer';a.textContent=r.type==='Video'?'Reproducir video':'Ver animación';card.append(a);
+   const a=document.createElement('a');a.className='action';a.style.cssText='display:block;text-align:center;text-decoration:none';a.href=r.url||'https://drive.google.com/file/d/'+r.id+'/view';a.target='_blank';a.rel='noopener noreferrer';a.textContent=r.type==='Video'?'Reproducir video':'Ver animación';if(r.type==='Video')mxAbrirVideoEnFicha(a,r.title);card.append(a);
   }
  }
  if(id==='EF-01-10'){
