@@ -11,7 +11,7 @@ function videoCards(items){
 }
 function renderVideoLibrary(screen){
  screen.innerHTML=title('Videoteca','Videos organizados por área de estudio y campo temático.')+
- '<div class="controls video-controls"><label for="video-search">Busca un video por tema<input id="video-search" type="search" placeholder="Ej. planificación o coordinación"></label><label for="video-area">Área de estudio<select id="video-area"><option value="">Todas las áreas</option>'+videoAreas.map(([name],i)=>'<option value="'+i+'">'+clean(name)+'</option>').join('')+'</select></label><label for="video-field">Campo temático<select id="video-field"></select></label></div><div id="video-results"></div>';
+ '<div class="controls video-controls"><label for="video-search">Busca un video por tema<input id="video-search" type="search" placeholder="Ej. planificación o coordinación"></label><label for="video-area">Área de estudio<select id="video-area"><option value="">Todos los temas</option>'+videoAreas.map(([name],i)=>'<option value="'+i+'">'+clean(name)+'</option>').join('')+'</select></label><label for="video-field">Campo temático<select id="video-field"></select></label></div><div id="video-results"></div>';
  const search=screen.querySelector('#video-search');
  const area=screen.querySelector('#video-area');
  const field=screen.querySelector('#video-field');
@@ -42,67 +42,43 @@ function videoLibrary(screen){renderVideoLibrary(screen);screen.onclick=playVide
 function playVideo(event){
  const control=event.target.closest('[data-video]');
  if(!control)return;
- const card=control.closest('article');
- const storage=card.querySelector('.video-frame');
- const opened=storage.hasChildNodes();
  const id=control.dataset.video;
- if(!classifiedVideos.some(v=>v[0]===id&&v[3]))return;
- function closePlayer(player){
-  player.replaceChildren();
-  player.classList.remove('video-expanded');
-  player.onkeydown=null;
-  const button=player.closest('article').querySelector('[data-video]');
-  button.textContent='Reproducir aquí';
-  button.setAttribute('aria-expanded','false');
- }
- event.currentTarget.querySelectorAll('.video-frame').forEach(player=>{
-  if(player.hasChildNodes())closePlayer(player);
- });
- if(opened)return;
- control.textContent='Cerrar video';
- control.setAttribute('aria-expanded','true');
+ if(!classifiedVideos.some(video=>video[0]===id&&video[3]))return;
+ const card=control.closest('article');
+ const title=card.querySelector('h3').textContent;
+ const dialog=document.createElement('dialog');
+ dialog.className='video-dialog';
+ dialog.setAttribute('aria-label',title);
+ const toolbar=document.createElement('div');
+ toolbar.className='video-dialog-toolbar';
+ const heading=document.createElement('strong');
+ heading.textContent=title;
+ const close=document.createElement('button');
+ close.type='button';
+ close.className='secondary';
+ close.textContent='Cerrar video';
+ close.onclick=()=>dialog.close();
  const frame=document.createElement('iframe');
  frame.src='https://drive.google.com/file/d/'+id+'/preview';
- frame.title=card.querySelector('h3').textContent;
+ frame.title=title;
  frame.allowFullscreen=true;
- const viewport=document.createElement('div');
- viewport.className='video-viewport';
- const toolbar=document.createElement('div');
- toolbar.className='video-toolbar';
- const orient=document.createElement('button');
- orient.type='button';
- orient.className='secondary video-expand';
- function setPortrait(active){
-  viewport.classList.toggle('video-portrait',active);
-  orient.setAttribute('aria-pressed',String(active));
-  orient.textContent=active?'Vista horizontal':'Vista vertical';
- }
- setPortrait(['1p2sVRG--c04BA7w37OXjW5llFveVvRPh','1b-fyp23U7oONO4s5rFEEFOYHZMevFcfe'].includes(id));
- orient.onclick=()=>setPortrait(!viewport.classList.contains('video-portrait'));
- const expand=document.createElement('button');
- expand.type='button';
- expand.className='secondary video-expand';
- function setExpanded(active){
-  storage.classList.toggle('video-expanded',active);
-  expand.setAttribute('aria-expanded',String(active));
-  expand.textContent=active?'Volver a la tarjeta':'Pantalla completa';
- }
- setExpanded(false);
- expand.onclick=()=>setExpanded(!storage.classList.contains('video-expanded'));
- storage.onkeydown=event=>{
-  if(event.key==='Escape'&&storage.classList.contains('video-expanded')){setExpanded(false);expand.focus();}
- };
- toolbar.append(orient,expand);
- viewport.append(frame);
- storage.append(toolbar,viewport);
- storage.scrollIntoView({block:'nearest'});
+ dialog.addEventListener('close',()=>{
+  dialog.remove();
+  control.setAttribute('aria-expanded','false');
+  control.focus();
+ },{once:true});
+ toolbar.append(heading,close);
+ dialog.append(toolbar,frame);
+ card.querySelector('.video-frame').replaceChildren(dialog);
+ control.setAttribute('aria-expanded','true');
+ dialog.showModal();
 }
 window.mostrarVideotecaMotrix = root => {
   let styles = document.getElementById('mx-videoteca-css');
   if (!styles) {
     styles = document.createElement('style');
     styles.id = 'mx-videoteca-css';
-    styles.textContent = ".mx-videoteca .video-actions{gap:8px 12px}\n.mx-videoteca .video-actions button,.mx-videoteca .video-expand{font-size:.875rem;padding:6px 10px;min-height:38px}\n.mx-videoteca .video-actions a{font-size:.875rem}\n.mx-videoteca .video-toolbar{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 6px}\n.mx-videoteca .video-expand{margin:0}\n.mx-videoteca .video-viewport{position:relative;overflow:hidden;aspect-ratio:16/9;background:#111;border-radius:8px;width:100%;min-height:280px}\n.mx-videoteca .video-viewport.video-portrait{aspect-ratio:9/16;max-height:78vh;max-height:78dvh;max-width:480px;margin-inline:auto}\n.mx-videoteca .video-viewport iframe{position:absolute;inset:0;width:100%;height:100%;border:0}\n.mx-videoteca .video-frame.video-expanded{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;padding:8px 8px max(8px,env(safe-area-inset-bottom));background:#111}\n.mx-videoteca .video-frame.video-expanded .video-toolbar{justify-content:flex-end;margin:0 0 6px}\n.mx-videoteca .video-frame.video-expanded .video-viewport{flex:1;min-height:0;max-height:none;max-width:none;aspect-ratio:auto}\n.mx-videoteca .video-controls{display:grid;gap:10px;grid-template-columns:1fr 1fr;margin:12px 0}.mx-videoteca .video-controls label:first-child{grid-column:1/-1}\n.mx-videoteca .video-controls label{display:grid;gap:5px}.mx-videoteca .video-controls input,.mx-videoteca .video-controls select{width:100%;min-width:0;padding:8px;font:inherit}.mx-videoteca .video-actions{display:flex;flex-wrap:wrap;align-items:center}.mx-videoteca .video-actions button,.mx-videoteca .video-expand{border:0;border-radius:8px;background:#e7eef8;color:#132d50;font:inherit;padding:6px 10px}.mx-videoteca .card{background:white;border:1px solid #d5e0ec;border-radius:12px;padding:14px;margin:10px 0}.mx-videoteca .card h3{margin:0 0 6px}.mx-videoteca .card p{margin:0 0 8px}.mx-videoteca .muted{color:#495d72}@media(max-width:640px){.mx-videoteca .video-controls{grid-template-columns:1fr}}";
+    styles.textContent = ".video-dialog{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(100%,64rem);max-width:none;height:min(100%,52rem);height:min(100dvh,52rem);max-height:none;padding:0;border:0;background:#111;color:#fff;overflow:hidden}\n.video-dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}\n.video-dialog::backdrop{background:#000c}\n.video-dialog-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left));background:#172a44;font-size:.875rem}\n.video-dialog-toolbar strong{min-width:0;overflow-wrap:anywhere}\n.video-dialog-toolbar button{flex:none;min-height:40px;padding:6px 10px}\n.video-dialog iframe{display:block;width:100%;height:100%;min-height:0;border:0;background:#000}\n@media(max-width:700px){.video-dialog{width:100%;height:100%;height:100dvh;padding-bottom:env(safe-area-inset-bottom)}}\n.mx-videoteca .video-actions{gap:8px 12px}\n.mx-videoteca .video-actions button,.mx-videoteca .video-expand{font-size:.875rem;padding:6px 10px;min-height:38px}\n.mx-videoteca .video-actions a{font-size:.875rem}\n.mx-videoteca .video-toolbar{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 6px}\n.mx-videoteca .video-expand{margin:0}\n.mx-videoteca .video-viewport{position:relative;overflow:hidden;aspect-ratio:16/9;background:#111;border-radius:8px;width:100%;min-height:280px}\n.mx-videoteca .video-viewport.video-portrait{aspect-ratio:9/16;max-height:78vh;max-height:78dvh;max-width:480px;margin-inline:auto}\n.mx-videoteca .video-viewport iframe{position:absolute;inset:0;width:100%;height:100%;border:0}\n.mx-videoteca .video-frame.video-expanded{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;padding:8px 8px max(8px,env(safe-area-inset-bottom));background:#111}\n.mx-videoteca .video-frame.video-expanded .video-toolbar{justify-content:flex-end;margin:0 0 6px}\n.mx-videoteca .video-frame.video-expanded .video-viewport{flex:1;min-height:0;max-height:none;max-width:none;aspect-ratio:auto}\n.mx-videoteca .video-controls{display:grid;gap:10px;grid-template-columns:1fr 1fr;margin:12px 0}.mx-videoteca .video-controls label:first-child{grid-column:1/-1}\n.mx-videoteca .video-controls label{display:grid;gap:5px}.mx-videoteca .video-controls input,.mx-videoteca .video-controls select{width:100%;min-width:0;padding:8px;font:inherit}.mx-videoteca .video-actions{display:flex;flex-wrap:wrap;align-items:center}.mx-videoteca .video-actions button,.mx-videoteca .video-expand{border:0;border-radius:8px;background:#e7eef8;color:#132d50;font:inherit;padding:6px 10px}.mx-videoteca .card{background:white;border:1px solid #d5e0ec;border-radius:12px;padding:14px;margin:10px 0}.mx-videoteca .card h3{margin:0 0 6px}.mx-videoteca .card p{margin:0 0 8px}.mx-videoteca .muted{color:#495d72}@media(max-width:640px){.mx-videoteca .video-controls{grid-template-columns:1fr}}";
     document.head.append(styles);
   }
   root.classList.add('mx-videoteca');
