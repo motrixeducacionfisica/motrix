@@ -1082,7 +1082,15 @@ abrirTemaEstudio=function(id){
  const recursos=pantalla.querySelector('[data-drive-panel]');
  if(recursos)recursos.remove();
  if(id==='EF-01-01')return;
- const items=[{code:id,type:'PDF',title:'Currículo Nacional de la Educación Básica · págs. impresas '+mxCurriculoEstudio[id][0],id:mxCurriculoId},...mxTemariosAscenso.map(([nivel,fileId])=>({code:id,type:'PDF',title:'Temario desarrollado de Ascenso 2026 · '+nivel,id:fileId}))];
+ const complementarios=id==='EF-01-10' ? [
+  ['Interactúa a través de sus habilidades sociomotrices · MINEDU 2020 · Curso virtual','1b9Dlx0Ou1SO6g20CW6Tjfxetd0sMlpmy'],
+  ['Interactúa a través de sus habilidades sociomotrices · MINEDU 2022 · Secundaria','1EoD7ENirlCz76iooYHQEqAR4eD_riCue'],
+  ['Capacidades sociomotrices, estrategia y táctica · MINEDU 2024 · Secundaria','1G_EowSgxF0DKBn2_TO8m1YpF2ZGPK0FQ']
+ ] : mxTemariosAscenso.map(([nivel,fileId])=>['Temario desarrollado de Ascenso 2026 · '+nivel,fileId]);
+ const items=[
+  {code:id,type:'PDF',title:'Currículo Nacional de la Educación Básica · págs. impresas '+mxCurriculoEstudio[id][0],id:mxCurriculoId},
+  ...complementarios.map(([title,fileId])=>({code:id,type:'PDF',title,id:fileId}))
+ ];
  mxDrivePanel(pantalla,items,'Materiales de estudio',pantalla.lastElementChild);
 };
 </script>
