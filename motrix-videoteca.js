@@ -25,44 +25,67 @@ function videoLibrary(screen){
 function playVideo(event){
  const control=event.target.closest('[data-video]');
  if(!control)return;
- const storage=control.closest('article').querySelector('.video-frame');
+ const card=control.closest('article');
+ const storage=card.querySelector('.video-frame');
  const opened=storage.hasChildNodes();
- storage.replaceChildren();
- storage.classList.remove('video-expanded');
- storage.onkeydown=null;
- control.textContent=opened?'Reproducir aquí':'Cerrar video';
- if(opened)return;
  const id=control.dataset.video;
  if(!classifiedVideos.some(v=>v[0]===id&&v[3]))return;
+ function closePlayer(player){
+  player.replaceChildren();
+  player.classList.remove('video-expanded');
+  player.onkeydown=null;
+  const button=player.closest('article').querySelector('[data-video]');
+  button.textContent='Reproducir aquí';
+  button.setAttribute('aria-expanded','false');
+ }
+ event.currentTarget.querySelectorAll('.video-frame').forEach(player=>{
+  if(player.hasChildNodes())closePlayer(player);
+ });
+ if(opened)return;
+ control.textContent='Cerrar video';
+ control.setAttribute('aria-expanded','true');
  const frame=document.createElement('iframe');
  frame.src='https://drive.google.com/file/d/'+id+'/preview';
- frame.title=control.closest('article').querySelector('h3').textContent;
+ frame.title=card.querySelector('h3').textContent;
  frame.allowFullscreen=true;
+ const viewport=document.createElement('div');
+ viewport.className='video-viewport';
+ const toolbar=document.createElement('div');
+ toolbar.className='video-toolbar';
+ const orient=document.createElement('button');
+ orient.type='button';
+ orient.className='secondary video-expand';
+ function setPortrait(active){
+  viewport.classList.toggle('video-portrait',active);
+  orient.setAttribute('aria-pressed',String(active));
+  orient.textContent=active?'Vista horizontal':'Vista vertical';
+ }
+ setPortrait(['1p2sVRG--c04BA7w37OXjW5llFveVvRPh','1b-fyp23U7oONO4s5rFEEFOYHZMevFcfe'].includes(id));
+ orient.onclick=()=>setPortrait(!viewport.classList.contains('video-portrait'));
  const expand=document.createElement('button');
  expand.type='button';
  expand.className='secondary video-expand';
- expand.textContent='Pantalla completa';
- expand.setAttribute('aria-expanded','false');
  function setExpanded(active){
   storage.classList.toggle('video-expanded',active);
   expand.setAttribute('aria-expanded',String(active));
-  expand.textContent=active?'Volver al tamaño normal':'Pantalla completa';
+  expand.textContent=active?'Volver a la tarjeta':'Pantalla completa';
  }
+ setExpanded(false);
  expand.onclick=()=>setExpanded(!storage.classList.contains('video-expanded'));
  storage.onkeydown=event=>{
   if(event.key==='Escape'&&storage.classList.contains('video-expanded')){setExpanded(false);expand.focus();}
  };
- const viewport=document.createElement('div');
- viewport.className='video-viewport';
+ toolbar.append(orient,expand);
  viewport.append(frame);
- storage.append(expand,viewport);
+ storage.append(toolbar,viewport);
+ storage.scrollIntoView({block:'nearest'});
 }
 window.mostrarVideotecaMotrix = root => {
   let styles = document.getElementById('mx-videoteca-css');
   if (!styles) {
     styles = document.createElement('style');
     styles.id = 'mx-videoteca-css';
-    styles.textContent = ".mx-videoteca .video-actions{gap:8px 12px}\n.mx-videoteca .video-actions button,.mx-videoteca .video-expand{font-size:.875rem;padding:6px 10px;min-height:38px}\n.mx-videoteca .video-actions a{font-size:.875rem}\n.mx-videoteca .video-expand{margin:8px 0 6px}\n.mx-videoteca .video-viewport{position:relative;overflow:hidden;aspect-ratio:16/9;background:#111;border-radius:8px}\n.mx-videoteca .video-viewport iframe{position:absolute;inset:0;width:100%;height:100%;border:0}@media(max-width:640px){\n .mx-videoteca .video-viewport{aspect-ratio:4/3;min-height:235px}\n .mx-videoteca .video-viewport iframe{width:138.8889%;height:138.8889%;transform:scale(.72);transform-origin:top left}\n}\n.mx-videoteca .video-frame.video-expanded{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;padding:8px 8px max(8px,env(safe-area-inset-bottom));background:#111}\n.mx-videoteca .video-frame.video-expanded .video-expand{align-self:flex-end;margin:0 0 6px}\n.mx-videoteca .video-frame.video-expanded .video-viewport{flex:1;min-height:0;aspect-ratio:auto}\n .mx-videoteca .video-controls{display:grid;gap:10px;grid-template-columns:1fr 1fr;margin:12px 0}.mx-videoteca .video-controls label{display:grid;gap:5px}.mx-videoteca .video-controls input,.mx-videoteca .video-controls select{width:100%;min-width:0;padding:8px;font:inherit}.mx-videoteca .video-actions{display:flex;flex-wrap:wrap;align-items:center}.mx-videoteca .video-actions button,.mx-videoteca .video-expand{border:0;border-radius:8px;background:#e7eef8;color:#132d50;font:inherit;padding:6px 10px}.mx-videoteca .card{background:white;border:1px solid #d5e0ec;border-radius:12px;padding:14px;margin:10px 0}.mx-videoteca .card h3{margin:0 0 6px}.mx-videoteca .card p{margin:0 0 8px}.mx-videoteca .muted{color:#495d72}@media(max-width:640px){.mx-videoteca .video-controls{grid-template-columns:1fr}}";
+    styles.textContent = ".mx-videoteca .video-actions{gap:8px 12px}\n.mx-videoteca .video-actions button,.mx-videoteca .video-expand{font-size:.875rem;padding:6px 10px;min-height:38px}\n.mx-videoteca .video-actions a{font-size:.875rem}\n.mx-videoteca .video-toolbar{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 6px}\n.mx-videoteca .video-expand{margin:0}\n.mx-videoteca .video-viewport{position:relative;overflow:hidden;aspect-ratio:16/9;background:#111;border-radius:8px;width:100%;min-height:280px}\n.mx-videoteca .video-viewport.video-portrait{aspect-ratio:9/16;max-height:78vh;max-height:78dvh;max-width:480px;margin-inline:auto}\n.mx-videoteca .video-viewport iframe{position:absolute;inset:0;width:100%;height:100%;border:0}\n.mx-videoteca .video-frame.video-expanded{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;padding:8px 8px max(8px,env(safe-area-inset-bottom));background:#111}\n.mx-videoteca .video-frame.video-expanded .video-toolbar{justify-content:flex-end;margin:0 0 6px}\n.mx-videoteca .video-frame.video-expanded .video-viewport{flex:1;min-height:0;max-height:none;max-width:none;aspect-ratio:auto}\n.mx-videoteca .video-controls{display:grid;gap:10px;grid-template-columns:1fr 1fr;margin:12px 0}.mx-videoteca .video-controls label{display:grid;gap:5px}.mx-videoteca .video-controls input,.mx-videoteca .video-controls select{width:100%;min-width:0;padding:8px;font:inherit}.mx-videoteca .video-actions{display:flex;flex-wrap:wrap;align-items:center}.mx-videoteca .video-actions button,.mx-videoteca .video-expand{border:0;border-radius:8px;background:#e7eef8;color:#132d50;font:inherit;padding:6px 10px}.mx-videoteca .card{background:white;border:1px solid #d5e0ec;border-radius:12px;padding:14px;margin:10px 0}.mx-videoteca .card h3{margin:0 0 6px}.mx-videoteca .card p{margin:0 0 8px}.mx-videoteca .muted{color:#495d72}@media(max-width:640px){.mx-videoteca .video-controls{grid-template-columns:1fr}}";
     document.head.append(styles);
   }
   root.classList.add('mx-videoteca');
