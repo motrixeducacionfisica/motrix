@@ -740,17 +740,7 @@ abrirTemaEstudio = function(id){
   for(const [name,example] of examples){add('h4',name);add('p',example);}
   add('h4','Cómo reconocer el principio en una casuística');
   add('p','Si el cambio elimina una barrera para participar, observa la inclusión. Si la medida distribuye un apoyo según una necesidad particular para ofrecer oportunidades comparables, observa la equidad. En un caso pueden aparecer ambos. Decide según el propósito preguntado.');
-  add('h4','Fuentes de estudio');
-  const refs=[
-   ['Ley General de Educación · artículo 8','https://www.defensoria.gob.pe/modules/Downloads/documentos/dd_002_07.pdf#page=148'],
-   ['Temario desarrollado de Ascenso 2026 · EBR Primaria','https://drive.google.com/file/d/1e5Kxpi21qiwUm1DODXok2EMDl14hLAWh/view'],
-   ['Temario desarrollado de Ascenso 2026 · EBR Secundaria','https://drive.google.com/file/d/1Bv8W2bP-aQYuhh67uxJCHXIYEXh1PyW0/view'],
-   ['Temario desarrollado de Ascenso 2026 · EBA Avanzado','https://drive.google.com/file/d/15GTCNjaVArPbcrExXtEbJRvwNHTxhNH_/view']
-  ];
-  for(const [label,url] of refs){
-   const line=document.createElement('p');line.append(mvLink(url,label));sec.append(line);
-  }
-  add('small','Ejemplos redactados por MOTRIX. Los temarios de referencia son materiales de preparación del profesor Caicedo.');
+
  }else{
   add('h3','MOTRIX ESTUDIO');
   ['Concepto','Aplicación pedagógica','Clave para recordar'].forEach((h,i)=>{add('h4',h);add('p',f[i]);});
@@ -1009,7 +999,7 @@ consultaEstudio=async function(t){
   context.append(summary,body);
   root.append(context);
  }
- mxAgregarReferenciaEBA(root,pages);
+ if(t.id!=='EF-01-01')mxAgregarReferenciaEBA(root,pages);
 };
 const mxTemaConTemarioAnterior=abrirTemaEstudio;
 abrirTemaEstudio=function(id){
