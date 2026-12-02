@@ -301,6 +301,14 @@ body:has(.mx-study-heading) > header{display:none}
 .mx-study-heading h2{margin:7px 0 4px}
 .mx-study-heading p{margin:4px 0}
 </style>
+<style>
+.home-modules>.module.module-videos{background:linear-gradient(110deg,#aa2835,#74192d)}
+.home-modules>.module.module-exams{background:linear-gradient(110deg,#235575,#163951);color:#fff}
+.home-modules>.module.module-exams :is(strong,small,.arrow,.icon){color:#fff}
+.module-new{display:inline-block;margin-inline-start:5px;padding:2px 7px;border-radius:6px;background:#ffd34f;color:#302000;font-size:.62em;font-weight:800;line-height:1.2;vertical-align:middle;white-space:nowrap;animation:motrixNuevo .65s ease-in-out 3}
+@keyframes motrixNuevo{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){.module-new{animation:none}}
+</style>
 </head>
 <body>
 
@@ -344,10 +352,10 @@ const temas=[
 "DUA e inclusión"
 ];
 
-function modulo(icono,titulo,descripcion,accion){
-return `<button class="module" onclick="${accion}">
+function modulo(icono,titulo,descripcion,accion,tipo=''){
+return `<button class="module ${tipo}" onclick="${accion}">
 <span class="icon">${icono}</span>
-<div><strong>${titulo}</strong>
+<div><strong>${titulo}${tipo==='module-videos'?' <span class="module-new">Nuevo</span>':''}</strong>
 <small>${descripcion}</small></div>
 <span class="arrow">›</span>
 </button>`;
@@ -378,9 +386,9 @@ ${modulo('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-widt
 "Mnemotecnias y cartillas","abrir('memoria')")}
 ${modulo('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l5 5v13H6zM14 3v6h5M9 13h7m-7 4h7"/></svg>',"Biblioteca digital",
 "Videos, PDF, infografías y recursos","abrir('biblioteca')")}
-${modulo('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></svg>',"Videoteca","Busca videos por tema y reprodúcelos aquí","abrir('videoteca')")}
+${modulo('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></svg>',"Videoteca","Busca videos por tema y reprodúcelos aquí","abrir('videoteca')","module-videos")}
 ${modulo('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 5V3h6v2m-6 8 2 2 4-4"/></svg>',"Exámenes anteriores",
-"Nombramiento, Ascenso y Contratación","abrir('examenes')")}
+"Nombramiento, Ascenso y Contratación","abrir('examenes')","module-exams")}
 
 
 
