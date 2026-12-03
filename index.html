@@ -883,7 +883,7 @@ function mxDrivePanel(parent,rows,title,before){
  }}search.oninput=paint;filter.onchange=paint;paint();add('small','El acceso depende de los permisos de Google Drive.');parent.insertBefore(panel,before||null);
 }
 const mxDriveTemaOriginal=abrirTemaEstudio;
-abrirTemaEstudio=function(id){mxDriveTemaOriginal(id);mxDrivePanel(pantalla,mxDriveCatalog.filter(r=>r.code===id),'Materiales de estudio',pantalla.lastElementChild);};
+abrirTemaEstudio=function(id){mxDriveTemaOriginal(id);mxDrivePanel(pantalla,mxDriveCatalog.filter(r=>r.code===id&&(id!=='EF-04-03'||r.type!=='Video')),'Materiales de estudio',pantalla.lastElementChild);};
 const mxDriveRenderOriginal=renderAbrir;
 renderAbrir=function(tipo){mxDriveRenderOriginal(tipo);if(tipo==='biblioteca')mxBiblioteca47(pantalla,pantalla.lastElementChild);if(tipo==='memoria')mxDrivePanel(pantalla,mxDriveCatalog.filter(r=>r.type==='GIF'),'Repaso visual',pantalla.lastElementChild);};
 </script>
@@ -1420,7 +1420,10 @@ abrirTemaEstudio=function(id){
   <div class="mx-esquema-recursos">
    <h4>Videos de esquema corporal</h4>
    <div data-esquema-carrusel></div>
-   <p><a href="https://repositorio.minedu.gob.pe/bitstream/handle/20.500.12799/4549/Programa%20curricular%20de%20Educaci%C3%B3n%20Primaria.pdf#page=113" target="_blank" rel="noopener noreferrer">Leer el PDF oficial del MINEDU · Comprende su cuerpo</a></p>
+   <h4>Lectura oficial</h4>
+   <p><a href="https://repositorio.minedu.gob.pe/bitstream/handle/20.500.12799/9779/La%20educaci%C3%B3n%20f%C3%ADsica%20en%20el%20Centro%20De%20Educaci%C3%B3n%20B%C3%A1sica%20Especial%20%28CEBE%29%20gu%C3%ADa%20de%20orientaciones.pdf?isAllowed=y&sequence=1#page=12" target="_blank" rel="noopener noreferrer">Esquema corporal · Guía MINEDU, pág. 12</a></p>
+   <p>Lee el apartado «Esquema corporal». Fíjate en cómo se relacionan la postura y el movimiento con el espacio y los objetos.</p>
+   <p><a href="https://repositorio.minedu.gob.pe/bitstream/handle/20.500.12799/4549/Programa%20curricular%20de%20Educaci%C3%B3n%20Primaria.pdf#page=113" target="_blank" rel="noopener noreferrer">Vínculo curricular · Comprende su cuerpo en Primaria</a></p>
   </div>
 `;
  encabezado.after(seccion);
