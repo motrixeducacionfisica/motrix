@@ -1322,6 +1322,13 @@ const esquemaPreguntas=[
  ["Ascenso-2019-38"],
  ["Nombramiento-2024-35","Nombramiento-2024-44"]
 ];
+const retroalimentacionEsquema={
+ "Ascenso-2021-17":"Fíjate en la posición invertida. Julia necesita ubicar las partes de su cuerpo cuando cambia de posición. Esa es la pista del esquema corporal. La imagen corporal aparecería si el caso hablara de cómo ve o valora su cuerpo.",
+ "Ascenso-2022-29":"La pista está en reproducir una postura sin verla. Para hacerlo, el estudiante debe saber dónde colocar cada parte de su cuerpo. Eso pone en juego el esquema corporal.",
+ "Ascenso-2019-38":"Fíjate en las preguntas «¿Te gusta?» y «¿Cambiarías algo?». La docente busca saber cómo cada estudiante se ve y qué siente respecto de su cuerpo. Esa valoración corresponde a la imagen corporal.",
+ "Nombramiento-2024-35":"Paul nota qué músculos aprieta y cómo cambia su equilibrio al ajustar esa tensión. Percibir lo que pasa en su propio cuerpo mientras se mueve es la pista de la conciencia corporal.",
+ "Nombramiento-2024-44":"En Río de piedras, cada estudiante siente cómo cambia su equilibrio y va ajustando su postura al pisar las latas. Ese ajuste del propio cuerpo durante el movimiento es la pista de la conciencia corporal."
+};
 let ultimaSeleccionEsquema="";
 
 function elegirPreguntasEsquema(banco){
@@ -1395,7 +1402,7 @@ abrirTemaEstudio=function(id){
   const intento=intentoEsquema;
   const {items,indice,respuestas,repaso}=intento;
   const q=items[indice], letra=i=>"ABC"[i];
-  const revisar=item=>'<p><strong>Respuesta correcta: '+letra(item.r)+') '+escQuiz(item.a[item.r])+'</strong></p><p>'+escQuiz(item.e)+'</p>';
+  const revisar=item=>'<p><strong>Respuesta correcta: '+letra(item.r)+') '+escQuiz(item.a[item.r])+'</strong></p><p>'+escQuiz(retroalimentacionEsquema[item.id]||item.e)+'</p>';
   if(!q){
    const errores=items.filter((item,i)=>item.r!==respuestas[i]);
    const aciertos=items.length-errores.length;
@@ -1413,7 +1420,8 @@ abrirTemaEstudio=function(id){
   const contexto=q.context.map(c=>c.image?imagen(c.image):'<p style="white-space:pre-line">'+escQuiz(c.text)+'</p>').join("");
   zona.innerHTML='<h3 tabindex="-1">Pregunta '+(indice+1)+' de '+items.length+'</h3><p><small>MINEDU · '+escQuiz(q.concurso)+' '+escQuiz(q.year)+' · '+escQuiz(q.nivel)+' · Pregunta '+escQuiz(q.n)+'</small></p>'+contexto+
    '<p><strong>'+escQuiz(q.p)+'</strong></p>'+q.images.map(imagen).join("")+
-   q.a.map((op,i)=>'<button class="module" type="button" data-esquema-op="'+i+'" style="width:100%;text-align:left" '+(elegida===undefined?'':'disabled')+'>'+letra(i)+') '+escQuiz(op)+'</button>').join("")+
+   (elegida===undefined?'<p>Marca una alternativa para ver la explicación.</p>':'')+
+   q.a.map((op,i)=>'<button class="module" type="button" data-esquema-op="'+i+'" aria-pressed="'+(elegida===i)+'" style="width:100%;text-align:left" '+(elegida===undefined?'':'disabled')+'>'+letra(i)+') '+escQuiz(op)+(elegida===i?' · Tu respuesta':'')+'</button>').join("")+
    (elegida===undefined?'':'<div class="panel" role="status" tabindex="-1" data-esquema-feedback><strong>'+(elegida===q.r?'Correcto':'Incorrecto')+'</strong>'+revisar(q)+'<small>Fundamentación del banco de MOTRIX · página '+escQuiz(q.page)+'</small></div><button type="button" class="action" data-siguiente>'+(indice+1===items.length?'Ver resultado':'Siguiente pregunta')+'</button>');
   zona.querySelectorAll("[data-esquema-op]").forEach(boton=>{boton.onclick=()=>{
    if(respuestas[indice]!==undefined)return;
