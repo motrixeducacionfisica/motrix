@@ -649,7 +649,18 @@ var historialMotrix32 = [];
 var chatOcupado32 = false;
 function pintarChatMotrix(){const root=document.getElementById('iaRespuesta');if(!root)return;root.replaceChildren();const saludo=document.createElement('p');saludo.textContent='¡Hola, colega! ¿Qué entrenaremos hoy?';root.append(saludo);for(const m of historialMotrix32){const b=document.createElement('div');b.style.cssText='padding:12px;margin:10px 0;border-radius:12px;overflow-wrap:anywhere;background:'+(m.role==='user'?'#dbeafe':'#f4f7fb');const label=document.createElement('strong');label.textContent=m.role==='user'?'Tú':'MOTRIX IA';b.append(label);const content=document.createElement('div');b.append(content);if(m.role==='user')content.textContent=m.content;else renderRespuestaIA(content,m.content);root.append(b);}}
 function nuevoChatMotrix(){if(chatOcupado32)return;historialMotrix32=[];pintarChatMotrix();document.getElementById('iaEstado').textContent='';}
-async function consultarIA(event){event.preventDefault();const input=document.getElementById('iaPregunta'),boton=document.getElementById('iaEnviar'),estado=document.getElementById('iaEstado');const pregunta=input.value.trim();if(!pregunta||chatOcupado32)return;const historial=historialMotrix32.slice(-8).map(m=>({role:m.role,content:m.content.slice(0,2500)}));historialMotrix32.push({role:'user',content:pregunta});input.value='';chatOcupado32=true;boton.disabled=true;pintarChatMotrix();estado.textContent='MOTRIX está pensando…';const control=new AbortController(),timeout=setTimeout(()=>control.abort(),120000);try{const r=await fetch('https://script.google.com/macros/s/AKfycbx5dXUgAbOD9Blbrme8UXt-IXloD8SLFmdDs802h0_3Fo84oYRXssi3EauqkIuVBZG7/exec',{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({codigo:'',modo:'chat',pregunta,historial}),signal:control.signal});const d=await r.json();if(!r.ok||d.estado!=='OK'||typeof d.respuesta!=='string'||!mxMaterialPermitido(d.respuesta,d.respuesta))throw Error('Consulta fallida');historialMotrix32.push({role:'assistant',content:d.respuesta});estado.textContent='';}catch(e){historialMotrix32.pop();input.value=pregunta;estado.textContent='No se pudo responder. Intenta nuevamente.';}finally{clearTimeout(timeout);chatOcupado32=false;boton.disabled=false;pintarChatMotrix();}}
+function mxOrientarUsoMotrix(pregunta){
+ const texto=normalEstudio(pregunta).replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
+ if(/^(?:(?:hola|buenos dias) )?(?:(?:por donde|como) (?:me recomiendas |me sugieres |debo |puedo )?(?:comenzar|empezar|iniciar)(?: (?:a estudiar|a prepararme|en motrix|en la aplicacion))?|(?:que|cual) (?:me recomiendas|debo hacer) para (?:empezar|comenzar)|como (?:uso|utilizo) (?:motrix|la aplicacion))$/.test(texto)){
+  return "Si es tu primera vez en MOTRIX, te sugiero esta ruta:\n\n1. **Estudiar:** elige un tema de Educación Física que quieras reforzar.\n2. **Entrenar:** haz una práctica rápida de 10 preguntas y revisa la retroalimentación.\n3. **Progreso:** consulta tu resultado después de finalizar. En **Exámenes anteriores** puedes revisar cuadernillos y claves del MINEDU.";
+ }
+ if(/(?:aplicacion|aplicativo|motrix)/.test(texto)&&/(?:sirve para|es para|para aprender|para estudiar|para dar|para preparar|que puedo hacer|por que me (?:contestas|respondes))/.test(texto)&&!/(?:dame|genera|crea|plantea) (?:una? |\d+ )?(?:pregunta|caso|casuistica|simulacro)/.test(texto)){
+  const aclaracion=/otra cosa|por que me (?:contestas|respondes)/.test(texto)?"Me desvié de tu consulta. ":"";
+  return aclaracion+"Sí. MOTRIX te ayuda a estudiar Educación Física y prepararte para Contratación, Nombramiento o Ascenso. En **Estudiar** puedes repasar por tema. En **Entrenar** puedes practicar preguntas y simulacros. **MOTRIX IA** te ayuda a aclarar dudas durante tu preparación.";
+ }
+ return null;
+}
+async function consultarIA(event){event.preventDefault();const input=document.getElementById('iaPregunta'),boton=document.getElementById('iaEnviar'),estado=document.getElementById('iaEstado');const pregunta=input.value.trim();if(!pregunta||chatOcupado32)return;const historial=historialMotrix32.slice(-8).map(m=>({role:m.role,content:m.content.slice(0,2500)}));historialMotrix32.push({role:'user',content:pregunta});input.value='';const orientacion=mxOrientarUsoMotrix(pregunta);if(orientacion){historialMotrix32.push({role:'assistant',content:orientacion});estado.textContent='';pintarChatMotrix();return;}chatOcupado32=true;boton.disabled=true;pintarChatMotrix();estado.textContent='MOTRIX está pensando…';const control=new AbortController(),timeout=setTimeout(()=>control.abort(),120000);try{const r=await fetch('https://script.google.com/macros/s/AKfycbx5dXUgAbOD9Blbrme8UXt-IXloD8SLFmdDs802h0_3Fo84oYRXssi3EauqkIuVBZG7/exec',{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({codigo:'',modo:'chat',pregunta,historial}),signal:control.signal});const d=await r.json();if(!r.ok||d.estado!=='OK'||typeof d.respuesta!=='string'||!mxMaterialPermitido(d.respuesta,d.respuesta))throw Error('Consulta fallida');historialMotrix32.push({role:'assistant',content:d.respuesta});estado.textContent='';}catch(e){historialMotrix32.pop();input.value=pregunta;estado.textContent='No se pudo responder. Intenta nuevamente.';}finally{clearTimeout(timeout);chatOcupado32=false;boton.disabled=false;pintarChatMotrix();}}
 </script>
 <script>
 let mvRows=null,mvPending=null;
@@ -667,7 +678,7 @@ function mxVideoSource(raw){
    const src=new URL('https://drive.google.com/file/d/'+id+'/preview');
    const key=u.searchParams.get('resourcekey');
    if(key)src.searchParams.set('resourcekey',key);
-   return {tag:'iframe',url:src.href};
+   return {tag:'iframe',url:src.href,vertical:id==='1Z8CY7cPFX4YU2XtX_Urmc1gL9WLR7H3Y'};
   }
   if(['youtube.com','www.youtube.com','m.youtube.com','www.youtube-nocookie.com','youtu.be'].includes(u.hostname)){
    const id=u.hostname==='youtu.be'?u.pathname.slice(1):u.pathname.match(/^\/(?:embed|shorts|live)\/([\w-]+)\/?$/)?.[1]||u.searchParams.get('v');
@@ -714,6 +725,7 @@ function mxAbrirVideoEnFicha(link,title){
   panel.style.margin='10px 0';
   const media=document.createElement(source.tag);
   media.style.cssText='display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:8px;background:#0c1d32';
+  if(source.vertical){media.style.aspectRatio='9 / 16';media.style.maxWidth='min(100%, 360px, 38svh)';media.style.marginInline='auto';}
   if(source.tag==='iframe'){
    media.title=title;
    media.allow='encrypted-media; picture-in-picture; fullscreen';
