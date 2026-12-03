@@ -1468,13 +1468,6 @@ abrirTemaEstudio=function(id){
   return {...source,title,original:source.original||url};
  });
  window.montarCarruselMotrix(carrusel,videos);
- for(const recurso of seccion.querySelectorAll(".mx-esquema-recursos details")){
-  const visor=recurso.querySelector("iframe");
-  recurso.addEventListener("toggle",()=>{
-   if(recurso.open)visor.src=visor.dataset.src;
-   else visor.removeAttribute("src");
-  });
- }
 
  pantalla.querySelector("[data-mv-panel]")?.remove();
  for(const ficha of pantalla.querySelectorAll(".panel")){
