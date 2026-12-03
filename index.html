@@ -757,15 +757,24 @@ function mxVideoSource(raw){
  }catch(e){}
  return null;
 }
+const mxStudyVideoEntries=new WeakMap();
 function mxAbrirVideoEnFicha(link,title){
  const source=mxVideoSource(link.href);
  if(!source)return;
  const original=source.original||link.href;
+ link.dataset.mxStudyVideo='1';
+ mxStudyVideoEntries.set(link,{...source,control:link,title,original});
  link.setAttribute('aria-expanded','false');
  link.textContent='Reproducir video';
  link.addEventListener('click',e=>{
   if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
   e.preventDefault();
+  const scope=link.closest('.mx-esquema-recursos')||pantalla;
+  const list=Array.from(scope.querySelectorAll('[data-mx-study-video]'),a=>mxStudyVideoEntries.get(a)).filter(Boolean);
+  if(list.length>1&&window.abrirGaleriaVideosMotrix){
+   window.abrirGaleriaVideosMotrix(list,link);
+   return;
+  }
   const current=document.querySelector('.mx-video-player');
   const same=current?.previousElementSibling===link;
   if(current){
@@ -1381,20 +1390,12 @@ abrirTemaEstudio=function(id){
    <figcaption><strong>Juego de las estatuas.</strong> Al detenerse, el estudiante identifica dónde quedaron sus brazos, su tronco y sus pies. Luego reproduce la postura.</figcaption>
   </figure>
   <div class="mx-esquema-recursos">
-   <details>
-    <summary>Ver video</summary>
-    <div>
-    <iframe class="mx-esquema-video" title="Reproductor del video Esquema corporal" data-src="https://drive.google.com/file/d/12i5xxZ1RB7hxQK9r_X6FwkHfiLny1sjZ/preview" allow="fullscreen; picture-in-picture" allowfullscreen></iframe>
-    <a href="https://drive.google.com/file/d/12i5xxZ1RB7hxQK9r_X6FwkHfiLny1sjZ/view" target="_blank" rel="noopener noreferrer">Abrir video en Drive</a>
-    </div>
-   </details>
-    <div>
-     <h4>Videos de YouTube</h4>
-     <ul>
-      <li><a href="https://www.youtube.com/watch?v=9VmSIPD-awE" target="_blank" rel="noopener noreferrer">¿Qué es esquema corporal en Educación Física? · Explicación (4:48)</a></li>
-      <li><a href="https://www.youtube.com/watch?v=y0BKDmnpcKE" target="_blank" rel="noopener noreferrer">Video de clase · Esquema corporal (6:59)</a></li>
-     </ul>
-    </div>
+   <h4>Videos de esquema corporal</h4>
+   <ul>
+    <li>Esquema corporal (Drive) <a data-esquema-video="Esquema corporal (Drive)" href="https://drive.google.com/file/d/12i5xxZ1RB7hxQK9r_X6FwkHfiLny1sjZ/view" target="_blank" rel="noopener noreferrer">Reproducir video</a></li>
+    <li>Explicación para niños (4:48) <a data-esquema-video="Explicación para niños (4:48)" href="https://www.youtube.com/watch?v=9VmSIPD-awE" target="_blank" rel="noopener noreferrer">Reproducir video</a></li>
+    <li>Video de clase (6:59) <a data-esquema-video="Video de clase (6:59)" href="https://www.youtube.com/watch?v=y0BKDmnpcKE" target="_blank" rel="noopener noreferrer">Reproducir video</a></li>
+   </ul>
    <details>
     <summary>Consultar PDF</summary>
     <div>
@@ -1405,6 +1406,7 @@ abrirTemaEstudio=function(id){
   </div>
 `;
  encabezado.after(seccion);
+ for(const video of seccion.querySelectorAll("[data-esquema-video]"))mxAbrirVideoEnFicha(video,video.dataset.esquemaVideo);
  for(const recurso of seccion.querySelectorAll(".mx-esquema-recursos details")){
   const visor=recurso.querySelector("iframe");
   recurso.addEventListener("toggle",()=>{
@@ -1554,6 +1556,6 @@ renderAbrir=function(tipo){
  preparar();
 };
 </script>
-<script src="./motrix-videoteca.js?v=galeria-deslizable"></script>
+<script src="./motrix-videoteca.js?v=galeria-estudio"></script>
 </body>
 </html>
