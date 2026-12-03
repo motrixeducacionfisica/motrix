@@ -758,12 +758,38 @@ function mxVideoSource(raw){
  return null;
 }
 const mxStudyVideoEntries=new WeakMap();
+const mxStudyCarousels=new WeakMap();
+const mxPendingStudyVideos=new Set();
+function mxScheduleStudyCarousel(link){
+ if(!mxPendingStudyVideos.size)queueMicrotask(()=>{
+  const groups=new Set();
+  for(const item of mxPendingStudyVideos){
+   const group=item.closest('article')?.parentElement;
+   if(group?.isConnected)groups.add(group);
+  }
+  mxPendingStudyVideos.clear();
+  for(const group of groups){
+   const links=Array.from(group.querySelectorAll('[data-mx-study-video]')).filter(item=>item.closest('article')?.parentElement===group);
+   if(links.length<2||!window.montarCarruselMotrix)continue;
+   let mount=mxStudyCarousels.get(group);
+   if(!mount?.isConnected){
+    mount=document.createElement('div');
+    group.insertBefore(mount,links[0].closest('article'));
+    mxStudyCarousels.set(group,mount);
+   }
+   window.montarCarruselMotrix(mount,links.map(item=>mxStudyVideoEntries.get(item)));
+   for(const item of links)item.style.display='none';
+  }
+ });
+ mxPendingStudyVideos.add(link);
+}
 function mxAbrirVideoEnFicha(link,title){
  const source=mxVideoSource(link.href);
  if(!source)return;
  const original=source.original||link.href;
  link.dataset.mxStudyVideo='1';
  mxStudyVideoEntries.set(link,{...source,control:link,title,original});
+ mxScheduleStudyCarousel(link);
  link.setAttribute('aria-expanded','false');
  link.textContent='Reproducir video';
  link.addEventListener('click',e=>{
@@ -1391,11 +1417,7 @@ abrirTemaEstudio=function(id){
   </figure>
   <div class="mx-esquema-recursos">
    <h4>Videos de esquema corporal</h4>
-   <ul>
-    <li>Esquema corporal (Drive) <a data-esquema-video="Esquema corporal (Drive)" href="https://drive.google.com/file/d/12i5xxZ1RB7hxQK9r_X6FwkHfiLny1sjZ/view" target="_blank" rel="noopener noreferrer">Reproducir video</a></li>
-    <li>Explicación para niños (4:48) <a data-esquema-video="Explicación para niños (4:48)" href="https://www.youtube.com/watch?v=9VmSIPD-awE" target="_blank" rel="noopener noreferrer">Reproducir video</a></li>
-    <li>Video de clase (6:59) <a data-esquema-video="Video de clase (6:59)" href="https://www.youtube.com/watch?v=y0BKDmnpcKE" target="_blank" rel="noopener noreferrer">Reproducir video</a></li>
-   </ul>
+   <div data-esquema-carrusel></div>
    <details>
     <summary>Consultar PDF</summary>
     <div>
@@ -1406,7 +1428,12 @@ abrirTemaEstudio=function(id){
   </div>
 `;
  encabezado.after(seccion);
- for(const video of seccion.querySelectorAll("[data-esquema-video]"))mxAbrirVideoEnFicha(video,video.dataset.esquemaVideo);
+ const carrusel=seccion.querySelector("[data-esquema-carrusel]");
+ const videos=[{"title":"Esquema corporal (Drive)","url":"https://drive.google.com/file/d/12i5xxZ1RB7hxQK9r_X6FwkHfiLny1sjZ/view"},{"title":"Explicación para niños (4:48)","url":"https://www.youtube.com/watch?v=9VmSIPD-awE"},{"title":"Video de clase (6:59)","url":"https://www.youtube.com/watch?v=y0BKDmnpcKE"}].map(({title,url})=>{
+  const source=mxVideoSource(url);
+  return {...source,title,original:source.original||url};
+ });
+ window.montarCarruselMotrix(carrusel,videos);
  for(const recurso of seccion.querySelectorAll(".mx-esquema-recursos details")){
   const visor=recurso.querySelector("iframe");
   recurso.addEventListener("toggle",()=>{
@@ -1556,6 +1583,6 @@ renderAbrir=function(tipo){
  preparar();
 };
 </script>
-<script src="./motrix-videoteca.js?v=galeria-estudio"></script>
+<script src="./motrix-videoteca.js?v=carrusel-integrado"></script>
 </body>
 </html>
