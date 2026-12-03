@@ -43,8 +43,9 @@ function videoLibrary(screen){renderVideoLibrary(screen);screen.onclick=playVide
 function playVideo(event){
  const control=event.target.closest('[data-video]');
  if(!control)return;
- const id=control.dataset.video;
- if(!classifiedVideos.some(video=>video[0]===id&&video[3]))return;
+ const controls=Array.from(event.currentTarget.querySelectorAll('[data-video]'));
+ let current=controls.indexOf(control);
+ if(current<0)return;
  const card=control.closest('article');
  const title=card.querySelector('h3').textContent;
  const dialog=document.createElement('dialog');
@@ -60,16 +61,70 @@ function playVideo(event){
  close.textContent='Cerrar video';
  close.onclick=()=>dialog.close();
  const frame=document.createElement('iframe');
- frame.src=youtubeMigrados[id]?'https://www.youtube-nocookie.com/embed/'+youtubeMigrados[id]:'https://drive.google.com/file/d/'+id+'/preview';
- frame.title=title;
  frame.allowFullscreen=true;
+ const navigation=document.createElement('div');
+ navigation.className='video-dialog-toolbar video-swipe-navigation';
+ navigation.style.cssText='touch-action:pan-y;user-select:none';
+ const previous=document.createElement('button');
+ const next=document.createElement('button');
+ previous.type=next.type='button';
+ previous.textContent='← Anterior';
+ next.textContent='Siguiente →';
+ const position=document.createElement('span');
+ position.setAttribute('aria-live','polite');
+ const show=()=>{
+  const selected=controls[current];
+  const id=selected.dataset.video;
+  const name=selected.closest('article').querySelector('h3').textContent;
+  heading.textContent=name;
+  dialog.setAttribute('aria-label',name);
+  frame.title=name;
+  frame.src=youtubeMigrados[id]?'https://www.youtube-nocookie.com/embed/'+youtubeMigrados[id]:'https://drive.google.com/file/d/'+id+'/preview';
+  position.textContent=controls.length>1?(current+1)+' de '+controls.length+' · Desliza aquí': '1 video';
+  previous.disabled=current===0;
+  next.disabled=current===controls.length-1;
+ };
+ const move=step=>{
+  const target=current+step;
+  if(target<0||target>=controls.length)return;
+  current=target;
+  show();
+ };
+ previous.onclick=()=>move(-1);
+ next.onclick=()=>move(1);
+ let start=null;
+ for(const surface of [toolbar,navigation]){
+  surface.style.touchAction='pan-y';
+  surface.addEventListener('pointerdown',event=>{
+   if(event.pointerType==='touch'&&event.isPrimary)start={x:event.clientX,y:event.clientY};
+  });
+  surface.addEventListener('pointerup',event=>{
+   if(event.pointerType!=='touch'||!event.isPrimary||!start)return;
+   const x=event.clientX-start.x;
+   const y=event.clientY-start.y;
+   start=null;
+   if(Math.abs(x)>=45&&Math.abs(x)>Math.abs(y)*1.5){
+    event.preventDefault();
+    move(x<0?1:-1);
+   }
+  });
+  surface.addEventListener('pointercancel',()=>{start=null});
+ }
+ dialog.addEventListener('keydown',event=>{
+  if(event.key!=='ArrowLeft'&&event.key!=='ArrowRight')return;
+  event.preventDefault();
+  move(event.key==='ArrowRight'?1:-1);
+ });
+ navigation.append(previous,position,next);
+ show();
  dialog.addEventListener('close',()=>{
   dialog.remove();
   control.setAttribute('aria-expanded','false');
   control.focus();
  },{once:true});
  toolbar.append(heading,close);
- dialog.append(toolbar,frame);
+ dialog.style.gridTemplateRows='auto minmax(0,1fr) auto';
+ dialog.append(toolbar,frame,navigation);
  card.querySelector('.video-frame').replaceChildren(dialog);
  control.setAttribute('aria-expanded','true');
  dialog.showModal();
