@@ -1396,12 +1396,7 @@ abrirTemaEstudio=function(id){
 </script>
 <script>
 const esquemaTemaAnterior=abrirTemaEstudio;
-// Tres grupos para variar el concepto evaluado y combinar Ascenso con Nombramiento.
-const esquemaPreguntas=[
- ["Ascenso-2021-17","Ascenso-2022-29"],
- ["Ascenso-2019-38"],
- ["Nombramiento-2024-35","Nombramiento-2024-44"]
-];
+const esquemaPreguntas=["Ascenso-2021-17","Ascenso-2022-29","Nombramiento-2019-56","Nombramiento-2019-57","Ascenso-2019-36","Ascenso-2019-38","Nombramiento-2018-74","Nombramiento-2024-35","Nombramiento-2024-44"];
 const retroalimentacionEsquema={
  "Ascenso-2021-17":"Fíjate en la posición invertida. Julia necesita ubicar las partes de su cuerpo cuando cambia de posición. Esa es la pista del esquema corporal. La imagen corporal aparecería si el caso hablara de cómo ve o valora su cuerpo.",
  "Ascenso-2022-29":"La pista está en reproducir una postura sin verla. Para hacerlo, el estudiante debe saber dónde colocar cada parte de su cuerpo. Eso pone en juego el esquema corporal.",
@@ -1409,16 +1404,18 @@ const retroalimentacionEsquema={
  "Nombramiento-2024-35":"Paul nota qué músculos aprieta y cómo cambia su equilibrio al ajustar esa tensión. Percibir lo que pasa en su propio cuerpo mientras se mueve es la pista de la conciencia corporal.",
  "Nombramiento-2024-44":"En Río de piedras, cada estudiante siente cómo cambia su equilibrio y va ajustando su postura al pisar las latas. Ese ajuste del propio cuerpo durante el movimiento es la pista de la conciencia corporal."
 };
-let ultimaSeleccionEsquema="";
+const usosPreguntasEstudio=new Map();
 
+function rotarPreguntasEstudio(preguntas,clave){
+ const usos=usosPreguntasEstudio.get(clave)||new Map();
+ const seleccion=barajar([...preguntas]).sort((a,b)=>(usos.get(a.id)||0)-(usos.get(b.id)||0)).slice(0,3);
+ for(const pregunta of seleccion)usos.set(pregunta.id,(usos.get(pregunta.id)||0)+1);
+ usosPreguntasEstudio.set(clave,usos);
+ return seleccion;
+}
 function elegirPreguntasEsquema(banco){
- const [esquema,imagen,conciencia]=esquemaPreguntas;
- const combinaciones=esquema.flatMap(a=>conciencia.map(c=>[a,...imagen,c]));
- const claves=barajar(combinaciones.filter(grupo=>grupo.join("|")!==ultimaSeleccionEsquema))[0];
- const preguntas=claves.map(clave=>banco.find(q=>q.id===clave));
- if(preguntas.some(q=>!q))throw Error("Pregunta de práctica no disponible");
- ultimaSeleccionEsquema=claves.join("|");
- return barajar(preguntas);
+ const preguntas=banco.filter(pregunta=>esquemaPreguntas.includes(pregunta.id)&&pregunta.e?.trim());
+ return rotarPreguntasEstudio(preguntas,"EF-04-03");
 }
 abrirTemaEstudio=function(id){
  esquemaTemaAnterior(id);
@@ -1430,6 +1427,7 @@ abrirTemaEstudio=function(id){
  seccion.classList.add("mx-esquema-piloto");
  seccion.dataset.fichaEstudio="1";
  seccion.innerHTML=`
+  <p class="mx-guia-breve">Piensa en el juego de las estatuas. Cuando un niño copia una postura, necesita saber dónde están sus brazos, sus piernas y su tronco, y cómo colocarlos. Ese conocimiento de su propio cuerpo, en reposo o en movimiento, es el esquema corporal.</p>
   <div class="mx-esquema-recursos">
    <div data-esquema-carrusel></div>
    <details class="mx-esquema-lecturas">
@@ -1473,13 +1471,19 @@ abrirTemaEstudio=function(id){
  for(const ficha of pantalla.querySelectorAll(".panel")){
   if(ficha.querySelector("h3")?.textContent==="MOTRIX ESTUDIO")ficha.remove();
  }
- montarPracticaEstudio(seccion,"Esquema corporal",elegirPreguntasEsquema,encabezado);
+ montarPracticaEstudio(seccion,"Esquema corporal",elegirPreguntasEsquema,encabezado,"EF-04-03");
 };
 
 const intentosPracticaEstudio=new Map();
 
 function montarPracticaEstudio(seccion,tema,elegir,encabezado,clave=tema){
  let intento=intentosPracticaEstudio.get(clave);
+ if(intento&&intento.indice>=intento.items.length){
+  intentosPracticaEstudio.delete(clave);
+  intento=null;
+ }
+ const indiceTema=catalogoEstudio.findIndex(t=>t.id===clave||t.nombre===tema);
+ const proximo=indiceTema>=0?catalogoEstudio[indiceTema+1]:null;
  const guardarIntento=nuevo=>{
   intento=nuevo;
   if(nuevo)intentosPracticaEstudio.set(clave,nuevo);
@@ -1495,10 +1499,19 @@ function montarPracticaEstudio(seccion,tema,elegir,encabezado,clave=tema){
   if(!q){
    const errores=items.filter((item,i)=>item.r!==respuestas[i]);
    const aciertos=items.length-errores.length;
-   zona.innerHTML='<h3 tabindex="-1">Resultado de '+(repaso?'repaso':escQuiz(tema))+'</h3><p>'+aciertos+' de '+items.length+' respuestas correctas.</p>'+
-    (errores.length?'<button class="action" type="button" data-repasar>Repasar errores</button>':'')+
+   const puedeAvanzar=!repaso&&errores.length===0&&proximo;
+   const mensaje=errores.length?'Sigamos repasando. Revisa las preguntas que fallaste y vuelve a practicar con otros casos.':
+    repaso?'Ya corregiste los errores. Prueba una ronda completa para comprobar lo aprendido.':
+    proximo?'Ahora sí, puedes avanzar al próximo tema.':'¡Completaste la práctica con todas las respuestas correctas!';
+   zona.innerHTML='<h3 tabindex="-1">Resultado de la práctica</h3><p><strong>'+mensaje+'</strong></p><p>'+aciertos+' de '+items.length+' respuestas correctas.</p>'+
+    (errores.length?'<button class="action" type="button" data-repasar>Repasar mis errores</button>':'')+
+    (puedeAvanzar?'<button class="action" type="button" data-avanzar>Continuar con '+escQuiz(proximo.nombre)+'</button>':'')+
+    '<button class="action" type="button" data-nuevos>Practicar con otros casos</button>'+
     '<button class="action" type="button" data-volver>Volver al tema</button>';
    zona.querySelector("[data-volver]").onclick=()=>{guardarIntento(null);volver();};
+   zona.querySelector("[data-nuevos]").onclick=()=>{guardarIntento(null);abrirPractica.click();};
+   const avanzar=zona.querySelector("[data-avanzar]");
+   if(avanzar)avanzar.onclick=()=>{guardarIntento(null);abrirTemaEstudio(proximo.id);window.scrollTo(0,0);};
    const botonRepaso=zona.querySelector("[data-repasar]");
    if(botonRepaso)botonRepaso.onclick=()=>{guardarIntento({items:errores,indice:0,respuestas:[],repaso:true});pintar();};
    zona.querySelector("h3").focus();
@@ -1577,7 +1590,7 @@ abrirTemaEstudio=function(id){
  practica.dataset.fichaEstudio="1";
  practica.innerHTML='<button class="action" type="button" data-esquema-inicio>Practicar este tema</button><div data-esquema-practica></div>';
  ficha.after(practica);
- montarPracticaEstudio(practica,tema.nombre,preguntas=>seleccionarPreguntasTematicas(preguntas,id).slice(0,3),pantalla.querySelector(".mx-study-heading"));
+ montarPracticaEstudio(practica,tema.nombre,preguntas=>rotarPreguntasEstudio(seleccionarPreguntasTematicas(preguntas,id),id),pantalla.querySelector(".mx-study-heading"),id);
 
 };
 </script>
