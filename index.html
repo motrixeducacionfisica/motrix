@@ -379,6 +379,13 @@ main:has(.mx-esquema-piloto) .mx-study-heading h2{font-size:clamp(1.4rem,3vw,2re
  .mx-esquema-piloto .video-swipe-navigation{justify-content:space-between}
 }
 </style>
+<style>
+.mx-esquema-piloto .mx-esquema-lecturas{margin-top:20px;padding:0;background:#f3f8fd}
+.mx-esquema-piloto .mx-esquema-lecturas summary{min-height:44px;padding:11px 14px;text-align:left}
+.mx-esquema-piloto .mx-esquema-lecturas .mx-lectura-contenido{padding:12px 14px;text-align:left;border-top:1px solid #cdddeb}
+.mx-lectura-contenido a{width:fit-content}
+.mx-lectura-contenido a.mx-lectura-pdf{display:flex;background:#0755a5;color:white;border-radius:8px;text-decoration:none;padding:0 12px}
+</style>
 </head>
 <body>
 
@@ -1424,14 +1431,15 @@ abrirTemaEstudio=function(id){
  seccion.dataset.fichaEstudio="1";
  seccion.innerHTML=`
   <div class="mx-esquema-recursos">
-   <h3>Videos de esquema corporal</h3>
    <div data-esquema-carrusel></div>
-   <section class="mx-esquema-lecturas" aria-label="Lectura oficial">
-   <h4>Lectura oficial</h4>
-   <a href="https://repositorio.minedu.gob.pe/bitstream/handle/20.500.12799/9779/La%20educaci%C3%B3n%20f%C3%ADsica%20en%20el%20Centro%20De%20Educaci%C3%B3n%20B%C3%A1sica%20Especial%20%28CEBE%29%20gu%C3%ADa%20de%20orientaciones.pdf?isAllowed=y&sequence=1#page=12" target="_blank" rel="noopener noreferrer">Esquema corporal · Guía MINEDU, pág. 12</a>
-   <p>Lee la definición en la página 12 y consulta cómo se vincula con la capacidad «Comprende su cuerpo».</p>
-   <a href="https://repositorio.minedu.gob.pe/bitstream/handle/20.500.12799/4549/Programa%20curricular%20de%20Educaci%C3%B3n%20Primaria.pdf#page=113" target="_blank" rel="noopener noreferrer">Vínculo curricular · Comprende su cuerpo en Primaria</a>
-   </section>
+   <details class="mx-esquema-lecturas">
+    <summary>Lectura oficial del MINEDU</summary>
+    <div class="mx-lectura-contenido">
+     <p>En la página 12, la guía explica cómo conocemos la posición y el movimiento de nuestro cuerpo en relación con el espacio y los objetos.</p>
+     <a class="mx-lectura-pdf" href="https://repositorio.minedu.gob.pe/bitstream/handle/20.500.12799/9779/La%20educaci%C3%B3n%20f%C3%ADsica%20en%20el%20Centro%20De%20Educaci%C3%B3n%20B%C3%A1sica%20Especial%20%28CEBE%29%20gu%C3%ADa%20de%20orientaciones.pdf?isAllowed=y&sequence=1#page=12" target="_blank" rel="noopener noreferrer">Abrir definición en el PDF · pág. 12</a>
+     <a href="https://repositorio.minedu.gob.pe/bitstream/handle/20.500.12799/4549/Programa%20curricular%20de%20Educaci%C3%B3n%20Primaria.pdf#page=113" target="_blank" rel="noopener noreferrer">Consultar su vínculo con el currículo de Primaria</a>
+    </div>
+   </details>
   </div>
   <section class="mx-esquema-practica" aria-labelledby="mx-esquema-distingue">
    <h3 id="mx-esquema-distingue">Distingue y practica</h3>
@@ -1455,7 +1463,7 @@ abrirTemaEstudio=function(id){
 `;
  encabezado.after(seccion);
  const carrusel=seccion.querySelector("[data-esquema-carrusel]");
- const videos=[{"title":"Explicación para niños (4:48)","url":"https://drive.google.com/file/d/1GxRrJIg0OLUTngAjhSUvPw6wDAyoJEv6/view"},{"title":"Video de clase · Esquema corporal (6:59)","url":"https://drive.google.com/file/d/1NjTKbtZ9o-Hh9ez5cuX1FPf5m0nK5k0C/view"},{"title":"Esquema corporal · Ejemplo en el patio","url":"https://drive.google.com/file/d/12i5xxZ1RB7hxQK9r_X6FwkHfiLny1sjZ/view"},{"title":"Esquema corporal · Reconocimiento del cuerpo","url":"https://drive.google.com/file/d/154ZG_3qq1LcfqEVU3LwNENi8vybGTmnQ/view"},{"title":"Esquema corporal · Reconocer partes del cuerpo","url":"https://drive.google.com/file/d/1MeFkEjJh4vDLmATnLIjlMc_p6pTapj_d/view"},{"title":"Esquema corporal y velocidad de reacción","url":"https://drive.google.com/file/d/1ult7c1S8EvL4uSM_0TlX-qnAtQrJIzq3/view"},{"title":"Esquema corporal · Video 3","url":"https://drive.google.com/file/d/1xJmzSuYWVxOQs3Z8gUnH7Noz7TPVnLIR/view"},{"title":"Esquema corporal · Video complementario","url":"https://drive.google.com/file/d/1Bc_aRY2814CHer5qEBA4GERpoRH-UeUs/view"}].map(({title,url})=>{
+ const videos=[{"title":"Explicación del concepto (4:48)","url":"https://www.youtube.com/watch?v=9VmSIPD-awE"},{"title":"Video de clase · Esquema corporal (6:59)","url":"https://drive.google.com/file/d/1NjTKbtZ9o-Hh9ez5cuX1FPf5m0nK5k0C/view"},{"title":"Esquema corporal · Ejemplo en el patio","url":"https://drive.google.com/file/d/12i5xxZ1RB7hxQK9r_X6FwkHfiLny1sjZ/view"},{"title":"Esquema corporal · Reconocimiento del cuerpo","url":"https://drive.google.com/file/d/154ZG_3qq1LcfqEVU3LwNENi8vybGTmnQ/view"},{"title":"Esquema corporal · Reconocer partes del cuerpo","url":"https://drive.google.com/file/d/1MeFkEjJh4vDLmATnLIjlMc_p6pTapj_d/view"},{"title":"Esquema corporal y velocidad de reacción","url":"https://drive.google.com/file/d/1ult7c1S8EvL4uSM_0TlX-qnAtQrJIzq3/view"},{"title":"Esquema corporal · Video 3","url":"https://drive.google.com/file/d/1xJmzSuYWVxOQs3Z8gUnH7Noz7TPVnLIR/view"},{"title":"Esquema corporal · Video complementario","url":"https://drive.google.com/file/d/1Bc_aRY2814CHer5qEBA4GERpoRH-UeUs/view"}].map(({title,url})=>{
   const source=mxVideoSource(url);
   return {...source,title,original:source.original||url};
  });
@@ -1556,6 +1564,9 @@ abrirTemaEstudio=function(id){
  const ayuda=pantalla.querySelector("#estudioConsultar")?.closest(".panel");
  const tema=catalogoEstudio.find(t=>t.id===id);
  if(!tema)return;
+ for(const titulo of pantalla.querySelectorAll(".panel h2,.panel h3,.panel h4")){
+  if(normalEstudio(titulo.textContent.trim())===normalEstudio(tema.nombre))titulo.remove();
+ }
  if(!ficha&&ayuda&&id.startsWith("CG-")){
   ficha=document.createElement("section");
   ficha.className="panel";
