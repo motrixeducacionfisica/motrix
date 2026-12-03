@@ -457,7 +457,7 @@ const catalogoEstudio=bloquesEstudio.flatMap(b=>b.temas);
 function normalEstudio(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();}
 function listaEstudio(q=''){const n=normalEstudio(q.trim());return bloquesEstudio.map((b,i)=>{const ts=b.temas.filter(t=>!n||normalEstudio(t.nombre+' '+b.nombre).includes(n));return ts.length?`<details class="estudio-bloque" ${n?'open':''}><summary><span class="estudio-num">${i+1}</span><span>${escQuiz(b.nombre)}</span></summary><div>${ts.map(t=>`<button class="estudio-tema" onclick="abrirTemaEstudio('${t.id}')">${escQuiz(t.nombre)} <span>›</span></button>`).join('')}</div></details>`:''}).join('')||'<p>No se encontraron temas.</p>';}
 function filtrarEstudio(q){document.getElementById('listaEstudio').innerHTML=listaEstudio(q);}
-function abrirTemaEstudio(id){const t=catalogoEstudio.find(x=>x.id===id);if(!t)return;if(ruta!=='temas')abrir('temas');const b=bloquesEstudio.find(x=>x.temas.includes(t));pantalla.innerHTML=`<div class="mx-study-heading"><h2>${escQuiz(t.nombre)}</h2><p>${escQuiz(b.nombre)}</p></div><div class="panel"><h3>Estudia con MOTRIX IA</h3><p>Aprende, aplica, recuerda y practica.</p><button class="action" id="estudioConsultar">Aprender con MOTRIX IA</button><p id="iaEstado" role="status"></p><div id="iaRespuesta"></div></div><button class="action" onclick="renderAbrir('temas')">Volver a los temas</button>`;document.getElementById('estudioConsultar').onclick=()=>consultaEstudio(t);window.scrollTo(0,0);}
+function abrirTemaEstudio(id){const t=catalogoEstudio.find(x=>x.id===id);if(!t)return;if(ruta!=='temas')abrir('temas');const b=bloquesEstudio.find(x=>x.temas.includes(t));pantalla.innerHTML=`<div class="mx-study-heading"><h2>${escQuiz(t.nombre)}</h2><p>${escQuiz(b.nombre)}</p></div><div class="panel"><h3>Estudia con MOTRIX IA</h3><p>Todavía estamos preparando la ficha de este tema. Puedes empezar con una explicación y un ejemplo de aplicación en Educación Física.</p><button class="action" id="estudioConsultar">Aprender con MOTRIX IA</button><p id="iaEstado" role="status"></p><div id="iaRespuesta"></div></div><button class="action" onclick="renderAbrir('temas')">Volver a los temas</button>`;document.getElementById('estudioConsultar').onclick=()=>consultaEstudio(t);window.scrollTo(0,0);}
 function fichaHMB(){return `<div class="panel"><h3>Aprende el concepto</h3><p>Son movimientos elementales que permiten explorar el cuerpo y adquirir aprendizajes motrices más complejos.</p><h3>Clasificación</h3><ul><li><b>Locomoción:</b> desplazamientos, como caminar o correr.</li><li><b>Manipulación:</b> acciones con objetos, como lanzar o coger.</li><li><b>Estabilización:</b> acciones de control del equilibrio corporal.</li></ul><h3>Aplicación práctica</h3><p>Propuesta didáctica: organizar estaciones de desplazamiento, lanzamiento y equilibrio.</p><h3>Truco para recordar</h3><p><b>Lo–Ma–Es:</b> locomoción, manipulación y estabilización.</p><small>Fuente consultada: COMP-01, competencia Se desenvuelve de manera autónoma a través de su motricidad, p. 14 del PDF. Ficha de síntesis.</small></div>`;}
 async function consultaEstudio(t){const btn=document.getElementById('estudioConsultar'),estado=document.getElementById('iaEstado'),salida=document.getElementById('iaRespuesta');if(btn.disabled)return;btn.disabled=true;estado.textContent='Consultando…';salida.textContent='';const control=new AbortController(),timer=setTimeout(()=>control.abort(),90000);try{const r=await fetch('https://script.google.com/macros/s/AKfycbx5dXUgAbOD9Blbrme8UXt-IXloD8SLFmdDs802h0_3Fo84oYRXssi3EauqkIuVBZG7/exec',{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({codigo:t.id,modo:'capacitacion',pregunta:mxPreguntaDeEstudio(t)}),signal:control.signal});if(!r.ok)throw Error('HTTP '+r.status);const d=await r.json();if(d.estado!=='OK'||typeof d.respuesta!=='string'||!mxMaterialPermitido(d.respuesta,d.respuesta))throw Error('Respuesta inválida');renderRespuestaConQuizIA(salida,d.respuesta,true);estado.textContent=d.completa===false?'Respuesta parcial; requiere revisión.':'Respuesta generada por IA; verifica su precisión.';}catch(e){estado.textContent='No se pudo obtener la explicación. Intenta más tarde.';}finally{clearTimeout(timer);btn.disabled=false;}}
 
@@ -899,7 +899,7 @@ abrirTemaEstudio=function(id){
  }
  if(id==='EF-01-10'){
  const ficha=document.createElement('section');ficha.className='panel';ficha.innerHTML='<h3>MOTRIX ESTUDIO</h3><p>La competencia promueve la interacción mediante actividades motrices compartidas, la cooperación y la inclusión.</p><h4>Capacidades</h4><ul><li>Se relaciona utilizando sus habilidades sociomotrices.</li><li>Crea y aplica estrategias y tácticas de juego.</li></ul><h4>Aplicación pedagógica</h4><p>En un juego colectivo, los estudiantes acuerdan reglas, distribuyen roles y ajustan sus estrategias para favorecer la participación de todos.</p><h4>Recuerda: RE–ES</h4><p>Relacionarse y elaborar estrategias.</p><small>Síntesis pedagógica de elaboración propia. Complementa con el fascículo del tema.</small>';
- const ia=document.getElementById('estudioConsultar')?.closest('.panel');if(ia)pantalla.insertBefore(ficha,ia);
+ const ia=document.getElementById('estudioConsultar')?.closest('.panel');if(ia)pantalla.insertBefore(ficha,ia).dataset.fichaEstudio='1';
  }
 };
 const mxRevisionConsulta=consultaEstudio;
@@ -951,7 +951,7 @@ abrirTemaEstudio = function(id){
   ['Concepto','Aplicación pedagógica','Clave para recordar'].forEach((h,i)=>{add('h4',h);add('p',f[i]);});
   add('small','Síntesis pedagógica de elaboración propia; no es una transcripción oficial.');
  }
- pantalla.insertBefore(sec,ia);
+ pantalla.insertBefore(sec,ia).dataset.fichaEstudio='1';
 };
 </script>
 <script>
@@ -965,7 +965,7 @@ abrirTemaEstudio = function(id){
  const add=(tag,txt)=>{const el=document.createElement(tag);el.textContent=txt;sec.append(el);};
  add('h3','MOTRIX ESTUDIO');['Concepto','Aplicación pedagógica','Clave para recordar'].forEach((h,i)=>{add('h4',h);add('p',f[i]);});
  add('small','Síntesis pedagógica de elaboración propia; no es una transcripción oficial.');
- pantalla.insertBefore(sec,ia);
+ pantalla.insertBefore(sec,ia).dataset.fichaEstudio='1';
 };
 </script>
 <script>
@@ -979,7 +979,7 @@ abrirTemaEstudio = function(id){
  const add=(tag,txt)=>{const el=document.createElement(tag);el.textContent=txt;sec.append(el);};
  add('h3','MOTRIX ESTUDIO');['Concepto','Aplicación pedagógica','Clave para recordar'].forEach((h,i)=>{add('h4',h);add('p',f[i]);});
  add('small','Síntesis pedagógica de elaboración propia; no es una transcripción oficial.');
- pantalla.insertBefore(sec,ia);
+ pantalla.insertBefore(sec,ia).dataset.fichaEstudio='1';
 };
 </script>
 <script>
@@ -993,7 +993,7 @@ abrirTemaEstudio = function(id){
  const add=(tag,txt)=>{const el=document.createElement(tag);el.textContent=txt;sec.append(el);};
  add('h3','MOTRIX ESTUDIO');['Concepto','Aplicación pedagógica','Clave para recordar'].forEach((h,i)=>{add('h4',h);add('p',f[i]);});
  add('small','Síntesis pedagógica de elaboración propia; no es una transcripción oficial.');
- pantalla.insertBefore(sec,ia);
+ pantalla.insertBefore(sec,ia).dataset.fichaEstudio='1';
 };
 </script>
 <script>
@@ -1007,7 +1007,7 @@ abrirTemaEstudio = function(id){
  const add=(tag,txt)=>{const el=document.createElement(tag);el.textContent=txt;sec.append(el);};
  add('h3','MOTRIX ESTUDIO');['Concepto','Aplicación pedagógica','Clave para recordar'].forEach((h,i)=>{add('h4',h);add('p',f[i]);});
  add('small','Síntesis pedagógica de elaboración propia; no es una transcripción oficial.');
- pantalla.insertBefore(sec,ia);
+ pantalla.insertBefore(sec,ia).dataset.fichaEstudio='1';
 };
 </script>
 <script>
@@ -1021,7 +1021,7 @@ abrirTemaEstudio = function(id){
  const add=(tag,txt)=>{const el=document.createElement(tag);el.textContent=txt;sec.append(el);};
  add('h3','MOTRIX ESTUDIO');['Concepto','Aplicación pedagógica','Clave para recordar'].forEach((h,i)=>{add('h4',h);add('p',f[i]);});
  add('small','Síntesis pedagógica de elaboración propia; no es una transcripción oficial.');
- pantalla.insertBefore(sec,ia);
+ pantalla.insertBefore(sec,ia).dataset.fichaEstudio='1';
 };
 </script>
 <script>
@@ -1035,7 +1035,7 @@ abrirTemaEstudio = function(id){
  const add=(tag,txt)=>{const el=document.createElement(tag);el.textContent=txt;sec.append(el);};
  add('h3','MOTRIX ESTUDIO');['Concepto','Aplicación pedagógica','Clave para recordar'].forEach((h,i)=>{add('h4',h);add('p',f[i]);});
  add('small','Síntesis pedagógica de elaboración propia; no es una transcripción oficial.');
- pantalla.insertBefore(sec,ia);
+ pantalla.insertBefore(sec,ia).dataset.fichaEstudio='1';
 };
 </script>
 <script>
@@ -1049,7 +1049,7 @@ abrirTemaEstudio = function(id){
  const add=(tag,txt)=>{const el=document.createElement(tag);el.textContent=txt;sec.append(el);};
  add('h3','MOTRIX ESTUDIO');['Concepto','Aplicación pedagógica','Clave para recordar'].forEach((h,i)=>{add('h4',h);add('p',f[i]);});
  add('small','Síntesis pedagógica de elaboración propia; no es una transcripción oficial.');
- pantalla.insertBefore(sec,ia);
+ pantalla.insertBefore(sec,ia).dataset.fichaEstudio='1';
 };
 </script>
 <script>
@@ -1063,7 +1063,7 @@ abrirTemaEstudio = function(id){
  const add=(tag,txt)=>{const el=document.createElement(tag);el.textContent=txt;sec.append(el);};
  add('h3','MOTRIX ESTUDIO');['Concepto','Aplicación pedagógica','Clave para recordar'].forEach((h,i)=>{add('h4',h);add('p',f[i]);});
  add('small','Síntesis pedagógica de elaboración propia; no es una transcripción oficial.');
- pantalla.insertBefore(sec,ia);
+ pantalla.insertBefore(sec,ia).dataset.fichaEstudio='1';
 };
 </script>
 <script>
@@ -1077,7 +1077,7 @@ abrirTemaEstudio = function(id){
  const add=(tag,txt)=>{const el=document.createElement(tag);el.textContent=txt;sec.append(el);};
  add('h3','MOTRIX ESTUDIO');['Concepto','Aplicación pedagógica','Clave para recordar'].forEach((h,i)=>{add('h4',h);add('p',f[i]);});
  add('small','Síntesis pedagógica de elaboración propia; no es una transcripción oficial.');
- pantalla.insertBefore(sec,ia);
+ pantalla.insertBefore(sec,ia).dataset.fichaEstudio='1';
 };
 </script>
 
@@ -1092,7 +1092,7 @@ abrirTemaEstudio = function(id){
  const add=(tag,txt)=>{const el=document.createElement(tag);el.textContent=txt;sec.append(el);};
  add('h3','MOTRIX ESTUDIO');['Concepto','Aplicación pedagógica','Clave para recordar'].forEach((h,i)=>{add('h4',h);add('p',f[i]);});
  add('small','Síntesis pedagógica de elaboración propia; no es una transcripción oficial.');
- pantalla.insertBefore(sec,ia);
+ pantalla.insertBefore(sec,ia).dataset.fichaEstudio='1';
 };
 </script>
 
@@ -1107,7 +1107,7 @@ abrirTemaEstudio = function(id){
  const add=(tag,txt)=>{const el=document.createElement(tag);el.textContent=txt;sec.append(el);};
  add('h3','MOTRIX ESTUDIO');['Concepto','Aplicación pedagógica','Clave para recordar'].forEach((h,i)=>{add('h4',h);add('p',f[i]);});
  add('small','Síntesis pedagógica de elaboración propia; no es una transcripción oficial.');
- pantalla.insertBefore(sec,ia);
+ pantalla.insertBefore(sec,ia).dataset.fichaEstudio='1';
 };
 </script>
 <script>
@@ -1121,7 +1121,7 @@ abrirTemaEstudio = function(id){
  const add=(tag,txt)=>{const el=document.createElement(tag);el.textContent=txt;sec.append(el);};
  add('h3','MOTRIX ESTUDIO');['Concepto','Aplicación pedagógica','Clave para recordar'].forEach((h,i)=>{add('h4',h);add('p',f[i]);});
  add('small','Síntesis pedagógica de elaboración propia; no es una transcripción oficial.');
- pantalla.insertBefore(sec,ia);
+ pantalla.insertBefore(sec,ia).dataset.fichaEstudio='1';
 };
 </script>
 
@@ -1136,7 +1136,7 @@ abrirTemaEstudio = function(id){
  const add=(tag,txt)=>{const el=document.createElement(tag);el.textContent=txt;sec.append(el);};
  add('h3','MOTRIX ESTUDIO');['Concepto','Aplicación pedagógica','Clave para recordar'].forEach((h,i)=>{add('h4',h);add('p',f[i]);});
  add('small','Síntesis pedagógica de elaboración propia; no es una transcripción oficial.');
- pantalla.insertBefore(sec,ia);
+ pantalla.insertBefore(sec,ia).dataset.fichaEstudio='1';
 };
 </script>
 <script>
@@ -1145,7 +1145,7 @@ const mxModeloAnterior=abrirTemaEstudio;
 abrirTemaEstudio=function(id){mxModeloAnterior(id);if(id!=='EF-01-10')return;
 const ia=document.getElementById('estudioConsultar')?.closest('.panel');if(!ia)return;
 for(const p of pantalla.querySelectorAll('.panel'))if(p.querySelector('h3')?.textContent==='MOTRIX ESTUDIO')p.remove();
-const sec=document.createElement('section');sec.className='panel';sec.innerHTML=`<h3>3.ª competencia · Interactúa a través de sus habilidades sociomotrices</h3><p>La competencia Interactúa a través de sus habilidades sociomotrices integra la dimensión social del movimiento: el estudiante se relaciona con otros, construye acuerdos y resuelve problemas motrices compartidos en contextos de cooperación y oposición. No se reduce al rendimiento deportivo ni a obedecer reglas.</p><h4>Capacidades</h4><p><b>Se relaciona utilizando sus habilidades sociomotrices:</b> participa, comunica, reconoce diferencias, negocia acuerdos y afronta conflictos respetuosamente.</p><p><b>Crea y aplica estrategias y tácticas de juego:</b> interpreta situaciones, anticipa posibilidades, organiza acciones y ajusta decisiones individuales y colectivas.</p><h4>Progresión pedagógica orientativa</h4><p>III ciclo: juegos sencillos, turnos y acuerdos con apoyo. IV ciclo: roles, modificaciones de reglas y soluciones colectivas. V ciclo: planificación, ajuste táctico y reflexión autónoma. Esta síntesis no sustituye los estándares oficiales.</p><h4>Evaluación formativa</h4><p>Observar cómo propone acuerdos, incluye compañeros, ofrece apoyos y modifica decisiones. Recoger evidencias durante el juego y dialogar sobre qué funcionó y qué mejorar; no calificar únicamente por ganar.</p><h3>MOTRIX COMPRENDE</h3><p><b>Cooperación:</b> acciones orientadas a una meta compartida. <b>Oposición:</b> acciones frente a un adversario respetando acuerdos. <b>Cooperación-oposición:</b> combina ambas. <b>Estrategia:</b> plan general. <b>Táctica:</b> decisión ajustada a la situación. <b>Técnica:</b> ejecución motriz.</p><h3>MOTRIX APLICA</h3><p>2.º: transportar objetos en parejas, acordando turnos y ritmos.</p><p>4.º: modificar un juego de pases para que todos participen y evaluar el acuerdo.</p><p>6.º: planificar cómo conservar el balón, ensayar y ajustar el plan tras observar al adversario.</p><h3>MOTRIX RECUERDA</h3><p><b>RE–ES:</b> Relacionarse y elaborar estrategias. Planificar = estrategia; decidir = táctica; ejecutar = técnica.</p><small>Desarrollo pedagógico propio. Consultar los materiales originales del tema y el Programa Curricular de Primaria para contrastar.</small>`;pantalla.insertBefore(sec,ia);
+const sec=document.createElement('section');sec.className='panel';sec.innerHTML=`<h3>3.ª competencia · Interactúa a través de sus habilidades sociomotrices</h3><p>La competencia Interactúa a través de sus habilidades sociomotrices integra la dimensión social del movimiento: el estudiante se relaciona con otros, construye acuerdos y resuelve problemas motrices compartidos en contextos de cooperación y oposición. No se reduce al rendimiento deportivo ni a obedecer reglas.</p><h4>Capacidades</h4><p><b>Se relaciona utilizando sus habilidades sociomotrices:</b> participa, comunica, reconoce diferencias, negocia acuerdos y afronta conflictos respetuosamente.</p><p><b>Crea y aplica estrategias y tácticas de juego:</b> interpreta situaciones, anticipa posibilidades, organiza acciones y ajusta decisiones individuales y colectivas.</p><h4>Progresión pedagógica orientativa</h4><p>III ciclo: juegos sencillos, turnos y acuerdos con apoyo. IV ciclo: roles, modificaciones de reglas y soluciones colectivas. V ciclo: planificación, ajuste táctico y reflexión autónoma. Esta síntesis no sustituye los estándares oficiales.</p><h4>Evaluación formativa</h4><p>Observar cómo propone acuerdos, incluye compañeros, ofrece apoyos y modifica decisiones. Recoger evidencias durante el juego y dialogar sobre qué funcionó y qué mejorar; no calificar únicamente por ganar.</p><h3>MOTRIX COMPRENDE</h3><p><b>Cooperación:</b> acciones orientadas a una meta compartida. <b>Oposición:</b> acciones frente a un adversario respetando acuerdos. <b>Cooperación-oposición:</b> combina ambas. <b>Estrategia:</b> plan general. <b>Táctica:</b> decisión ajustada a la situación. <b>Técnica:</b> ejecución motriz.</p><h3>MOTRIX APLICA</h3><p>2.º: transportar objetos en parejas, acordando turnos y ritmos.</p><p>4.º: modificar un juego de pases para que todos participen y evaluar el acuerdo.</p><p>6.º: planificar cómo conservar el balón, ensayar y ajustar el plan tras observar al adversario.</p><h3>MOTRIX RECUERDA</h3><p><b>RE–ES:</b> Relacionarse y elaborar estrategias. Planificar = estrategia; decidir = táctica; ejecutar = técnica.</p><small>Desarrollo pedagógico propio. Consultar los materiales originales del tema y el Programa Curricular de Primaria para contrastar.</small>`;pantalla.insertBefore(sec,ia).dataset.fichaEstudio='1';
 const quiz=document.createElement('section');quiz.className='panel';pantalla.insertBefore(quiz,ia);let i=0,score=0;
 function paint(){quiz.replaceChildren();const add=(tag,t)=>{const e=document.createElement(tag);e.textContent=t;quiz.append(e);return e};add('h3','MOTRIX PRÁCTICA');if(i===mxModeloPreguntas.length){add('h4','Resultado: '+score+' / '+i);const b=add('button','Volver a practicar');b.className='action';b.onclick=()=>{i=0;score=0;paint()};return}const [tipo,q,opts,correct,why]=mxModeloPreguntas[i];add('p',tipo+' · '+(i+1)+' de '+mxModeloPreguntas.length);add('p','Caso resumido del cuadernillo. Tras practicar un rodamiento lateral, un grupo inventa un juego. Cinco integrantes ruedan juntos hacia el mismo lado para trasladar a un sexto compañero, que se coloca de forma transversal sobre ellos.');add('h4',q);const buttons=[];opts.forEach((o,j)=>{const b=add('button',String.fromCharCode(65+j)+'. '+o);b.className='action';buttons.push(b);b.onclick=()=>{buttons.forEach(x=>x.disabled=true);if(j===correct)score++;const h=add('h3','MOTRIX RETROALIMENTACIÓN');h.setAttribute('role','status');add('p',j===correct?'Respuesta correcta':'Respuesta incorrecta. Correcta: '+String.fromCharCode(65+correct));why.forEach((w,k)=>add('p',String.fromCharCode(65+k)+' · '+(k===correct?'Correcta: ':'Incorrecta: ')+w));const source=add('small','Nombramiento 2024 · C63-EB-11 · Pregunta 31 · Clave oficial: C · ');source.append(mvLink('https://evaluaciondocente.perueduca.pe/nombramiento24/nombramientoinstrumentos2024/pdfs_cuadernillos/C63-EB-11.pdf#page=5','Cuadernillo'),' · ',mvLink('https://evaluaciondocente.perueduca.pe/nombramiento24/nombramientoinstrumentos2024/pdfs_claves/C63EB11CLAVES.pdf','Clave'));const n=add('button','Ver resultado');n.className='action';n.onclick=()=>{i++;paint()}}});}paint();
 };
@@ -1233,7 +1233,7 @@ abrirTemaEstudio=function(id){
  const source='Temario desarrollado de Ascenso 2026 · EBA Avanzado · El Profe Caicedo · págs. PDF '+pages;
  const link=mvLink('https://drive.google.com/file/d/15GTCNjaVArPbcrExXtEbJRvwNHTxhNH_/view#page='+parseInt(pages,10),source);
  add('small','Síntesis y aplicación redactadas por MOTRIX. ').append(link);
- pantalla.insertBefore(panel,ia);
+ pantalla.insertBefore(panel,ia).dataset.fichaEstudio='1';
 };
 </script>
 
@@ -1326,6 +1326,7 @@ abrirTemaEstudio=function(id){
  const seccion=document.createElement("section");
  seccion.className="panel";
  seccion.classList.add("mx-esquema-piloto");
+ seccion.dataset.fichaEstudio="1";
  seccion.innerHTML=`
   <h3>Del concepto a la práctica</h3>
   <p>El esquema corporal es la representación que construimos de nuestro cuerpo, de sus segmentos y de su posición al movernos. En el juego de las estatuas, pide a tus estudiantes que describan qué partes del cuerpo movieron y cómo quedaron colocadas.</p>
@@ -1429,6 +1430,15 @@ abrirTemaEstudio=function(id){
   finally{abrirPractica.disabled=false;}
  };
  if(intentoEsquema){abrirPractica.hidden=true;pintar();}
+};
+</script>
+<script>
+const abrirTemaConFicha=abrirTemaEstudio;
+abrirTemaEstudio=function(id){
+ abrirTemaConFicha(id);
+ const ficha=pantalla.querySelector("[data-ficha-estudio]");
+ const ayuda=pantalla.querySelector("#estudioConsultar")?.closest(".panel");
+ if(ficha&&ayuda)ayuda.remove();
 };
 </script>
 <script src="./motrix-videoteca.js?v=youtube-lote-2"></script>
