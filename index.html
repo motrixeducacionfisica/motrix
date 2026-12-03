@@ -1303,6 +1303,82 @@ abrirTemaEstudio=function(id){
  mxDrivePanel(pantalla,items,'Materiales de estudio',pantalla.lastElementChild);
 };
 </script>
+<script>
+const esquemaTemaAnterior=abrirTemaEstudio;
+const esquemaPreguntas=["Ascenso-2021-17","Ascenso-2022-29","Nombramiento-2024-35"];
+let intentoEsquema=null;
+abrirTemaEstudio=function(id){
+ esquemaTemaAnterior(id);
+ if(id!=="EF-04-03")return;
+ const encabezado=pantalla.querySelector(".mx-study-heading");
+ if(!encabezado)return;
+ const seccion=document.createElement("section");
+ seccion.className="panel";
+ seccion.innerHTML='<h3 style="text-align:center">Del concepto a la práctica</h3><p>El esquema corporal es la representación que construimos de nuestro cuerpo, de sus segmentos y de su posición al movernos. En el juego de las estatuas, pide a tus estudiantes que describan qué partes del cuerpo movieron y cómo quedaron colocadas.</p><a class="action" href="https://drive.google.com/file/d/12i5xxZ1RB7hxQK9r_X6FwkHfiLny1sjZ/view" target="_blank" rel="noopener">Ver ejemplo en video</a><button class="action" type="button" data-esquema-inicio>Practicar este tema</button><div data-esquema-practica></div>';
+ encabezado.after(seccion);
+ const video=seccion.querySelector("a");
+ mxAbrirVideoEnFicha(video,"Esquema corporal");
+ video.textContent="Ver ejemplo en video";
+ const abrirPractica=seccion.querySelector("[data-esquema-inicio]");
+ const zona=seccion.querySelector("[data-esquema-practica]");
+ const volver=()=>{zona.replaceChildren();abrirPractica.hidden=false;encabezado.scrollIntoView({block:"start"});};
+ function pintar(){
+  const intento=intentoEsquema;
+  const {items,indice,respuestas,repaso}=intento;
+  const q=items[indice], letra=i=>"ABC"[i];
+  const revisar=item=>'<p><strong>Respuesta correcta: '+letra(item.r)+') '+escQuiz(item.a[item.r])+'</strong></p><p>'+escQuiz(item.e)+'</p>';
+  if(!q){
+   const errores=items.filter((item,i)=>item.r!==respuestas[i]);
+   const aciertos=items.length-errores.length;
+   zona.innerHTML='<h3 tabindex="-1">Resultado de '+(repaso?'repaso':'Esquema corporal')+'</h3><p>'+aciertos+' de '+items.length+' respuestas correctas.</p>'+
+    (errores.length?'<button class="action" type="button" data-repasar>Repasar errores</button>':'')+
+    '<button class="action" type="button" data-volver>Volver al tema</button>';
+   zona.querySelector("[data-volver]").onclick=()=>{intentoEsquema=null;volver();};
+   const botonRepaso=zona.querySelector("[data-repasar]");
+   if(botonRepaso)botonRepaso.onclick=()=>{intentoEsquema={items:errores,indice:0,respuestas:[],repaso:true};pintar();};
+   zona.querySelector("h3").focus();
+   return;
+  }
+  const elegida=respuestas[indice];
+  const imagen=src=>'<img style="max-width:100%" src="'+escQuiz(src)+'" alt="Figura del caso de examen">';
+  const contexto=q.context.map(c=>c.image?imagen(c.image):'<p style="white-space:pre-line">'+escQuiz(c.text)+'</p>').join("");
+  zona.innerHTML='<h3 tabindex="-1">Pregunta '+(indice+1)+' de '+items.length+'</h3><p><small>MINEDU · '+escQuiz(q.concurso)+' '+escQuiz(q.year)+' · '+escQuiz(q.nivel)+' · Pregunta '+escQuiz(q.n)+'</small></p>'+contexto+
+   '<p><strong>'+escQuiz(q.p)+'</strong></p>'+q.images.map(imagen).join("")+
+   q.a.map((op,i)=>'<button class="module" type="button" data-esquema-op="'+i+'" style="width:100%;text-align:left" '+(elegida===undefined?'':'disabled')+'>'+letra(i)+') '+escQuiz(op)+'</button>').join("")+
+   (elegida===undefined?'':'<div class="panel" role="status" tabindex="-1" data-esquema-feedback><strong>'+(elegida===q.r?'Correcto':'Incorrecto')+'</strong>'+revisar(q)+'<small>Fundamentación del banco de MOTRIX · página '+escQuiz(q.page)+'</small></div><button type="button" class="action" data-siguiente>'+(indice+1===items.length?'Ver resultado':'Siguiente pregunta')+'</button>');
+  zona.querySelectorAll("[data-esquema-op]").forEach(boton=>{boton.onclick=()=>{
+   if(respuestas[indice]!==undefined)return;
+   respuestas[indice]=Number(boton.dataset.esquemaOp);
+   if(!repaso&&indice+1===items.length){
+    const aciertos=items.filter((item,i)=>item.r===respuestas[i]).length;
+    try{localStorage.setItem("motrixResultado",Math.round(aciertos/items.length*100));}catch{}
+   }
+   pintar();
+   zona.querySelector("[data-esquema-feedback]").focus();
+  };});
+  const siguiente=zona.querySelector("[data-siguiente]");
+  if(siguiente)siguiente.onclick=()=>{intento.indice++;pintar();zona.querySelector("h3").focus();};
+ }
+ abrirPractica.onclick=async()=>{
+  abrirPractica.disabled=true;
+  zona.textContent="Cargando preguntas…";
+  try{
+   if(!intentoEsquema){
+    if(!banco.length){const r=await fetch("./preguntas.json");if(!r.ok)throw Error();banco=await r.json();}
+    const items=esquemaPreguntas.map(clave=>banco.find(q=>q.id===clave));
+    if(items.some(q=>!q))throw Error();
+    intentoEsquema={items,indice:0,respuestas:[],repaso:false};
+   }
+   if(!seccion.isConnected)return;
+   abrirPractica.hidden=true;
+   pintar();
+   zona.querySelector("h3").focus();
+  }catch{zona.textContent="No se pudieron cargar las preguntas. Intenta de nuevo.";}
+  finally{abrirPractica.disabled=false;}
+ };
+ if(intentoEsquema){abrirPractica.hidden=true;pintar();}
+};
+</script>
 <script src="./motrix-videoteca.js?v=youtube-lote-2"></script>
 </body>
 </html>
