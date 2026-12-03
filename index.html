@@ -1433,8 +1433,24 @@ const ejemplosGuiaEsquema=[
  {guia:"Imagina que un estudiante guía un globo hacia el tobillo de su compañero. Antes de moverse, necesita ubicar ese segmento corporal. El esquema corporal le permite reconocer dónde están las partes del cuerpo y organizar el movimiento.",orientacion:"En una actividad por parejas con un globo, observa qué pide cada consigna.",acciones:["Ubica el tobillo que le indican y dirige el globo hacia ese punto.","Nota cuánto flexiona las rodillas para alcanzar el globo.","Comenta cómo se siente respecto a su cuerpo al realizar la actividad."]},
  {guia:"Al cambiar de postura y apoyarse en el suelo, un estudiante tiene que ubicar sus manos, rodillas y tronco. Si sabe dónde están incluso cuando cambia de posición, está usando su esquema corporal.",orientacion:"En una actividad de cambios de postura, observa qué pide cada consigna.",acciones:["Coloca sus manos y rodillas donde indica la consigna al cambiar de postura.","Identifica en qué apoyo siente más peso.","Explica cómo se percibe al observar su postura en el espejo."]},
  {guia:"En el juego de las estatuas, un niño copia una postura que otro le describe. Para hacerlo, necesita saber dónde están sus brazos, piernas y tronco, y cómo colocarlos. Ese conocimiento es el esquema corporal.",orientacion:"En el juego de las estatuas, observa qué pide cada consigna.",acciones:["Reproduce la postura que le describe un compañero.","Reconoce en qué pierna siente más peso al mantener la postura.","Expresa cómo percibe y valora su cuerpo al verse en el espejo."]}
+,
+ {"guia":"Si el docente pide tocar la rodilla izquierda con la mano derecha, el niño tiene que ubicar esas dos partes y coordinar cómo acercarlas. Esa capacidad de organizar dónde va cada segmento muestra el esquema corporal.","orientacion":"En una consigna de mano y rodilla, observa qué se pide.","acciones":["Ubica la mano derecha y la rodilla izquierda para juntarlas.","Nota qué músculos se tensan al mantener la postura.","Describe cómo se siente con su cuerpo al verse en la postura."]},
+ {"guia":"Al pasar debajo de una cuerda, el estudiante calcula cuánto debe inclinar la cabeza y flexionar las rodillas. Usa su esquema corporal para ajustar la posición de su cuerpo al espacio disponible.","orientacion":"En el paso debajo de una cuerda, fíjate en el propósito de la consigna.","acciones":["Ajusta la posición de la cabeza y las rodillas para pasar.","Reconoce en qué parte del cuerpo siente tensión al agacharse.","Comenta cómo percibe su cuerpo al observarse después de la actividad."]},
+ {"guia":"Antes de recibir una pelota, el estudiante extiende los brazos y abre las manos a la altura adecuada. Saber dónde están sus manos y cómo colocarlas para recibirla es una forma de usar su esquema corporal.","orientacion":"En la recepción de una pelota, identifica qué debe hacer o reconocer el estudiante.","acciones":["Ubica las manos frente a su cuerpo para recibir la pelota.","Reconoce cómo cambia la tensión en sus brazos al recibirla.","Explica cómo se percibe y valora al observar su movimiento."]}
 ];
 let indiceEjemploEsquema=0;
+function siguienteEjemploEsquema(){
+ const clave="motrix:estudio:EF-04-03:proximo-ejemplo";
+ let indice=indiceEjemploEsquema;
+ try{
+  const guardado=localStorage.getItem(clave);
+  if(guardado!==null&&/^\d+$/.test(guardado))indice=Number(guardado) % ejemplosGuiaEsquema.length;
+ }catch{}
+ const siguiente=(indice+1) % ejemplosGuiaEsquema.length;
+ indiceEjemploEsquema=siguiente;
+ try{localStorage.setItem(clave,String(siguiente));}catch{}
+ return ejemplosGuiaEsquema[indice];
+}
 abrirTemaEstudio=function(id){
  esquemaTemaAnterior(id);
  if(id!=="EF-04-03")return;
@@ -1444,7 +1460,7 @@ abrirTemaEstudio=function(id){
  seccion.className="panel";
  seccion.classList.add("mx-esquema-piloto");
  seccion.dataset.fichaEstudio="1";
- const ejemplo=ejemplosGuiaEsquema[indiceEjemploEsquema++ % ejemplosGuiaEsquema.length];
+ const ejemplo=siguienteEjemploEsquema();
  seccion.innerHTML=`
   <p class="mx-guia-breve">${escQuiz(ejemplo.guia)}</p>
   <div class="mx-esquema-recursos">
