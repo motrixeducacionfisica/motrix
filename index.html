@@ -698,6 +698,7 @@ function mvLoad(){if(mvRows)return Promise.resolve(mvRows);if(mvPending)return m
 function mvLink(url,label){try{const u=new URL(url);if(u.protocol!=='https:')return null;const a=document.createElement('a');a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';a.textContent=label;return a}catch(e){return null}}
 const mvPilot=[{title:'Coordinación dinámica general en educación física',id:'uc2rLm6V_sc',author:'Francisco J. Vázquez',what:'Experiencia de cuarto grado: los estudiantes diseñan y explican circuitos motrices, según la descripción del autor.',why:'Relaciona la coordinación global con el protagonismo del estudiante y el diseño de tareas motrices.',observe:'Identifica qué movimientos se combinan, cómo se ajustan al espacio y qué decisiones toman los estudiantes.',apply:'Propón circuitos de desplazamientos, giros y saltos adaptados al nivel de cada grupo.',exam:'Distingue la organización global del movimiento de las tareas con predominio óculo-manual u óculo-podal.'},{title:'Circuito motriz con estudiantes de primaria',id:'Hg7ydi7la90',author:'TÍOARIEL',what:'Propuesta de circuito motriz escolar identificada por el título del video.',why:'Permite analizar una posible aplicación escolar de la coordinación general.',observe:'Comprueba si las tareas combinan segmentos corporales, desplazamientos y ajustes posturales.',apply:'Adapta las estaciones y su dificultad a las necesidades del grupo.',exam:'Identifica la capacidad predominante según el propósito y las demandas de cada tarea.'}];
 
+window.motrixYouTubeMigrados=Object.freeze({"1Z8CY7cPFX4YU2XtX_Urmc1gL9WLR7H3Y":"B2yYnzvKBKc","1lhBJ7Qs7K_1RP3393B00sAPvS9WEt5AJ":"jMr91GDhvyc","1wWFf-L3RqEjVzkcPy3Gm_HUvZfv7slyX":"PhstmdxhhUE","1xPTa8efdCIbhyJu5dcIXWaAGN2prUjJe":"5Yz8jjMLBXA"});
 function mxVideoSource(raw){
  try{
   const u=new URL(raw);
@@ -706,6 +707,8 @@ function mxVideoSource(raw){
    const id=u.pathname.match(/^\/file\/d\/([A-Za-z0-9_-]+)(?:\/|$)/)?.[1]||(u.pathname==='/open'?u.searchParams.get('id'):null);
    if(!id||!/^[A-Za-z0-9_-]{10,}$/.test(id))return null;
    const src=new URL('https://drive.google.com/file/d/'+id+'/preview');
+   const youtube=window.motrixYouTubeMigrados[id];
+   if(youtube)return {tag:'iframe',url:'https://www.youtube-nocookie.com/embed/'+youtube,original:'https://www.youtube.com/shorts/'+youtube,vertical:true};
    const key=u.searchParams.get('resourcekey');
    if(key)src.searchParams.set('resourcekey',key);
    return {tag:'iframe',url:src.href,vertical:id==='1Z8CY7cPFX4YU2XtX_Urmc1gL9WLR7H3Y'};
@@ -735,7 +738,7 @@ function mxVideoSource(raw){
 function mxAbrirVideoEnFicha(link,title){
  const source=mxVideoSource(link.href);
  if(!source)return;
- const original=link.href;
+ const original=source.original||link.href;
  link.setAttribute('aria-expanded','false');
  link.textContent='Reproducir video';
  link.addEventListener('click',e=>{
@@ -1300,6 +1303,6 @@ abrirTemaEstudio=function(id){
  mxDrivePanel(pantalla,items,'Materiales de estudio',pantalla.lastElementChild);
 };
 </script>
-<script src="./motrix-videoteca.js?v=tactica-juego"></script>
+<script src="./motrix-videoteca.js?v=youtube-lote-1"></script>
 </body>
 </html>
