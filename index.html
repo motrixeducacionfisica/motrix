@@ -313,14 +313,15 @@ body:has(.mx-study-heading) > header{display:none}
 .mx-ia-heading{position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;min-height:44px;margin:4px 0 10px}
 .mx-ia-heading h2{grid-column:2;margin:0;color:#081d39;font-size:clamp(20px,4vw,28px);white-space:nowrap}
 .mx-ia-heading .back-link{grid-column:3;justify-self:end;margin:0;min-height:40px;padding:6px 9px;font-size:13px;white-space:nowrap}
-.mx-ia-court{position:relative;overflow:hidden;height:70px;margin:0 0 14px;border-radius:14px;background:linear-gradient(155deg,#102c4b,#081d39);isolation:isolate}
+.mx-ia-motion{margin:0 0 14px}.mx-ia-motion-controls{display:flex;justify-content:flex-end;margin-top:3px}.mx-ia-motion-toggle{background:transparent;border:0;border-radius:8px;padding:8px 10px;color:#163757;font:inherit;font-size:13px;cursor:pointer}.mx-ia-motion-toggle:hover{background:#e1eefa}.mx-ia-motion-toggle:focus-visible{outline:2px solid #1369c2;outline-offset:2px}
+.mx-ia-court{position:relative;overflow:hidden;height:84px;border-radius:14px;background:linear-gradient(155deg,#102c4b,#081d39);isolation:isolate}
 .mx-ia-court::before{content:"";position:absolute;inset:12px 14px;border:1px solid #a8d8ff54;border-radius:8px;background:linear-gradient(90deg,transparent calc(50% - .5px),#a8d8ff54 50%,transparent calc(50% + .5px))}
 .mx-ia-court::after{content:"";position:absolute;width:32px;height:32px;top:50%;left:50%;transform:translate(-50%,-50%);border:1px solid #a8d8ff54;border-radius:50%}
-.mx-ia-dribble{position:absolute;z-index:1;left:calc(50% - 11px);top:0;animation:mx-ia-run 2.1s ease-in-out 2 alternate}
-.mx-ia-ball{display:block;width:22px;height:22px;margin-top:34px;border:1px solid #ffb660;border-radius:50%;background:linear-gradient(transparent 46%,#54290e 47% 53%,transparent 54%),linear-gradient(90deg,transparent 46%,#54290e 47% 53%,transparent 54%),radial-gradient(circle at 30% 25%,#ffd184,#f28118 60%,#bd4d12);box-shadow:0 3px 8px #0007;animation:mx-ia-bounce .7s ease-in-out 6}
-@keyframes mx-ia-run{from{left:8%}to{left:calc(92% - 22px)}}
-@keyframes mx-ia-bounce{0%,100%{transform:translateY(0) scale(1.12,.86) rotate(0)}50%{transform:translateY(-22px) rotate(90deg)}}
-@media(prefers-reduced-motion:reduce){.mx-ia-dribble,.mx-ia-ball{animation:none}}
+.mx-ia-dribble{position:absolute;z-index:1;left:calc(50% - 16px);top:0;animation:mx-ia-run 2.4s ease-in-out infinite alternate}
+.mx-ia-ball{display:block;width:32px;height:32px;margin-top:37px;border:1px solid #ffb660;border-radius:50%;background:linear-gradient(transparent 46%,#54290e 47% 53%,transparent 54%),linear-gradient(90deg,transparent 46%,#54290e 47% 53%,transparent 54%),radial-gradient(circle at 30% 25%,#ffd184,#f28118 60%,#bd4d12);box-shadow:0 3px 8px #0007;animation:mx-ia-bounce .8s ease-in-out infinite}
+@keyframes mx-ia-run{from{left:8%}to{left:calc(92% - 32px)}}
+@keyframes mx-ia-bounce{0%,100%{transform:translateY(0) scale(1.12,.86) rotate(0)}50%{transform:translateY(-26px) rotate(90deg)}}
+.mx-ia-motion[data-paused="true"] .mx-ia-dribble,.mx-ia-motion[data-paused="true"] .mx-ia-ball{animation-play-state:paused}
 </style>
 </head>
 <body>
@@ -449,7 +450,8 @@ if(tipo==="temas"){
 contenido=`<h2>Quiero aprender un tema</h2><p>Selecciona el contenido que deseas estudiar.</p><input class="estudio-buscar" type="search" aria-label="Buscar tema" placeholder="Buscar un tema" oninput="filtrarEstudio(this.value)"><div id="listaEstudio">${listaEstudio()}</div>`;
 }
 if(tipo==="ia"){
-contenido=`<div class="mx-ia-heading"><h2>MOTRIX IA</h2>${flecha}</div><div class="mx-ia-court" aria-hidden="true"><span class="mx-ia-dribble"><span class="mx-ia-ball"></span></span></div><div class="panel"><button type="button" class="back-link" onclick="nuevoChatMotrix()">+ Nueva conversación</button><div id="iaRespuesta" aria-live="polite"></div><form onsubmit="consultarIA(event)"><label for="iaPregunta">Escribe tu mensaje</label><textarea id="iaPregunta" required maxlength="1000" rows="3" placeholder="Pregunta lo que quieras aprender…" style="display:block;width:100%;box-sizing:border-box;padding:12px;margin:12px 0;border:1px solid #aab8c9;border-radius:12px;font:inherit"></textarea><button id="iaEnviar" class="action" type="submit">Enviar mensaje</button></form><p id="iaEstado" role="status"></p><small>No ingreses datos personales. Verifica la normativa oficial.</small></div>`;
+const pausarAnimacion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+contenido=`<div class="mx-ia-heading"><h2>MOTRIX IA</h2>${flecha}</div><div class="mx-ia-motion" data-paused="${pausarAnimacion}"><div class="mx-ia-court" aria-hidden="true"><span class="mx-ia-dribble"><span class="mx-ia-ball"></span></span></div><div class="mx-ia-motion-controls"><button type="button" class="mx-ia-motion-toggle" onclick="alternarAnimacionIA(this)">${pausarAnimacion ? "Reproducir animación" : "Pausar animación"}</button></div></div><div class="panel"><button type="button" class="back-link" onclick="nuevoChatMotrix()">+ Nueva conversación</button><div id="iaRespuesta" aria-live="polite"></div><form onsubmit="consultarIA(event)"><label for="iaPregunta">Escribe tu mensaje</label><textarea id="iaPregunta" required maxlength="1000" rows="3" placeholder="Pregunta lo que quieras aprender…" style="display:block;width:100%;box-sizing:border-box;padding:12px;margin:12px 0;border:1px solid #aab8c9;border-radius:12px;font:inherit"></textarea><button id="iaEnviar" class="action" type="submit">Enviar mensaje</button></form><p id="iaEstado" role="status"></p><small>No ingreses datos personales. Verifica la normativa oficial.</small></div>`;
 }
 if(tipo==="memoria"){
 contenido=`<h2>Mnemotecnias</h2>
@@ -541,6 +543,12 @@ function abrir(tipo){navegar(tipo);}
 function simulacro(){navegar('simulacro');}
 function progreso(){navegar('progreso');}
 function volver(){history.back();}
+function alternarAnimacionIA(boton){
+ const animacion=boton.closest(".mx-ia-motion");
+ const pausada=animacion.dataset.paused==="true";
+ animacion.dataset.paused=String(!pausada);
+ boton.textContent=pausada?"Pausar animación":"Reproducir animación";
+}
 window.addEventListener('popstate',e=>{
  const destino=e.state?.motrix;
  if(destino==='base'||!destino){if(confirm('¿Deseas salir de MOTRIX?')){history.back();}else{history.pushState({motrix:'inicio'},'');mostrar('inicio');}return;}
