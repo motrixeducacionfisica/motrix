@@ -354,6 +354,31 @@ body[data-apartado]>.motrix-top .motrix-apartado-back{display:block;grid-column:
 .motrix-hero-strip .motrix-hero-pause:focus-visible{outline:2px solid #1764a4;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.motrix-hero-words>span{animation:none;transform:none}.motrix-hero-words>span:first-child{opacity:1}.motrix-hero-strip .motrix-hero-pause{display:none}}
 </style>
+<style>
+main:has(.mx-esquema-piloto){max-width:900px}
+main:has(.mx-esquema-piloto) .mx-study-heading h2{font-size:clamp(1.4rem,3vw,2rem)}
+.mx-esquema-piloto{padding:clamp(12px,2.5vw,24px);font-size:1rem;line-height:1.55}
+.mx-esquema-piloto .mx-esquema-recursos{display:block;margin:0}
+.mx-esquema-piloto :is(.mx-esquema-recursos h3,.mx-esquema-recursos h4,#mx-esquema-distingue){text-align:left;margin:0 0 12px;color:#102b49}
+.mx-esquema-piloto .video-carousel{margin:0}
+.mx-esquema-piloto .video-dialog-toolbar{padding:10px 12px;font-size:1rem}
+.mx-esquema-piloto .video-dialog-toolbar a{font-size:.9rem;color:#e2efff}
+.mx-esquema-piloto .video-swipe-navigation button{min-height:44px;padding:7px 10px;border:1px solid #8aa4bd;border-radius:8px;background:#e8f2fc;color:#102b49;font-size:.9rem}
+.mx-esquema-piloto .video-swipe-navigation button:disabled{opacity:.63}
+.mx-esquema-piloto .video-swipe-navigation span{font-size:.9rem}
+.mx-esquema-piloto .video-gallery-viewport iframe{margin:0;border-radius:0}
+.mx-esquema-lecturas{margin-top:22px;padding:14px;border:1px solid #cdddeb;border-radius:12px;background:#f3f8fd}
+.mx-esquema-lecturas p{margin:0 0 10px}
+.mx-esquema-lecturas a{display:inline-flex;align-items:center;min-height:44px;color:#0755a5;font-weight:700;text-underline-offset:.2em}
+.mx-esquema-lecturas a:first-of-type{margin-bottom:4px}
+.mx-esquema-practica{margin-top:22px;padding-top:18px;border-top:1px solid #d5e0ec}
+.mx-esquema-practica [data-esquema-inicio]{margin-top:4px;min-height:44px}
+.mx-esquema-ilustracion img{max-height:320px;object-fit:contain;background:#eef4fa}
+@media(max-width:480px){
+ .mx-esquema-piloto .video-swipe-navigation span{flex-basis:100%;order:-1}
+ .mx-esquema-piloto .video-swipe-navigation{justify-content:space-between}
+}
+</style>
 </head>
 <body>
 
@@ -1399,14 +1424,16 @@ abrirTemaEstudio=function(id){
  seccion.dataset.fichaEstudio="1";
  seccion.innerHTML=`
   <div class="mx-esquema-recursos">
-   <h4>Videos de esquema corporal</h4>
+   <h3>Videos de esquema corporal</h3>
    <div data-esquema-carrusel></div>
+   <section class="mx-esquema-lecturas" aria-label="Lectura oficial">
    <h4>Lectura oficial</h4>
-   <p><a href="https://repositorio.minedu.gob.pe/bitstream/handle/20.500.12799/9779/La%20educaci%C3%B3n%20f%C3%ADsica%20en%20el%20Centro%20De%20Educaci%C3%B3n%20B%C3%A1sica%20Especial%20%28CEBE%29%20gu%C3%ADa%20de%20orientaciones.pdf?isAllowed=y&sequence=1#page=12" target="_blank" rel="noopener noreferrer">Esquema corporal · Guía MINEDU, pág. 12</a></p>
-   <p>Lee el apartado «Esquema corporal». Fíjate en cómo se relacionan la postura y el movimiento con el espacio y los objetos.</p>
-   <p><a href="https://repositorio.minedu.gob.pe/bitstream/handle/20.500.12799/4549/Programa%20curricular%20de%20Educaci%C3%B3n%20Primaria.pdf#page=113" target="_blank" rel="noopener noreferrer">Vínculo curricular · Comprende su cuerpo en Primaria</a></p>
+   <a href="https://repositorio.minedu.gob.pe/bitstream/handle/20.500.12799/9779/La%20educaci%C3%B3n%20f%C3%ADsica%20en%20el%20Centro%20De%20Educaci%C3%B3n%20B%C3%A1sica%20Especial%20%28CEBE%29%20gu%C3%ADa%20de%20orientaciones.pdf?isAllowed=y&sequence=1#page=12" target="_blank" rel="noopener noreferrer">Esquema corporal · Guía MINEDU, pág. 12</a>
+   <p>Lee la definición en la página 12 y consulta cómo se vincula con la capacidad «Comprende su cuerpo».</p>
+   <a href="https://repositorio.minedu.gob.pe/bitstream/handle/20.500.12799/4549/Programa%20curricular%20de%20Educaci%C3%B3n%20Primaria.pdf#page=113" target="_blank" rel="noopener noreferrer">Vínculo curricular · Comprende su cuerpo en Primaria</a>
+   </section>
   </div>
-  <section aria-labelledby="mx-esquema-distingue" style="margin-top:20px">
+  <section class="mx-esquema-practica" aria-labelledby="mx-esquema-distingue">
    <h3 id="mx-esquema-distingue">Distingue y practica</h3>
    <p>En el juego de las estatuas, la consigna del docente indica qué aprendizaje quiere observar.</p>
   <figure class="mx-esquema-ilustracion">
@@ -1428,7 +1455,7 @@ abrirTemaEstudio=function(id){
 `;
  encabezado.after(seccion);
  const carrusel=seccion.querySelector("[data-esquema-carrusel]");
- const videos=[{"title":"Esquema corporal (Drive)","url":"https://drive.google.com/file/d/12i5xxZ1RB7hxQK9r_X6FwkHfiLny1sjZ/view"},{"title":"Explicación para niños (4:48)","url":"https://drive.google.com/file/d/1GxRrJIg0OLUTngAjhSUvPw6wDAyoJEv6/view"},{"title":"Video de clase · Esquema corporal (6:59)","url":"https://drive.google.com/file/d/1NjTKbtZ9o-Hh9ez5cuX1FPf5m0nK5k0C/view"},{"title":"Esquema corporal · Reconocimiento del cuerpo","url":"https://drive.google.com/file/d/154ZG_3qq1LcfqEVU3LwNENi8vybGTmnQ/view"},{"title":"Esquema corporal · Reconocer partes del cuerpo","url":"https://drive.google.com/file/d/1MeFkEjJh4vDLmATnLIjlMc_p6pTapj_d/view"},{"title":"Esquema corporal y velocidad de reacción","url":"https://drive.google.com/file/d/1ult7c1S8EvL4uSM_0TlX-qnAtQrJIzq3/view"},{"title":"Esquema corporal · Video 3","url":"https://drive.google.com/file/d/1xJmzSuYWVxOQs3Z8gUnH7Noz7TPVnLIR/view"},{"title":"Esquema corporal · Video complementario","url":"https://drive.google.com/file/d/1Bc_aRY2814CHer5qEBA4GERpoRH-UeUs/view"}].map(({title,url})=>{
+ const videos=[{"title":"Explicación para niños (4:48)","url":"https://drive.google.com/file/d/1GxRrJIg0OLUTngAjhSUvPw6wDAyoJEv6/view"},{"title":"Video de clase · Esquema corporal (6:59)","url":"https://drive.google.com/file/d/1NjTKbtZ9o-Hh9ez5cuX1FPf5m0nK5k0C/view"},{"title":"Esquema corporal · Ejemplo en el patio","url":"https://drive.google.com/file/d/12i5xxZ1RB7hxQK9r_X6FwkHfiLny1sjZ/view"},{"title":"Esquema corporal · Reconocimiento del cuerpo","url":"https://drive.google.com/file/d/154ZG_3qq1LcfqEVU3LwNENi8vybGTmnQ/view"},{"title":"Esquema corporal · Reconocer partes del cuerpo","url":"https://drive.google.com/file/d/1MeFkEjJh4vDLmATnLIjlMc_p6pTapj_d/view"},{"title":"Esquema corporal y velocidad de reacción","url":"https://drive.google.com/file/d/1ult7c1S8EvL4uSM_0TlX-qnAtQrJIzq3/view"},{"title":"Esquema corporal · Video 3","url":"https://drive.google.com/file/d/1xJmzSuYWVxOQs3Z8gUnH7Noz7TPVnLIR/view"},{"title":"Esquema corporal · Video complementario","url":"https://drive.google.com/file/d/1Bc_aRY2814CHer5qEBA4GERpoRH-UeUs/view"}].map(({title,url})=>{
   const source=mxVideoSource(url);
   return {...source,title,original:source.original||url};
  });
