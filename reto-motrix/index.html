@@ -9,9 +9,9 @@
 <style>
 :root{font:100%/1.5 Arial,sans-serif;color:#102b49;background:#eff5fb}
 *{box-sizing:border-box}
-body{margin:0}
+body{margin:0;text-align:center}
 header{padding:13px 20px;background:#081d39;color:white}
-header>div{max-width:760px;margin:auto}
+header>div{max-width:760px;margin:auto;text-align:center}
 .brand{color:white;font-size:1.35rem;font-weight:900;letter-spacing:-.025em;text-decoration:none}
 .brand span{color:#ffc454}
 main{width:min(100% - 28px,760px);margin:24px auto}
@@ -23,10 +23,10 @@ h1{font-size:clamp(1.8rem,5vw,3rem)}
 .panel p{margin:0 0 14px}
 .mx-reto-niveles,.mx-reto-opciones{display:grid;gap:8px}
 button{font:inherit;min-height:44px;cursor:pointer}
-.action{border:0;border-radius:9px;background:#0e5cb1;color:#fff;padding:10px 14px;font-weight:700;margin:6px 8px 0 0}
+.action{border:0;border-radius:9px;background:#0e5cb1;color:#fff;padding:10px 14px;font-weight:700;margin:6px 4px 0}
 .mx-reto-niveles .action{margin:0}
 .mx-reto-niveles button:disabled{background:#e7eef6;color:#4a5e75;cursor:default}
-.mx-opcion-practica{text-align:left;color:#102b49;background:#fff;border:1px solid #9db8d0;border-radius:9px;padding:11px 12px}
+.mx-opcion-practica{text-align:center;color:#102b49;background:#fff;border:1px solid #9db8d0;border-radius:9px;padding:11px 12px}
 .mx-opcion-practica[data-resultado="correcta"]{background:#d7f5e0;color:#0d4827;border:2px solid #21834a}
 .mx-opcion-practica[data-resultado="incorrecta"]{background:#ffdede;color:#731929;border:2px solid #bd3145}
 .mx-opcion-practica:disabled{cursor:default}
@@ -35,7 +35,7 @@ button{font:inherit;min-height:44px;cursor:pointer}
 footer{color:#415875;text-align:center;margin:20px 0 26px}
 footer a{color:#0755a5}
 .banner-line{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:12px}
-.banner-words{display:inline-grid;min-width:7ch;overflow:hidden;color:#ffc454;font-weight:900;text-align:left}
+.banner-words{display:inline-grid;min-width:7ch;overflow:hidden;color:#ffc454;font-weight:900;text-align:center}
 .banner-words span{grid-area:1/1;opacity:0;transform:translateY(100%);animation:reto-banner-word 9.6s ease-in-out infinite}
 .banner-words span:nth-child(1){animation-delay:-.4s}
 .banner-words span:nth-child(2){animation-delay:2.8s}
