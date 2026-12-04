@@ -56,6 +56,7 @@
     }
     const id = source.pathname.match(/^\/file\/d\/([\w-]+)(?:\/|$)/)?.[1] || source.searchParams.get('id');
     if (!id || !/^[\w-]+$/.test(id)) return null;
+    if (id === '1UzHgu9KklXgSNZr977xgJrsBVykozvHD') return new URL('./lector-pdf/fuerza.pdf', location.href).href;
     const url = new URL('https://drive.usercontent.google.com/download');
     url.searchParams.set('id', id);
     url.searchParams.set('export', 'download');
