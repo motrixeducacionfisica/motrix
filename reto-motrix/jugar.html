@@ -515,7 +515,11 @@ function practice(){
  start.onclick=()=>{const questions=selectQuestions(Number(size.value),process.value);if(questions.length)beginRound(questions)};
 }
 function image(src){return /^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(src??'')?'<img class="question-image" src="'+clean(src)+'" alt="Figura del caso de examen">':''}
-const referenceSeconds=180;
+// Dos horas de la prueba para 50 preguntas de especialidad.
+const referenceSeconds=2*60*60/50;
+function formatReferenceTime(seconds){
+ return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+}
 let questionTimer;
 function startQuestionTimer(){
  const text=document.getElementById('reto-time-text');
@@ -530,7 +534,7 @@ function startQuestionTimer(){
    text.textContent='0:00 · Puedes seguir respondiendo';
    return;
   }
-  text.textContent=Math.floor(remaining/60)+':'+String(remaining%60).padStart(2,'0');
+  text.textContent=formatReferenceTime(remaining);
  },250);
 }
 function paintQuestion(){
@@ -539,7 +543,7 @@ function paintQuestion(){
  const context=(q.context??[]).map(c=>c.text?'<p class="context">'+clean(c.text)+'</p>':image(c.image)).join('');
  screen.innerHTML='<article class="reto-card"><div class="reto-top"><span>Pregunta '+(index+1)+' de '+questions.length+'</span><span>Aciertos '+score+'</span><button class="secondary" id="leave">Salir</button></div>'+
  '<progress aria-label="Avance del reto" value="'+(index+Number(done))+'" max="'+questions.length+'"></progress>'+
- (done?'':'<div class="reto-time"><div>Tiempo de referencia <span id="reto-time-text">3:00</span></div><progress id="reto-time-bar" aria-label="Tiempo de referencia transcurrido" value="0" max="'+referenceSeconds+'"></progress></div>')+
+ (done?'':'<div class="reto-time"><div>Tiempo de referencia <span id="reto-time-text">'+formatReferenceTime(referenceSeconds)+'</span></div><progress id="reto-time-bar" aria-label="Tiempo de referencia transcurrido" value="0" max="'+referenceSeconds+'"></progress></div>')+
  (session.level==null?'':reviewQueue.has(q.id)?'<p class="level-current">Repaso espaciado</p>':levels[session.level]?'<p class="level-current">Nivel '+(session.level+1)+' · '+levels[session.level].name+'</p>':'<p class="level-current">Ronda de consolidación</p>')+'<span class="reto-label">'+clean(q.concurso+' '+q.year)+'</span>'+context+'<h2 tabindex="-1">'+clean(q.p)+'</h2>'+(q.images??[]).map(image).join('')+
  q.a.map((answer,i)=>{
   const status=done?(i===q.r?'correct':'wrong'):'';
