@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#081d39">
+<title>RETO MOTRIX · Educación Física</title>
+<meta name="description" content="Retos de conocimientos de Educación Física para docentes.">
+<style>
+:root{font:100%/1.5 Arial,sans-serif;color:#102b49;background:#eff5fb}
+*{box-sizing:border-box}
+body{margin:0}
+header{padding:13px 20px;background:#081d39;color:white}
+header>div{max-width:760px;margin:auto}
+.brand{color:white;font-size:1.35rem;font-weight:900;letter-spacing:-.025em;text-decoration:none}
+.brand span{color:#ffc454}
+main{width:min(100% - 28px,760px);margin:24px auto}
+.hero{padding:clamp(20px,5vw,38px);border-radius:18px;background:linear-gradient(125deg,#081d39,#164a7e);color:white;text-align:center}
+h1,h2,h3{line-height:1.22;text-align:center;margin:0 0 .65em}
+h1{font-size:clamp(1.8rem,5vw,3rem)}
+.hero p{margin:0}
+.panel{margin:16px 0;background:#fff;border:1px solid #c4d9eb;border-radius:16px;padding:clamp(16px,4vw,28px)}
+.panel p{margin:0 0 14px}
+.mx-reto-niveles,.mx-reto-opciones{display:grid;gap:8px}
+button{font:inherit;min-height:44px;cursor:pointer}
+.action{border:0;border-radius:9px;background:#0e5cb1;color:#fff;padding:10px 14px;font-weight:700;margin:6px 8px 0 0}
+.mx-reto-niveles .action{margin:0}
+.mx-reto-niveles button:disabled{background:#e7eef6;color:#4a5e75;cursor:default}
+.mx-opcion-practica{text-align:left;color:#102b49;background:#fff;border:1px solid #9db8d0;border-radius:9px;padding:11px 12px}
+.mx-opcion-practica[data-resultado="correcta"]{background:#d7f5e0;color:#0d4827;border:2px solid #21834a}
+.mx-opcion-practica[data-resultado="incorrecta"]{background:#ffdede;color:#731929;border:2px solid #bd3145}
+.mx-opcion-practica:disabled{cursor:default}
+[data-reto-feedback]:not(:empty){margin:14px 0}
+:focus-visible{outline:3px solid #d88300;outline-offset:3px}
+footer{color:#415875;text-align:center;margin:20px 0 26px}
+footer a{color:#0755a5}
+</style>
+</head>
+<body>
+<header><div><a class="brand" href="./"><span>RETO</span> MOTRIX</a></div></header>
+<main>
+ <section class="hero" aria-labelledby="tema">
+  <h1 id="tema">Habilidades motrices básicas</h1>
+  <p>Correr, saltar, lanzar y resolver situaciones de clase.</p>
+ </section>
+ <section class="panel" id="reto" aria-label="Reto de conocimientos"></section>
+ <details class="panel">
+  <summary>Antes de jugar</summary>
+  <p>Piensa en un circuito. Al correr hacia un cono, el niño se desplaza. Al lanzar una pelota, controla un objeto. Al sostenerse sobre un pie, mantiene el equilibrio. Observa qué le pide hacer la consigna.</p>
+ </details>
+ <footer>Profesor de Educación Física Jhohan Manrique Retamoso · <a href="https://motrixeducacionfisica.github.io/motrix/">Abrir MOTRIX</a></footer>
+</main>
+<script>
+const nivelesRetoMotriz=[["Reconoce",[["En el calentamiento, Ana va de una línea a otra corriendo. ¿Qué habilidad practica?",["Correr","Lanzar","Girar"],0,"Corre para desplazarse de un lugar a otro."],["Luis supera una línea despegando ambos pies del suelo. ¿Qué habilidad practica?",["Rodar","Saltar","Atrapar"],1,"Despegar del suelo para superar la línea es saltar."],["Marta envía una pelota con la mano hacia un aro. ¿Qué habilidad practica?",["Equilibrarse","Recibir","Lanzar"],2,"Impulsa la pelota y la suelta para enviarla hacia el aro."],["Un estudiante detiene con las manos una pelota que le pasan. ¿Qué acción realiza?",["Atrapar","Patear","Trepar"],0,"Atrapar implica recibir y controlar el objeto."],["Una niña apoya manos y pies para subir por una estructura baja. ¿Qué acción realiza?",["Girar","Trepar","Lanzar"],1,"Usa sus apoyos para ascender por la estructura."],["En una pausa del circuito, un niño se queda parado sobre un pie. ¿Qué habilidad practica?",["Rodar","Correr","Mantener el equilibrio"],2,"Sostiene su postura sobre una base de apoyo reducida."]]],["Distingue",[["¿Cuál tarea practica principalmente el desplazamiento?",["Lanzar una pelota al aro desde el sitio","Correr en zigzag entre conos","Mantenerse sobre un pie"],1,"El estudiante cambia de lugar al correr."],["¿Cuál tarea practica principalmente el control de un objeto?",["Saltar una línea","Girar en el sitio","Recibir una pelota con ambas manos"],2,"El propósito es controlar la pelota al recibirla."],["¿Qué tarea centra la atención en el equilibrio?",["Sostener una postura en un pie","Patear la pelota hacia una meta","Correr hasta una señal"],0,"La tarea pide sostener la estabilidad de la postura."],["Un niño camina entre dos marcas con una pelota quieta entre las manos. Si el propósito es variar su trayectoria, ¿qué observa el docente?",["Cómo se desplaza","Con qué fuerza lanza","Cómo recibe la pelota"],0,"El propósito indica qué mirar. Aquí importa el recorrido."],["Una pareja se pasa la pelota sin moverse de su lugar. ¿Qué habilidades son centrales?",["Correr y saltar","Lanzar y recibir","Trepar y reptar"],1,"Los estudiantes envían y reciben un objeto."],["En una estación, el estudiante da un salto y debe quedar quieto al caer. ¿Qué criterio permite observar el equilibrio tras la caída?",["La distancia a la que lanzó","El número de conos que pasó","Si estabiliza su postura sin pasos extra"],2,"La estabilidad después de caer permite observar el control postural."]]],["Aplica",[["A un grupo le cuesta acertar al lanzar a un blanco lejano. ¿Cómo ajustarías la tarea para mantener el propósito?",["Acercar el blanco y alejarlo según sus avances","Cambiar el lanzamiento por una carrera","Reducir los intentos a uno por estudiante"],0,"Cambiar la distancia facilita ensayar el lanzamiento sin perder el objetivo."],["Un niño aún no logra saltar una marca ancha. ¿Qué progresión le darías?",["Aumentar desde el inicio la separación","Empezar con una marca estrecha y ampliarla gradualmente","Pedirle que observe durante toda la actividad"],1,"Una separación menor permite practicar el despegue y la caída antes de aumentar la dificultad."],["Una estudiante tiene dificultad para atrapar una pelota pequeña y rápida. ¿Qué variante facilita el control?",["Lanzarla más lejos y más rápido","Pasarle dos pelotas a la vez","Usar una pelota blanda más grande y pases cercanos"],2,"Un objeto mayor y un pase controlado hacen más accesible la recepción."],["El grupo ya corre con soltura en línea recta. Para avanzar hacia cambios de dirección, ¿qué propondrías?",["Recorrer un zigzag amplio y luego reducir el espacio entre conos","Repetir la misma recta aumentando solo el número de vueltas","Sustituir la carrera por lanzamientos quietos"],0,"El zigzag introduce cambios de dirección y permite graduar su exigencia."],["Los estudiantes lanzan a un blanco. ¿Qué observación permite darles retroalimentación para mejorar la puntería?",["Quién termina primero la fila","Si orientan el lanzamiento hacia el blanco y ajustan la fuerza","Cuántos conos hay alrededor del patio"],1,"La dirección y la fuerza son aspectos concretos que el estudiante puede ajustar."],["Una niña pierde estabilidad al caer después de saltar. ¿Qué tarea mantiene el reto y reduce la dificultad?",["Saltar desde una altura mayor","Encadenar varios saltos sin pausa","Hacer un salto corto y estabilizarse al caer"],2,"Un salto corto deja concentrarse en la caída y el equilibrio."]]]];
+function montarRetoMotriz(panel){
+ const clave="reto-motrix:reto:EF-03-01:v1";
+ let avance={superados:0,rondas:[0,0,0]};
+ try{
+  const saved=JSON.parse(localStorage.getItem(clave));
+  if(Number.isInteger(saved?.superados)&&saved.superados>=0&&saved.superados<=3&&saved.rondas?.length===3&&saved.rondas.every(n=>Number.isSafeInteger(n)&&n>=0))avance=saved;
+ }catch{}
+ const guardar=()=>{try{localStorage.setItem(clave,JSON.stringify(avance));}catch{}};
+ const acciones=(fn,sel)=>{const boton=panel.querySelector(sel);if(boton)boton.onclick=fn;};
+ let nivel=0,ronda=[],pos=0,aciertos=0;
+ function inicio(){
+  panel.innerHTML='<h3 tabindex="-1">Reto de conocimientos</h3><p>Supera tres niveles. Una ronda de 3 de 3 desbloquea el siguiente.</p><p><strong>'+avance.superados+' de 3 niveles superados</strong></p><div class="mx-reto-niveles">'+nivelesRetoMotriz.map(([nombre],i)=>'<button class="action" type="button" data-nivel="'+i+'" '+(i>avance.superados?'disabled':'')+'>'+(i+1)+'. '+nombre+(i<avance.superados?' · Superado':i>avance.superados?' · Bloqueado':'')+'</button>').join('')+'</div>';
+  panel.querySelectorAll('[data-nivel]').forEach(btn=>btn.onclick=()=>empezar(Number(btn.dataset.nivel)));
+ }
+ function empezar(i){
+  if(i>avance.superados||!nivelesRetoMotriz[i])return;
+  nivel=i;
+  const [,preguntas]=nivelesRetoMotriz[i];
+  const inicioRonda=(avance.rondas[i]++%2)*3;
+  ronda=preguntas.slice(inicioRonda,inicioRonda+3);
+  guardar();
+  pos=aciertos=0;
+  pregunta();
+ }
+ function pregunta(){
+  const [enunciado,opciones,correcta,explicacion]=ronda[pos];
+  panel.innerHTML='<h3 tabindex="-1">'+nivelesRetoMotriz[nivel][0]+'</h3><p>'+ (pos+1)+' de 3 preguntas</p><p><strong>'+enunciado+'</strong></p><div class="mx-reto-opciones">'+opciones.map((op,i)=>'<button class="mx-opcion-practica" type="button" data-opcion="'+i+'">'+('ABC'[i])+') '+op+'</button>').join('')+'</div><div data-reto-feedback aria-live="polite"></div><button class="action" type="button" data-reto-inicio>Volver a los niveles</button>';
+  panel.querySelector('h3').focus();
+  acciones(inicio,'[data-reto-inicio]');
+  const botones=Array.from(panel.querySelectorAll('[data-opcion]'));
+  for(const [i,boton] of botones.entries())boton.onclick=()=>{
+   if(boton.disabled)return;
+   if(i===correcta)aciertos++;
+   botones.forEach((b,k)=>{
+    b.disabled=true;
+    if(k===correcta){b.dataset.resultado='correcta';b.append(' ✓ Respuesta correcta');}
+    else if(k===i){b.dataset.resultado='incorrecta';b.append(' ✕ Tu respuesta');}
+   });
+   panel.querySelector('[data-reto-feedback]').innerHTML='<p>'+explicacion+'</p><button class="action" type="button" data-reto-siguiente>'+(pos===2?'Ver resultado':'Siguiente pregunta')+'</button>';
+   acciones(()=>{pos++;if(pos===3)resultado();else pregunta();},'[data-reto-siguiente]');
+   panel.querySelector('[data-reto-siguiente]').focus();
+  };
+ }
+ function resultado(){
+  const superado=aciertos===3;
+  if(superado){avance.superados=Math.max(avance.superados,nivel+1);guardar();}
+  const mensaje=superado?(nivel===2?'¡Completaste los tres niveles!':'¡Nivel superado! Ya puedes continuar.'):
+   'Sigamos repasando. Inténtalo con otros casos del mismo nivel.';
+  panel.innerHTML='<h3 tabindex="-1">'+mensaje+'</h3><p><strong>'+aciertos+' de 3 respuestas correctas</strong></p>'+
+   (superado&&nivel<2?'<button class="action" type="button" data-reto-avanzar>Continuar a '+nivelesRetoMotriz[nivel+1][0]+'</button>':'')+
+   (!superado?'<button class="action" type="button" data-reto-reintentar>Intentar con otros casos</button>':'')+
+   '<button class="action" type="button" data-reto-inicio>Volver a los niveles</button>';
+  acciones(()=>empezar(nivel+1),'[data-reto-avanzar]');
+  acciones(()=>empezar(nivel),'[data-reto-reintentar]');
+  acciones(inicio,'[data-reto-inicio]');
+  panel.querySelector('h3').focus();
+ }
+ inicio();
+}
+montarRetoMotriz(document.getElementById("reto"));
+</script>
+</body>
+</html>
