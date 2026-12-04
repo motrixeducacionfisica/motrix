@@ -288,6 +288,7 @@ body.home-page{background:radial-gradient(ellipse at 0% 20%,#c4e9ff,transparent 
 #iaRespuesta{white-space:normal;overflow-wrap:anywhere;color:#20354b;font-size:15px;line-height:1.65;min-width:0}
 #iaRespuesta h3{font-size:1.12em;color:#0755a5;margin:1.25em 0 .45em;border-left:3px solid #ff8c22;padding-left:10px;line-height:1.4}
 #iaRespuesta p{margin:.65em 0;color:inherit}#iaRespuesta strong{color:#102b49}#iaRespuesta ul,#iaRespuesta ol{padding-left:1.5em;margin:.65em 0}#iaRespuesta li{margin:.35em 0}#iaRespuesta hr{border:0;border-top:1px solid #dbe5ef;margin:1.2em 0}#iaRespuesta blockquote{margin:.8em 0;padding:10px 12px;background:#eef5ff;border-left:3px solid #1677ff}#iaRespuesta .ia-table-wrap{overflow-x:auto;max-width:100%;margin:1em 0}#iaRespuesta table{border-collapse:collapse;width:100%;font-size:.9em}#iaRespuesta th,#iaRespuesta td{border:1px solid #dbe5ef;padding:8px;text-align:left;vertical-align:top}#iaRespuesta th{background:#e5effb;color:#081d39}#iaRespuesta code{background:#eef3f8;padding:2px 4px;border-radius:3px}
+.motrix-reto-frame{display:block;width:100%;height:calc(100vh - 155px);height:calc(100dvh - 155px - env(safe-area-inset-bottom));min-height:260px;border:0;border-radius:14px;background:#10243c}
 </style>
 <style>.motrix-quiz{border:1px solid #c8d8eb;border-radius:14px;padding:14px;margin:16px 0;background:#f8fbff}.motrix-quiz fieldset{border:0;padding:0;margin:12px 0;min-width:0}.motrix-quiz legend{font-weight:600;margin-bottom:8px}.motrix-quiz label{display:flex;align-items:flex-start;gap:9px;border:1px solid #b8cce2;border-radius:9px;padding:10px;margin:8px 0;background:white;cursor:pointer}.motrix-quiz input{width:auto;flex:none;margin-top:4px;accent-color:#1677ff}.motrix-quiz button{width:100%;margin:10px 0;padding:12px;border:0;border-radius:10px;background:#1677ff;color:white;font-weight:600;cursor:pointer}.motrix-quiz button:disabled{opacity:.55}.motrix-quiz .quiz-ok{background:#e4f6e9;border-color:#278344}.motrix-quiz .quiz-bad{background:#fff0ee;border-color:#bc3b36}.motrix-quiz [hidden]{display:none!important}</style>
 <style>.estudio-bloque{background:white;border:1px solid #c8d8eb;border-radius:12px;margin:10px 0;overflow:hidden}.estudio-bloque summary{display:flex;align-items:center;gap:10px;padding:13px;cursor:pointer;font-weight:700;color:#081d39;list-style:none}.estudio-bloque summary:after{content:'⌄';margin-left:auto}.estudio-bloque[open] summary:after{content:'⌃'}.estudio-num{background:#081d39;color:white;border-radius:8px;padding:7px;min-width:28px;text-align:center}.estudio-tema{display:flex;justify-content:space-between;text-align:left;width:100%;background:white;color:#0755a5;border:0;border-top:1px solid #e2eaf4;padding:13px;cursor:pointer;font:inherit}.estudio-buscar{width:100%;box-sizing:border-box;padding:12px;border:1px solid #b8cde4;border-radius:10px;font:inherit;margin:8px 0}</style><style> .home-modules>.module:nth-child(6){background:linear-gradient(110deg,#b82d38,#861d2b)} body.home-page .sport-banner{width:100%;height:auto;max-height:220px;object-fit:contain;aspect-ratio:auto} @media(min-width:600px){body.home-page .sport-banner{max-height:260px}} @media(max-width:599px){body.home-page #contenido{gap:7px}body.home-page .home-modules{gap:6px}body.home-page .home-modules>.module{min-height:48px;padding:5px 9px}} </style>
@@ -345,6 +346,9 @@ body[data-apartado]>.motrix-top .motrix-apartado-back{display:block;grid-column:
   <button onclick="abrir('mas')">
     <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>Más
   </button>
+  <button type="button" onclick="abrir('reto')" aria-label="Modo Reto">
+    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 3h8v6a4 4 0 0 1-8 0V3Zm0 2H4v2a3 3 0 0 0 4 3m8-5h4v2a3 3 0 0 1-4 3m-4 3v5m-4 2h8"/></svg></span>Reto
+  </button>
 </nav>
 
 <script>
@@ -395,6 +399,7 @@ ${modulo('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-widt
 "Videos y conocimientos disciplinares","abrir('temas')")}
 ${modulo('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-12h-7z"/></svg>',"Quiero ponerme a prueba",
 "Preguntas y simulacros","simulacro()")}
+${modulo('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 3h8v6a4 4 0 0 1-8 0V3Zm0 2H4v2a3 3 0 0 0 4 3m8-5h4v2a3 3 0 0 1-4 3m-4 3v5m-4 2h8"/></svg>',"Modo Reto MOTRIX","Practica preguntas de especialidad y vuelve a resolver tus errores más adelante","abrir('reto')")}
 ${modulo('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5c-4-5-10 0-8 5-4 3-1 9 3 8 0 5 5 4 5 0V5zm0 0c4-5 10 0 8 5 4 3 1 9-3 8 0 5-5 4-5 0M5 10l3 2m11-2-3 2"/></svg>',"Quiero memorizar y repasar",
 "Mnemotecnias y cartillas","abrir('memoria')")}
 ${modulo('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l5 5v13H6zM14 3v6h5M9 13h7m-7 4h7"/></svg>',"Biblioteca digital",
@@ -530,7 +535,7 @@ pantalla.innerHTML=`
 <button class="action" onclick="simulacro()">Entrenar ahora</button>`;
 }
 
-const apartadosMOTRIX={ia:"IA",temas:"Estudiar",simulacro:"Entrenar",memoria:"Mnemotecnias",biblioteca:"Biblioteca",videoteca:"Videoteca",examenes:"Exámenes",progreso:"Progreso",mas:"Acerca de"};
+const apartadosMOTRIX={reto:"Modo Reto",ia:"IA",temas:"Estudiar",simulacro:"Entrenar",memoria:"Mnemotecnias",biblioteca:"Biblioteca",videoteca:"Videoteca",examenes:"Exámenes",progreso:"Progreso",mas:"Acerca de"};
 const marcaApartado=document.querySelector(".motrix-brand-apartado");
 const enlaceMarca=document.querySelector(".motrix-brand-link");
 function actualizarCabecera(r){
@@ -546,7 +551,12 @@ function volverApartado(){
  else volver();
 }
 let ruta='inicio', enCurso=false;
-function mostrar(r){ruta=r;actualizarCabecera(r); if(r==='inicio')renderInicio();else if(r==='simulacro'){enCurso=true;renderSimulacro();}else if(r==='progreso')renderProgreso();else renderAbrir(r);}
+function renderReto(){
+ marcarNav(5);
+ window.scrollTo(0,0);
+ pantalla.innerHTML='<iframe class="motrix-reto-frame" src="./reto-motrix/jugar.html?v=cronometro-violeta" title="Modo Reto MOTRIX"></iframe>';
+}
+function mostrar(r){ruta=r;actualizarCabecera(r); if(r==='inicio')renderInicio();else if(r==='simulacro'){enCurso=true;renderSimulacro();}else if(r==='progreso')renderProgreso();else if(r==='reto')renderReto();else renderAbrir(r);}
 function permiso(){return !enCurso || confirm('¿Deseas abandonar el entrenamiento? Perderás las respuestas de este intento.');}
 function navegar(r){if(r===ruta && r!=='simulacro')return;if(!permiso())return;enCurso=false; if(r===ruta){mostrar(r);return;} if(r==='inicio'){history.back();return;} if(ruta==='inicio')history.pushState({motrix:r},'');else history.replaceState({motrix:r},'');mostrar(r);}
 function inicio(){navegar('inicio');}

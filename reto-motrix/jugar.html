@@ -164,17 +164,28 @@ main .source-line{line-height:1.6}
  .level-card:disabled{background:#f0f2f4;color:#536276;border-color:#d0d9e3;cursor:default}
  .level-current,.level-result{font-weight:800}
  .free-practice{padding-top:7px;border-top:1px solid #dbe4ed}
-.reto-time{position:sticky;top:0;z-index:2;margin:10px 0 14px;padding:8px 12px;border:1px solid #e9b478;border-radius:10px;background:#fff3dc;color:#4f2605;font-size:.9rem}
-.reto-time span{font-weight:750;font-variant-numeric:tabular-nums;margin-inline-start:6px}
-#reto-time-bar{
- --timer-start:#068760;
- --timer-end:#37d77a;
- width:100%;height:11px;margin:7px 0 0;border:0;border-radius:999px;
- appearance:none;overflow:hidden;background:#dbe4eb;accent-color:var(--timer-start);
+.reto-time{
+ --timer-start:#13cf93;--timer-end:#8cffc9;
+ position:sticky;top:0;z-index:2;margin:10px 0 16px;padding:10px 13px;
+ border:1px solid var(--timer-start);border-radius:14px;
+ background:linear-gradient(125deg,#182b50,#10182e 72%);
+ color:#eef6ff;box-shadow:0 6px 14px #08162a45;text-align:left;
 }
-#reto-time-bar[data-phase="warning"]{--timer-start:#bc6805;--timer-end:#ffcc29}
-#reto-time-bar[data-phase="urgent"]{--timer-start:#be153c;--timer-end:#ff4b66}
-#reto-time-bar::-webkit-progress-bar{background:#dbe4eb;border-radius:999px}
+.reto-time:has([data-phase="warning"]){--timer-start:#9762ff;--timer-end:#e9a0ff}
+.reto-time:has([data-phase="urgent"]){--timer-start:#ff4069;--timer-end:#ff9a98}
+.reto-time-heading{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.reto-time-label{font-size:.73rem;font-weight:800;letter-spacing:.075em;text-transform:uppercase}
+#reto-time-text{
+ color:var(--timer-end);font-size:clamp(1.35rem,5vw,2rem);font-weight:900;
+ line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+#reto-time-note{display:block;margin-top:5px;font-size:.8rem;color:#eef6ff}
+#reto-time-note[hidden]{display:none}
+#reto-time-bar{
+ display:block;width:100%;height:11px;margin:8px 0 0;border:0;border-radius:999px;
+ appearance:none;overflow:hidden;background:#304364;accent-color:var(--timer-start);
+}
+#reto-time-bar::-webkit-progress-bar{background:#304364;border-radius:999px}
 #reto-time-bar::-webkit-progress-value{background:linear-gradient(90deg,var(--timer-start),var(--timer-end));border-radius:999px}
 #reto-time-bar::-moz-progress-bar{background:linear-gradient(90deg,var(--timer-start),var(--timer-end));border-radius:999px}
 header{display:none}
@@ -552,7 +563,8 @@ function startQuestionTimer(){
   bar.dataset.phase=remaining<=30?'urgent':remaining<=60?'warning':'normal';
   if(remaining===0){
    clearInterval(questionTimer);
-   text.textContent='0:00 · Puedes seguir respondiendo';
+   text.textContent='0:00';
+   document.getElementById('reto-time-note').hidden=false;
    return;
   }
   text.textContent=formatReferenceTime(remaining);
@@ -564,7 +576,7 @@ function paintQuestion(){
  const context=(q.context??[]).map(c=>c.text?'<p class="context">'+clean(c.text)+'</p>':image(c.image)).join('');
  screen.innerHTML='<article class="reto-card"><div class="reto-top"><span>Pregunta '+(index+1)+' de '+questions.length+'</span><span>Aciertos '+score+'</span><button class="secondary" id="leave">Salir</button></div>'+
  '<progress aria-label="Avance del reto" value="'+(index+Number(done))+'" max="'+questions.length+'"></progress>'+
- (done?'':'<div class="reto-time"><div>Tiempo de referencia <span id="reto-time-text">'+formatReferenceTime(referenceSeconds)+'</span></div><progress id="reto-time-bar" aria-label="Tiempo de referencia transcurrido" value="0" max="'+referenceSeconds+'"></progress></div>')+
+ (done?'':'<div class="reto-time"><div class="reto-time-heading"><span class="reto-time-label">Tiempo de referencia</span><span id="reto-time-text">'+formatReferenceTime(referenceSeconds)+'</span></div><progress id="reto-time-bar" aria-label="Tiempo de referencia transcurrido" value="0" max="'+referenceSeconds+'"></progress><span id="reto-time-note" role="status" hidden>Puedes seguir respondiendo</span></div>')+
  (session.level==null?'':reviewQueue.has(q.id)?'<p class="level-current">Repaso espaciado</p>':levels[session.level]?'<p class="level-current">Nivel '+(session.level+1)+' · '+levels[session.level].name+'</p>':'<p class="level-current">Ronda de consolidación</p>')+'<span class="reto-label">'+clean(q.concurso+' '+q.year)+'</span>'+context+'<h2 tabindex="-1">'+clean(q.p)+'</h2>'+(q.images??[]).map(image).join('')+
  q.a.map((answer,i)=>{
   const status=done?(i===q.r?'correct':'wrong'):'';
