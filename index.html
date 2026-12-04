@@ -409,8 +409,8 @@ body[data-apartado="reto"] #contenido{padding:0}
 .mx-reto-opciones button{font:inherit;color:#102b49;background:#fff;border:1px solid #9db8d0;border-radius:9px;padding:11px 12px;min-height:44px}
 .mx-reto-motriz [data-reto-feedback] .action{margin:6px 0 12px}
 </style>
-<link rel="stylesheet" href="./motrix-arcade.css?v=3">
-<script defer src="./motrix-lecturas.js?v=1"></script>
+<link rel="stylesheet" href="./motrix-arcade.css?v=4">
+<script defer src="./motrix-lecturas.js?v=2"></script>
 </head>
 <body>
 
@@ -951,7 +951,9 @@ function mxDrivePanel(parent,rows,title,before){
  const list=add('div','');
  function paint(){list.replaceChildren();const q=normalEstudio(search.value);const matches=rows.filter(r=>(filter.value==='Todos'||r.type===filter.value)&&normalEstudio(r.title+' '+(catalogoEstudio.find(t=>t.id===r.code)?.nombre||'')).includes(q));
  if(!matches.length)add('p','No se encontraron materiales.',list);
- for(const r of matches){const card=add('article','',list);card.className='mv-card45';add('h4',r.title,card);add('p',r.type+' · '+(catalogoEstudio.find(t=>t.id===r.code)?.nombre||''),card);
+ const renderCarousel=window.motrixPdfCarousel;
+ if(renderCarousel)renderCarousel(list,matches.filter(r=>r.type==='PDF'),title);
+ for(const r of matches.filter(r=>!renderCarousel||r.type!=='PDF')){const card=add('article','',list);card.className='mv-card45';add('h4',r.title,card);add('p',r.type+' · '+(catalogoEstudio.find(t=>t.id===r.code)?.nombre||''),card);
  const a=add('a',r.type==='Video'?'Reproducir video':r.type==='PDF'?'Ver PDF aquí':'Ver recurso',card);a.href=r.url||'https://drive.google.com/file/d/'+r.id+'/view';a.target='_blank';a.rel='noopener noreferrer';a.className='action';a.style.cssText='display:block;text-align:center;text-decoration:none;box-sizing:border-box';if(r.type==='Video')mxAbrirVideoEnFicha(a,r.title);if(r.type==='PDF'){a.dataset.studyPdf=r.title;if(r.original)a.dataset.studyPdfOriginal=r.original;}
  }}search.oninput=paint;filter.onchange=paint;paint();parent.insertBefore(panel,before||null);
 }

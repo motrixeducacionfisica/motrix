@@ -54,6 +54,80 @@
     close.focus();
   }
 
+  window.motrixPdfCarousel = function (parent, documents, label) {
+    const slides = documents.map(document => {
+      const href = document.url || 'https://drive.google.com/file/d/' + document.id + '/view';
+      return { ...document, href, preview: previewFor(href) };
+    });
+    if (!slides.length) return;
+    const carousel = document.createElement('section');
+    carousel.className = 'motrix-pdf-carousel';
+    carousel.setAttribute('aria-label', label + ' · PDF');
+    carousel.setAttribute('aria-roledescription', 'carrusel');
+    const heading = document.createElement('h4');
+    const controls = document.createElement('div');
+    controls.className = 'motrix-pdf-controls';
+    const status = document.createElement('span');
+    status.setAttribute('aria-live', 'polite');
+    const previous = document.createElement('button');
+    previous.type = 'button';
+    previous.textContent = '← Anterior';
+    const next = document.createElement('button');
+    next.type = 'button';
+    next.textContent = 'Siguiente →';
+    controls.append(previous, status, next);
+    const frame = document.createElement('iframe');
+    frame.loading = 'lazy';
+    const links = document.createElement('div');
+    links.className = 'motrix-pdf-links';
+    const expand = document.createElement('a');
+    expand.className = 'action';
+    expand.textContent = 'Ver PDF aquí';
+    expand.target = '_blank';
+    expand.rel = 'noopener noreferrer';
+    const original = document.createElement('a');
+    original.textContent = 'Abrir original';
+    original.target = '_blank';
+    original.rel = 'noopener noreferrer';
+    links.append(expand, original);
+    carousel.append(heading, controls, frame, links);
+    parent.append(carousel);
+
+    let index = 0;
+    function show(nextIndex) {
+      index = Math.max(0, Math.min(nextIndex, slides.length - 1));
+      const slide = slides[index];
+      heading.textContent = slide.title;
+      frame.hidden = !slide.preview;
+      if (slide.preview && frame.src !== slide.preview) frame.src = slide.preview;
+      frame.title = 'Vista previa de ' + slide.title;
+      expand.href = slide.href;
+      expand.dataset.studyPdf = slide.title;
+      expand.dataset.studyPdfOriginal = slide.original || slide.href;
+      original.href = slide.original || slide.href;
+      status.textContent = (index + 1) + ' de ' + slides.length;
+      previous.disabled = index === 0;
+      next.disabled = index === slides.length - 1;
+    }
+
+    previous.addEventListener('click', () => show(index - 1));
+    next.addEventListener('click', () => show(index + 1));
+    let touchStart = null;
+    controls.addEventListener('touchstart', event => {
+      touchStart = { x: event.touches[0].clientX, y: event.touches[0].clientY };
+    }, { passive: true });
+    controls.addEventListener('touchend', event => {
+      if (!touchStart) return;
+      const touch = event.changedTouches[0];
+      const dx = touch.clientX - touchStart.x;
+      const dy = touch.clientY - touchStart.y;
+      if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy)) show(index + (dx < 0 ? 1 : -1));
+      touchStart = null;
+    }, { passive: true });
+    controls.addEventListener('touchcancel', () => { touchStart = null; });
+    show(0);
+  };
+
   document.addEventListener('click', event => {
     if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     const link = event.target.closest('#contenido a[href]');
