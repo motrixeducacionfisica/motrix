@@ -65,12 +65,36 @@
 
   const bookStates = new WeakMap();
   let pdfModule;
-  function loadPdf(url) {
+  async function decodePdf(bytes) {
     pdfModule ??= import('./lector-pdf/pdf.min.mjs').then(pdf => {
       pdf.GlobalWorkerOptions.workerSrc = new URL('./lector-pdf/pdf.worker.min.mjs', location.href).href;
       return pdf;
     });
-    return pdfModule.then(pdf => pdf.getDocument({ url, disableRange: true, isEvalSupported: false }).promise);
+    const pdf = await pdfModule;
+    return pdf.getDocument({ data: new Uint8Array(bytes), isEvalSupported: false }).promise;
+  }
+
+  async function loadPdf(url) {
+    const sources = [url];
+    const source = new URL(url, location.href);
+    if (source.hostname === 'drive.usercontent.google.com') {
+      const alternate = new URL('https://drive.google.com/uc');
+      alternate.search = source.search;
+      sources.push(alternate.href);
+    }
+    let failure;
+    for (const href of sources) {
+      try {
+        const response = await fetch(href, { credentials: 'omit', signal: AbortSignal.timeout(20000) });
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const bytes = await response.arrayBuffer();
+        if (new TextDecoder().decode(bytes.slice(0, 1024)).includes('%PDF-')) return decodePdf(bytes);
+        throw new Error('La respuesta de origen no es un PDF');
+      } catch (error) {
+        failure = error;
+      }
+    }
+    throw failure;
   }
 
   function showBook(parent, href, title, state) {
@@ -116,7 +140,7 @@
     let disposed = false;
 
     state.document ??= loadPdf(url);
-    state.document.then(pdf => {
+    function mount(pdf) {
       if (disposed || !parent.isConnected) return;
       progress.remove();
       parent.replaceChildren(book);
@@ -177,10 +201,31 @@
       }, { passive: true });
       display.addEventListener('touchcancel', () => { start = null; });
       paint();
-    }).catch(() => {
+    }
+    state.document.then(mount).catch(error => {
       delete state.document;
-      if (disposed) return;
-      progress.textContent = 'La lectura por hojas no está disponible para este archivo.';
+      if (disposed || !parent.isConnected) return;
+      console.warn('MOTRIX: lectura por hojas', error.name, error.message);
+      progress.textContent = 'El origen no entregó el PDF al lector. Puedes abrir el original o elegir ese PDF desde tu dispositivo.';
+      const field = document.createElement('input');
+      field.type = 'file';
+      field.accept = 'application/pdf,.pdf';
+      const label = document.createElement('label');
+      label.append('Cargar PDF de mi dispositivo ', field);
+      progress.append(document.createElement('br'), label);
+      field.addEventListener('change', async () => {
+        const file = field.files[0];
+        if (!file) return;
+        try {
+          const job = file.arrayBuffer().then(decodePdf);
+          const pdf = await job;
+          if (disposed || !parent.isConnected) return;
+          state.document = job;
+          mount(pdf);
+        } catch {
+          progress.firstChild.textContent = 'No se pudo leer ese PDF. Selecciona otro archivo. ';
+        }
+      });
     });
     return () => { disposed = true; rendering?.cancel(); };
   }
