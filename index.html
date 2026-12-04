@@ -918,11 +918,11 @@ function mvPanel(parent,query,code){
  if(!codes.length)return panel;
  mvLoad().then(rows=>{const selected=rows.filter(r=>codes.includes(r[1])&&r.slice(13,18).every(Boolean)&&/youtube/i.test(r[4]));if(!selected.length)return;
  const add=(tag,value,p)=>{const e=document.createElement(tag);e.textContent=value;p.append(e);return e};
- const existing=new Set(Array.from(panel.querySelectorAll('a[href]')).map(a=>mxVideoSource(a.href)?.url.split('/embed/')[1]?.split('?')[0]).filter(Boolean));
- for(const r of selected){let u;try{u=new URL(r[18]);}catch(e){continue}if(u.protocol!=='https:'||!['www.youtube-nocookie.com','www.youtube.com'].includes(u.hostname)||!/^\/embed\/[\w-]{11}$/.test(u.pathname))continue;const id=u.pathname.split('/').pop();if(existing.has(id)&&!u.search)continue;
+ const existing=new Set(Array.from(panel.querySelectorAll('a[href]')).map(a=>mxVideoSource(a.href)?.url).filter(Boolean));
+ for(const r of selected){let u;try{u=new URL(r[18]);}catch(e){continue}if(u.protocol!=='https:'||!['www.youtube-nocookie.com','www.youtube.com'].includes(u.hostname)||!/^\/embed\/[\w-]{11}$/.test(u.pathname))continue;const videoURL=mxVideoSource(u.href)?.url;if(!videoURL||existing.has(videoURL))continue;
  const placeholder=Array.from(panel.children).find(e=>e.classList.contains('mx-visual-status'));if(placeholder)placeholder.remove();
  const card=add('article','',panel);card.style.cssText='border:1px solid #cbd5e1;border-radius:12px;padding:12px;margin:12px 0';add('h4',r[5],card);const play=mvLink(u.href,'Reproducir video');if(play){mxAbrirVideoEnFicha(play,r[5]);card.append(play);}
- for(const [i,label] of ['Observemos y aprendamos','¿Por qué es importante aprenderlo?','Aprendamos con ejemplos','Llevémoslo a nuestras clases','Prepárate para tu examen'].entries()){if(code==='EF-04-03'&&i===4)continue;add('strong',label,card);add('p',r[13+i],card)}add('small','Fuente: '+r[9]+' · '+r[12],card);const link=mvLink(r[7],'Consultar recurso original');if(link){link.style.display='block';card.append(link)}existing.add(id);
+ for(const [i,label] of ['Observemos y aprendamos','¿Por qué es importante aprenderlo?','Aprendamos con ejemplos','Llevémoslo a nuestras clases','Prepárate para tu examen'].entries()){if(code==='EF-04-03'&&i===4)continue;add('strong',label,card);add('p',r[13+i],card)}add('small','Fuente: '+r[9]+' · '+r[12],card);const link=mvLink(r[7],'Consultar recurso original');if(link){link.style.display='block';card.append(link)}existing.add(videoURL);
  }
  }).catch(()=>{{const e=document.createElement('small');e.textContent='No se pudo consultar la biblioteca multimedia. Se conservan los recursos locales disponibles.';panel.append(e)}});return panel;
 }
@@ -957,7 +957,12 @@ function mxDrivePanel(parent,rows,title,before){
  }}search.oninput=paint;filter.onchange=paint;paint();parent.insertBefore(panel,before||null);
 }
 const mxDriveTemaOriginal=abrirTemaEstudio;
-abrirTemaEstudio=function(id){mxDriveTemaOriginal(id);mxDrivePanel(pantalla,mxDriveCatalog.filter(r=>r.code===id&&(id!=='EF-04-03'||r.type!=='Video')),'Materiales de estudio',pantalla.lastElementChild);};
+abrirTemaEstudio=function(id){
+ mxDriveTemaOriginal(id);
+ const visual=pantalla.querySelector('[data-mv-panel]');
+ const rows=mxDriveCatalog.filter(r=>r.code===id && (!visual||r.type!=='Video') && (id!=='EF-04-03'||r.type!=='Video'));
+ mxDrivePanel(pantalla,rows,'Materiales de estudio',pantalla.lastElementChild);
+};
 const mxDriveRenderOriginal=renderAbrir;
 renderAbrir=function(tipo){mxDriveRenderOriginal(tipo);if(tipo==='biblioteca')mxBiblioteca47(pantalla,pantalla.lastElementChild);if(tipo==='memoria')mxDrivePanel(pantalla,mxDriveCatalog.filter(r=>r.type==='GIF'),'Repaso visual',pantalla.lastElementChild);};
 </script>
@@ -1820,6 +1825,6 @@ abrirTemaEstudio=function(id){
  montarRetoMotriz(panel);
 };
 </script>
-<script src="./motrix-videoteca.js?v=videos-esquema-drive"></script>
+<script src="./motrix-videoteca.js?v=video-unico"></script>
 </body>
 </html>

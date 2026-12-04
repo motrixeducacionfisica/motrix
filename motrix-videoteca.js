@@ -22,9 +22,10 @@ function renderVideoLibrary(screen){
   const fields=areaFields();
   const selectedTopics=field.value===''?fields.flatMap(([,topics])=>topics):fields[Number(field.value)][1];
   const q=normalize(search.value);
-  const rows=classifiedVideos.filter(([,name,topics])=>
+  const matches=classifiedVideos.filter(([,name,topics])=>
    (area.value===''||topics.some(n=>selectedTopics.includes(n)))&&
    normalize([name,...topics.map(n=>cpmTopics[n-1][0])].join(' ')).includes(q));
+  const rows=uniqueVideos(matches,([id])=>videoEntry(id,'').url);
   list.innerHTML='<p class="muted" role="status">'+rows.length+(rows.length===1?' video':' videos')+'</p>';
   if(rows.length>1){
    const items=rows.map(([id,name,,shared])=>videoEntry(id,name,undefined,shared));
@@ -60,8 +61,20 @@ function videoEntry(id,title,control,shared=true){
  const url=youtube?'https://www.youtube-nocookie.com/embed/'+youtube:'https://drive.google.com/file/d/'+id+'/preview';
  return {control,title,tag:shared?'iframe':null,url,original};
 }
+function uniqueVideos(items,key){
+ const seen=new Set();
+ return items.filter(item=>{
+  const id=key(item);
+  if(!id)return true;
+  if(seen.has(id))return false;
+  seen.add(id);
+  return true;
+ });
+}
 function openVideoGallery(entries,control,mount){
- let current=mount?0:entries.findIndex(item=>item.control===control);
+ const selected=entries.find(item=>item.control===control);
+ entries=uniqueVideos(entries,item=>item.url||item.original);
+ let current=mount?0:entries.findIndex(item=>item===selected||(selected?.url&&item.url===selected.url));
  if(!entries.length||current<0)return;
  ensureVideoStyles();
  const title=entries[current].title;
