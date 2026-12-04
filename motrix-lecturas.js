@@ -207,7 +207,7 @@
       delete state.document;
       if (disposed || !parent.isConnected) return;
       console.warn('MOTRIX: lectura por hojas', error.name, error.message);
-      progress.textContent = 'El origen no entregó el PDF al lector. Puedes abrir el original o elegir ese PDF desde tu dispositivo.';
+      progress.textContent = 'Este documento no está disponible para lectura en línea. Si ya tienes el PDF, puedes abrirlo en este visor.';
       const field = document.createElement('input');
       field.type = 'file';
       field.accept = 'application/pdf,.pdf';
@@ -236,9 +236,10 @@
     return { page: Math.max(1, page || 1), rotations: new Map() };
   }
 
-  function openReading(link, preview) {
+  function openReading(link) {
     const infographic = link.hasAttribute('data-study-infographic');
-    const source = new URL(link.href);
+    const href = link.dataset.studyHref || link.href;
+    const source = new URL(href, location.href);
     const id = source.hostname === 'drive.google.com' && source.pathname.match(/^\/file\/d\/([\w-]+)/)?.[1];
     const page = Number(source.hash.match(/^#page=(\d+)$/)?.[1]);
     const corrected = infographic && correctedPages[id]?.includes(page)
@@ -261,37 +262,23 @@
     toolbar.className = 'motrix-reading-toolbar';
     const viewport = document.createElement('div');
     viewport.className = 'motrix-reading-viewport';
-    const frame = document.createElement(image ? 'img' : 'iframe');
+    const frame = document.createElement('img');
     frame.title = heading.textContent;
-    if (image) frame.alt = heading.textContent;
-    frame.src = corrected || (image ? link.href : preview);
+    frame.alt = heading.textContent;
+    if (image) frame.src = corrected || href;
     viewport.append(frame);
     const rotation = rotationControls(viewport, frame, Number(link.dataset.studyAngle) || 0);
     rotation.actions.append(close);
+    if (!image) for (const button of rotation.actions.children) button.hidden = button !== close;
     toolbar.append(heading, rotation.actions);
-    const original = document.createElement('a');
-    original.href = link.dataset.studyPdfOriginal || link.href;
-    original.target = '_blank';
-    original.rel = 'noopener noreferrer';
-    original.textContent = infographic ? 'Abrir infografía original' : 'Abrir PDF original';
-    const footer = document.createElement('p');
-    if (corrected) {
-      const enlarge = document.createElement('a');
-      enlarge.href = corrected;
-      enlarge.target = '_blank';
-      enlarge.rel = 'noopener noreferrer';
-      enlarge.textContent = 'Ampliar lámina';
-      footer.append(enlarge, ' · ');
-    }
-    footer.append(original);
     const reading = document.createElement('div');
     reading.className = 'motrix-reading-body';
-    reading.append(viewport);
-    dialog.append(toolbar, reading, footer);
+    if (image) reading.append(viewport);
+    dialog.append(toolbar, reading);
     let stopBook;
     if (!image) {
-      const state = bookStates.get(link) || createBookState(link.href);
-      stopBook = showBook(reading, link.href, heading.textContent, { ...state, rotations: state.rotations });
+      const state = bookStates.get(link) || createBookState(href);
+      stopBook = showBook(reading, href, heading.textContent, { ...state, rotations: state.rotations });
     }
     dialog.addEventListener('close', () => {
       stopBook?.();
@@ -306,7 +293,7 @@
   window.motrixPdfCarousel = function (parent, documents, label) {
     const slides = documents.map(document => {
       const href = document.url || 'https://drive.google.com/file/d/' + document.id + '/view';
-      return { ...document, href, preview: previewFor(href) };
+      return { ...document, href };
     });
     if (!slides.length) return;
     const carousel = document.createElement('section');
@@ -325,30 +312,14 @@
     next.type = 'button';
     next.textContent = 'Siguiente →';
     controls.append(previous, status, next);
-    const viewport = document.createElement('div');
-    viewport.className = 'motrix-reading-viewport motrix-pdf-viewport';
-    const frame = document.createElement('iframe');
-    frame.loading = 'lazy';
-    viewport.append(frame);
-    const rotation = rotationControls(viewport, frame);
-    rotation.actions.classList.add('motrix-pdf-rotation');
-    rotation.actions.addEventListener('click', () => {
-      expand.dataset.studyAngle = String(rotation.angle);
-    });
     const links = document.createElement('div');
     links.className = 'motrix-pdf-links';
-    const expand = document.createElement('a');
+    const expand = document.createElement('button');
+    expand.type = 'button';
     expand.className = 'action';
-    expand.textContent = 'Ver PDF aquí';
-    expand.target = '_blank';
-    expand.rel = 'noopener noreferrer';
-    const original = document.createElement('a');
-    original.textContent = 'Abrir original';
-    original.target = '_blank';
-    original.rel = 'noopener noreferrer';
-    links.append(expand, original);
+    expand.textContent = 'Ampliar visor';
+    links.append(expand);
     const reading = document.createElement('div');
-    reading.append(rotation.actions, viewport);
     carousel.append(heading, controls, reading, links);
     parent.append(carousel);
 
@@ -356,28 +327,22 @@
     let stopBook;
     const states = new Map();
     function show(nextIndex) {
-      const previousIndex = index;
       index = Math.max(0, Math.min(nextIndex, slides.length - 1));
-      if (index !== previousIndex) {
-        rotation.orient(0);
-        delete expand.dataset.studyAngle;
-      }
       const slide = slides[index];
       stopBook?.();
-      reading.replaceChildren(rotation.actions, viewport);
+      reading.replaceChildren();
       if (!states.has(slide.href)) states.set(slide.href, createBookState(slide.href));
       const state = states.get(slide.href);
       bookStates.set(expand, state);
       stopBook = showBook(reading, slide.href, slide.title, state);
       controls.hidden = slides.length < 2;
       heading.textContent = slide.title;
-      viewport.hidden = rotation.actions.hidden = !slide.preview;
-      if (slide.preview && frame.src !== slide.preview) frame.src = slide.preview;
-      frame.title = 'Vista previa de ' + slide.title;
-      expand.href = slide.href;
       expand.dataset.studyPdf = slide.title;
-      expand.dataset.studyPdfOriginal = slide.original || slide.href;
-      original.href = slide.original || slide.href;
+      expand.onclick = event => {
+        event.stopPropagation();
+        expand.dataset.studyHref = slide.href;
+        openReading(expand);
+      };
       status.textContent = (index + 1) + ' de ' + slides.length;
       previous.disabled = index === 0;
       next.disabled = index === slides.length - 1;
@@ -402,15 +367,16 @@
   };
 
   document.addEventListener('click', event => {
-    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    const link = event.target.closest('#contenido a[href]');
+    if (event.defaultPrevented) return;
+    const link = event.target.closest('#contenido [data-study-href], #contenido a[href]');
     if (!link) return;
+    const href = link.dataset.studyHref || link.href;
     const studyLink = document.body.dataset.apartado === 'temas' &&
-      (link.classList.contains('mx-lectura-pdf') || /\.pdf$/i.test(new URL(link.href).pathname));
+      (link.classList.contains('mx-lectura-pdf') || /\.pdf$/i.test(new URL(href, location.href).pathname));
     if (!link.hasAttribute('data-study-pdf') && !studyLink) return;
-    const preview = previewFor(link.href);
+    const preview = previewFor(href);
     if (!preview) return;
     event.preventDefault();
-    openReading(link, preview);
+    openReading(link);
   });
 })();

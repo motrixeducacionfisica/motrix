@@ -8,7 +8,7 @@ function title(h,p){return '<h1>'+h+'</h1><p class="muted">'+p+'</p>'}
 const videoAreas=[["Conocimientos pedagógicos",[["Principios de la educación peruana",[1]],["Constructivismo y socioconstructivismo",[2]],["Enfoque por competencias en el Currículo Nacional (competencias, capacidades, estándares y desempeños)",[3]],["Enfoques transversales en el Currículo Nacional",[4]],["Aprendizajes significativos",[5]],["Planificación pedagógica",[6]],["Activación y recojo de saberes previos",[7]],["Conflicto o disonancia cognitiva",[8]],["Demanda cognitiva",[9]],["Evaluación y retroalimentación",[10]],["Gestión de los aprendizajes: aprendizaje autónomo, toma de decisiones y metacognición",[11]],["Procesos auxiliares del aprendizaje: atención, motivación, recuperación, transferencia y andamiaje",[12]],["Convivencia democrática y clima de aula",[13]],["Uso de las TIC para el aprendizaje",[14]],["Trabajo colaborativo",[15]],["Características y desarrollo del estudiante en relación con su aprendizaje: desarrollo cognitivo, socioemocional y de la identidad",[16]]]],["Fundamentos y metodología de Educación Física",[["Fundamentos del enfoque de corporeidad",[17]],["Principios pedagógicos de la Educación Física",[18]],["Estrategias motrices orientadas a desarrollar el enfoque del área",[19]],["Estrategias de inclusión y atención de estudiantes con NEE",[20]],["Construcción de la corporeidad por medio de la motricidad",[21]],["Métodos de enseñanza",[22]],["Estilos de enseñanza",[23]],["Secuencia didáctica para el desarrollo de capacidades del área",[24]],["Tipos de tarea",[25]]]],["Se desenvuelve de manera autónoma a través de su motricidad",[["Habilidades motrices",[26,27,28,29,30,31]],["Capacidades perceptivo-motrices",[29,30,37,38]],["Expresión corporal",[32,33,34,35]],["Capacidades coordinativas",[36,37,38,39]]]],["Asume una vida saludable",[["Capacidades físicas",[40,41,42]],["Sistemas energéticos",[43,44,45,46,47]],["Estado físico",[48,49,50,51,52]],["Cuidado del cuerpo y la salud",[53,54,55,56,57,58]]]],["Interactúa a través de sus habilidades sociomotrices",[["Capacidades sociomotrices",[59,60,61]],["El juego",[62,63,64,65,66]],["Disciplinas deportivas",[67,68,69,70,71,72,73,74]]]]];
 const youtubeMigrados=window.motrixYouTubeMigrados??{};
 function videoCards(items){
- return items.map(([id,name,ns,shared])=>'<article class="card"><h3>'+clean(name)+'</h3><p class="muted">'+ns.map(n=>clean(cpmTopics[n-1][0])).join(' · ')+'</p><div class="actions video-actions">'+(shared?'<button type="button" class="secondary" data-video="'+clean(id)+'">Reproducir aquí</button>':'')+(youtubeMigrados[id]?link('https://www.youtube.com/watch?v='+youtubeMigrados[id],'Abrir en YouTube'):link('https://drive.google.com/file/d/'+id+'/view','Abrir en Drive'))+'</div>'+(shared?'':'<small>Video restringido. Ábrelo en Drive con una cuenta que tenga permiso.</small>')+'<div class="video-frame"></div></article>').join('');
+ return items.map(([id,name,ns,shared])=>'<article class="card"><h3>'+clean(name)+'</h3><p class="muted">'+ns.map(n=>clean(cpmTopics[n-1][0])).join(' · ')+'</p><div class="actions video-actions">'+(shared?'<button type="button" class="secondary" data-video="'+clean(id)+'">Reproducir aquí</button>':'')+'</div>'+(shared?'':'<small>Video restringido.</small>')+'<div class="video-frame"></div></article>').join('');
 }
 function renderVideoLibrary(screen){
  screen.innerHTML=title('Videoteca','Videos organizados por área de estudio y campo temático.')+
@@ -93,11 +93,6 @@ function openVideoGallery(entries,control,mount){
  const viewport=document.createElement('div');
  viewport.className='video-gallery-viewport';
  viewport.style.cssText='min-height:0;display:grid;place-items:center';
- const original=document.createElement('a');
- original.target='_blank';
- original.rel='noopener noreferrer';
- original.textContent='Abrir en origen';
- original.style.color='white';
  const navigation=document.createElement('div');
  navigation.className='video-dialog-toolbar video-swipe-navigation';
  navigation.style.cssText='touch-action:pan-y;user-select:none';
@@ -115,7 +110,7 @@ function openVideoGallery(entries,control,mount){
   const media=document.createElement(selected.tag||'p');
   media.title=selected.title;
   if(!selected.tag){
-   media.textContent='Abre este video en Drive para solicitar acceso.';
+   media.textContent='Este video requiere acceso.';
   }else if(selected.tag==='video'){
    media.controls=true;
    media.playsInline=true;
@@ -128,7 +123,6 @@ function openVideoGallery(entries,control,mount){
   }
   if(selected.tag)media.src=selected.url;
   viewport.replaceChildren(media);
-  original.href=selected.original;
   position.textContent=entries.length>1?(current+1)+' de '+entries.length+' · Desliza aquí':'1 video';
   previous.disabled=current===0;
   next.disabled=current===entries.length-1;
@@ -171,7 +165,7 @@ function openVideoGallery(entries,control,mount){
   control.setAttribute('aria-expanded','false');
   control.focus();
  },{once:true});
- toolbar.append(heading,original);
+ toolbar.append(heading);
  if(!mount)toolbar.append(close);
  dialog.style.gridTemplateRows='auto minmax(0,1fr) auto';
  dialog.append(toolbar,viewport,navigation);
