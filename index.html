@@ -399,6 +399,7 @@ main :is(button.mx-opcion-practica[data-resultado="incorrecta"],button.quiz-opti
 main .mx-opcion-practica .mx-estado-opcion{color:inherit}
 </style>
 <style>
+.motrix-reto-frame{display:block;width:100%;height:calc(100vh - 155px);height:calc(100dvh - 155px - env(safe-area-inset-bottom));min-height:260px;border:0;border-radius:14px;background:#10243c}
 .mx-reto-motriz{border:1px solid #adc7df;margin-bottom:16px}
 .mx-reto-niveles,.mx-reto-opciones{display:grid;gap:8px}
 .mx-reto-niveles .action{min-height:44px;margin:0}
@@ -428,6 +429,9 @@ main .mx-opcion-practica .mx-estado-opcion{color:inherit}
   </button>
   <button onclick="abrir('mas')">
     <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>Más
+  </button>
+  <button type="button" onclick="abrir('reto')" aria-label="Modo Reto">
+    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 3h8v6a4 4 0 0 1-8 0V3Zm0 2H4v2a3 3 0 0 0 4 3m8-5h4v2a3 3 0 0 1-4 3m-4 3v5m-4 2h8"/></svg></span>Reto
   </button>
 </nav>
 
@@ -491,6 +495,7 @@ ${modulo('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-widt
 "Videos y conocimientos disciplinares","abrir('temas')")}
 ${modulo('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-12h-7z"/></svg>',"Quiero ponerme a prueba",
 "Preguntas y simulacros","simulacro()")}
+${modulo('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 3h8v6a4 4 0 0 1-8 0V3Zm0 2H4v2a3 3 0 0 0 4 3m8-5h4v2a3 3 0 0 1-4 3m-4 3v5m-4 2h8"/></svg>',"Modo Reto MOTRIX","Supera 19 niveles y vuelve a resolver tus errores más adelante","abrir('reto')")}
 ${modulo('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5c-4-5-10 0-8 5-4 3-1 9 3 8 0 5 5 4 5 0V5zm0 0c4-5 10 0 8 5 4 3 1 9-3 8 0 5-5 4-5 0M5 10l3 2m11-2-3 2"/></svg>',"Quiero memorizar y repasar",
 "Mnemotecnias y cartillas","abrir('memoria')")}
 ${modulo('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l5 5v13H6zM14 3v6h5M9 13h7m-7 4h7"/></svg>',"Biblioteca digital",
@@ -630,7 +635,7 @@ pantalla.innerHTML=`
 <button class="action" onclick="simulacro()">Entrenar ahora</button>`;
 }
 
-const apartadosMOTRIX={ia:"IA",temas:"Estudiar",simulacro:"Entrenar",memoria:"Mnemotecnias",biblioteca:"Biblioteca",videoteca:"Videoteca",examenes:"Exámenes",progreso:"Progreso",mas:"Acerca de"};
+const apartadosMOTRIX={reto:"Modo Reto",ia:"IA",temas:"Estudiar",simulacro:"Entrenar",memoria:"Mnemotecnias",biblioteca:"Biblioteca",videoteca:"Videoteca",examenes:"Exámenes",progreso:"Progreso",mas:"Acerca de"};
 const marcaApartado=document.querySelector(".motrix-brand-apartado");
 const enlaceMarca=document.querySelector(".motrix-brand-link");
 function actualizarCabecera(r){
@@ -646,7 +651,12 @@ function volverApartado(){
  else volver();
 }
 let ruta='inicio', enCurso=false, destinoTrasIntento=null;
-function mostrar(r){ruta=r;actualizarCabecera(r); if(r==='inicio')renderInicio();else if(r==='simulacro')renderSimulacro();else if(r==='progreso')renderProgreso();else renderAbrir(r);}
+function renderReto(){
+ marcarNav(5);
+ window.scrollTo(0,0);
+ pantalla.innerHTML='<iframe class="motrix-reto-frame" src="./reto-motrix/jugar.html" title="Modo Reto MOTRIX"></iframe>';
+}
+function mostrar(r){ruta=r;actualizarCabecera(r); if(r==='inicio')renderInicio();else if(r==='simulacro')renderSimulacro();else if(r==='progreso')renderProgreso();else if(r==='reto')renderReto();else renderAbrir(r);}
 function permiso(){return !enCurso || confirm('¿Deseas abandonar el entrenamiento? Perderás las respuestas de este intento.');}
 function navegar(r){
  if(destinoTrasIntento!==null||(r===ruta&&r!=='simulacro'))return;
