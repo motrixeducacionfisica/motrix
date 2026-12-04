@@ -407,8 +407,9 @@ body[data-apartado="reto"] #contenido{padding:0}
 .mx-reto-opciones button{font:inherit;color:#102b49;background:#fff;border:1px solid #9db8d0;border-radius:9px;padding:11px 12px;min-height:44px}
 .mx-reto-motriz [data-reto-feedback] .action{margin:6px 0 12px}
 </style>
-<link rel="stylesheet" href="./motrix-arcade.css?v=6">
-<script defer src="./motrix-lecturas.js?v=2"></script>
+<link rel="stylesheet" href="./motrix-arcade.css?v=7">
+<link rel="stylesheet" href="./motrix-lecturas.css?v=1">
+<script defer src="./motrix-lecturas.js?v=girar"></script>
 <script defer src="./motrix-tarjetas.js?v=1"></script>
 </head>
 <body>
@@ -953,7 +954,7 @@ function mxDrivePanel(parent,rows,title,before){
  const renderCarousel=window.motrixPdfCarousel;
  if(renderCarousel)renderCarousel(list,matches.filter(r=>r.type==='PDF'),title);
  for(const r of matches.filter(r=>!renderCarousel||r.type!=='PDF')){const card=add('article','',list);card.className='mv-card45';add('h4',r.title,card);add('p',r.type+' · '+(catalogoEstudio.find(t=>t.id===r.code)?.nombre||''),card);
- const a=add('a',r.type==='Video'?'Reproducir video':r.type==='PDF'?'Ver PDF aquí':'Ver recurso',card);a.href=r.url||'https://drive.google.com/file/d/'+r.id+'/view';a.target='_blank';a.rel='noopener noreferrer';a.className='action';a.style.cssText='display:block;text-align:center;text-decoration:none;box-sizing:border-box';if(r.type==='Video')mxAbrirVideoEnFicha(a,r.title);if(r.type==='PDF'){a.dataset.studyPdf=r.title;if(r.original)a.dataset.studyPdfOriginal=r.original;}
+ const a=add('a',r.type==='Video'?'Reproducir video':r.type==='PDF'?'Ver PDF aquí':'Ver recurso',card);a.href=r.url||'https://drive.google.com/file/d/'+r.id+'/view';a.target='_blank';a.rel='noopener noreferrer';a.className='action';a.style.cssText='display:block;text-align:center;text-decoration:none;box-sizing:border-box';if(r.type==='Video')mxAbrirVideoEnFicha(a,r.title);if(r.type==='PDF'||r.type==='Infografía'){a.dataset.studyPdf=r.title;if(r.type==='Infografía'){a.dataset.studyInfographic='';a.textContent='Ver infografía aquí';}if(r.original)a.dataset.studyPdfOriginal=r.original;}
  }}search.oninput=paint;filter.onchange=paint;paint();parent.insertBefore(panel,before||null);
 }
 const mxDriveTemaOriginal=abrirTemaEstudio;
@@ -984,7 +985,7 @@ function mxBiblioteca47(parent,before){
  function unique(resources=rows){const seen=new Set();return resources.filter(r=>{const k=key(r);if(seen.has(k))return false;seen.add(k);return true})}
  function options(el,values,label){const prev=el.value;el.replaceChildren();const o=add('option',label,el);o.value='';for(const v of values){const o=add('option',v,el);o.value=v;}if(values.includes(prev))el.value=prev;}
  function refresh(){options(format,['PDF','Video','GIF','Infografía','Imagen','Presentación','Carpeta','Otros materiales'],'Todos los formatos');options(topic,[...new Set(rows.map(r=>topicName(r.code)))].sort((a,b)=>a.localeCompare(b,'es')),'Todos los temas');paint();}
- function paint(){const q=normalEstudio(search.value.trim());const matches=unique(rows.filter(r=>(!format.value||format.value===r.type)&&(!topic.value||topic.value===topicName(r.code))&&normalEstudio(r.title+' '+topicName(r.code)+' '+r.type+' '+r.source).includes(q)));list.replaceChildren();count.textContent=matches.length+' recursos encontrados';if(!matches.length)add('p','No se encontraron recursos con estos filtros.',list);for(const r of matches.slice(0,limit)){const card=add('article','',list);card.className='mv-card45';add('h4',r.title,card);add('p',r.type+' · '+topicName(r.code),card);add('small',r.source,card);const a=mvLink(r.url,r.type==='Video'?'Ver video':r.type==='PDF'?'Ver PDF aquí':'Consultar recurso');if(a){a.className='action';a.style.cssText='display:block;text-align:center;text-decoration:none;box-sizing:border-box';if(r.type==='Video')mxAbrirVideoEnFicha(a,r.title);if(r.type==='PDF'){a.dataset.studyPdf=r.title;if(r.original)a.dataset.studyPdfOriginal=r.original;}card.append(a)}if(catalogoEstudio.some(t=>t.id===r.code)){const b=add('button','Ir al tema relacionado',card);b.type='button';b.className='action';b.onclick=()=>abrirTemaEstudio(r.code);}}more.hidden=matches.length<=limit;more.textContent='Ver más recursos ('+Math.max(0,matches.length-limit)+')';}
+ function paint(){const q=normalEstudio(search.value.trim());const matches=unique(rows.filter(r=>(!format.value||format.value===r.type)&&(!topic.value||topic.value===topicName(r.code))&&normalEstudio(r.title+' '+topicName(r.code)+' '+r.type+' '+r.source).includes(q)));list.replaceChildren();count.textContent=matches.length+' recursos encontrados';if(!matches.length)add('p','No se encontraron recursos con estos filtros.',list);for(const r of matches.slice(0,limit)){const card=add('article','',list);card.className='mv-card45';add('h4',r.title,card);add('p',r.type+' · '+topicName(r.code),card);add('small',r.source,card);const a=mvLink(r.url,r.type==='Video'?'Ver video':r.type==='PDF'?'Ver PDF aquí':'Consultar recurso');if(a){a.className='action';a.style.cssText='display:block;text-align:center;text-decoration:none;box-sizing:border-box';if(r.type==='Video')mxAbrirVideoEnFicha(a,r.title);if(r.type==='PDF'||r.type==='Infografía'){a.dataset.studyPdf=r.title;if(r.type==='Infografía'){a.dataset.studyInfographic='';a.textContent='Ver infografía aquí';}if(r.original)a.dataset.studyPdfOriginal=r.original;}card.append(a)}if(catalogoEstudio.some(t=>t.id===r.code)){const b=add('button','Ir al tema relacionado',card);b.type='button';b.className='action';b.onclick=()=>abrirTemaEstudio(r.code);}}more.hidden=matches.length<=limit;more.textContent='Ver más recursos ('+Math.max(0,matches.length-limit)+')';}
  search.oninput=format.onchange=topic.onchange=()=>{limit=24;paint()};more.onclick=()=>{limit+=24;paint()};refresh();
  mvLoad().then(data=>{if(!panel.isConnected)return;for(const r of data){if(!r[5]||!mvLink(r[7],''))continue;rows.push({code:r[1],title:r[5],type:kind(r[4],r[7]),url:r[7],source:r[9]||'Catálogo multimedia MOTRIX'});}status.textContent='Colección local y catálogo multimedia de MOTRIX.';refresh()}).catch(()=>{if(panel.isConnected)status.textContent='Catálogo multimedia no disponible temporalmente. Los recursos locales siguen disponibles.'});
  add('small','Los enlaces externos dependen de los permisos y disponibilidad de sus fuentes.');
@@ -1019,7 +1020,7 @@ abrirTemaEstudio=function(id){
   for(const r of new Map(rows.map(r=>[r.id,r])).values()){
    const card=document.createElement('article');card.className='mv-card45';local.append(card);
    const h=document.createElement('h4');h.textContent=r.title;card.append(h);
-   const a=document.createElement('a');a.className='action';a.style.cssText='display:block;text-align:center;text-decoration:none';a.href=r.url||'https://drive.google.com/file/d/'+r.id+'/view';a.target='_blank';a.rel='noopener noreferrer';a.textContent=r.type==='Video'?'Reproducir video':'Ver animación';if(r.type==='Video')mxAbrirVideoEnFicha(a,r.title);if(r.type==='PDF'){a.dataset.studyPdf=r.title;if(r.original)a.dataset.studyPdfOriginal=r.original;}card.append(a);
+   const a=document.createElement('a');a.className='action';a.style.cssText='display:block;text-align:center;text-decoration:none';a.href=r.url||'https://drive.google.com/file/d/'+r.id+'/view';a.target='_blank';a.rel='noopener noreferrer';a.textContent=r.type==='Video'?'Reproducir video':'Ver animación';if(r.type==='Video')mxAbrirVideoEnFicha(a,r.title);if(r.type==='PDF'||r.type==='Infografía'){a.dataset.studyPdf=r.title;if(r.type==='Infografía'){a.dataset.studyInfographic='';a.textContent='Ver infografía aquí';}if(r.original)a.dataset.studyPdfOriginal=r.original;}card.append(a);
   }
  }
  if(id==='EF-01-10'){

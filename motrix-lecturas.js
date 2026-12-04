@@ -17,7 +17,20 @@
     return preview.href;
   }
 
+  const correctedPages = {
+    '1XbbmdTl_7kGsrPVL9JfH6Gk-qVditZfp': [1, 2, 93, 94, 104, 106, 109, 110, 116, 120, 122, 124, 125, 155],
+    '1AzoiUZ7QSBnI7k86AAX04p64_CpETMcu': [54, 57]
+  };
+
   function openReading(link, preview) {
+    const infographic = link.hasAttribute('data-study-infographic');
+    const source = new URL(link.href);
+    const id = source.hostname === 'drive.google.com' && source.pathname.match(/^\/file\/d\/([\w-]+)/)?.[1];
+    const page = Number(source.hash.match(/^#page=(\d+)$/)?.[1]);
+    const corrected = infographic && correctedPages[id]?.includes(page)
+      ? './infografias-orientadas/' + (id.startsWith('1Xbb') ? 'ef' : 'pedagogia') + '-' + page + '.webp'
+      : null;
+    const image = corrected || infographic && /\.(?:avif|gif|jpe?g|png|svg|webp)$/i.test(source.pathname);
     const dialog = document.createElement('dialog');
     dialog.className = 'motrix-reading';
     dialog.setAttribute('aria-labelledby', 'motrix-reading-title');
@@ -32,19 +45,52 @@
     close.addEventListener('click', () => dialog.close());
     const toolbar = document.createElement('div');
     toolbar.className = 'motrix-reading-toolbar';
-    toolbar.append(heading, close);
+    const rotate = document.createElement('button');
+    rotate.type = 'button';
+    rotate.className = 'motrix-reading-close';
+    rotate.textContent = 'Girar 90°';
+    const reset = document.createElement('button');
+    reset.type = 'button';
+    reset.className = 'motrix-reading-close';
+    reset.textContent = 'Restablecer';
+    reset.disabled = true;
+    const actions = document.createElement('div');
+    actions.className = 'motrix-reading-actions';
+    actions.append(rotate, reset, close);
+    toolbar.append(heading, actions);
 
-    const frame = document.createElement('iframe');
+    const viewport = document.createElement('div');
+    viewport.className = 'motrix-reading-viewport';
+    const frame = document.createElement(image ? 'img' : 'iframe');
     frame.title = heading.textContent;
-    frame.src = preview;
+    if (image) frame.alt = heading.textContent;
+    frame.src = corrected || (image ? link.href : preview);
+    viewport.append(frame);
+    let angle = 0;
+    function orient(degrees) {
+      angle = degrees % 360;
+      viewport.classList.toggle('motrix-reading-quarter', angle % 180 !== 0);
+      frame.style.setProperty('--motrix-reading-angle', angle + 'deg');
+      reset.disabled = angle === 0;
+    }
+    rotate.addEventListener('click', () => orient(angle + 90));
+    reset.addEventListener('click', () => orient(0));
     const original = document.createElement('a');
     original.href = link.dataset.studyPdfOriginal || link.href;
     original.target = '_blank';
     original.rel = 'noopener noreferrer';
-    original.textContent = 'Abrir PDF original';
+    original.textContent = infographic ? 'Abrir infografía original' : 'Abrir PDF original';
     const footer = document.createElement('p');
-    footer.append('Si la vista previa requiere acceso o no carga, ', original, '.');
-    dialog.append(toolbar, frame, footer);
+    if (corrected) {
+      const enlarge = document.createElement('a');
+      enlarge.href = corrected;
+      enlarge.target = '_blank';
+      enlarge.rel = 'noopener noreferrer';
+      enlarge.textContent = 'Ampliar lámina';
+      footer.append(enlarge, ' · ');
+    }
+    footer.append(original);
+    dialog.append(toolbar, viewport, footer);
     dialog.addEventListener('close', () => {
       dialog.remove();
       link.focus();
