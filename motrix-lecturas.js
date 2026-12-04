@@ -56,7 +56,7 @@
     }
     const id = source.pathname.match(/^\/file\/d\/([\w-]+)(?:\/|$)/)?.[1] || source.searchParams.get('id');
     if (!id || !/^[\w-]+$/.test(id)) return null;
-    if (id === '1UzHgu9KklXgSNZr977xgJrsBVykozvHD') return new URL('./lector-pdf/fuerza.pdf', location.href).href;
+    if (id === '1UzHgu9KklXgSNZr977xgJrsBVykozvHD') return new URL('./lector-pdf/fuerza-laminas.pdf', location.href).href;
     const url = new URL('https://drive.usercontent.google.com/download');
     url.searchParams.set('id', id);
     url.searchParams.set('export', 'download');
@@ -139,6 +139,7 @@
     let request = 0;
     let rendering;
     let disposed = false;
+    const gestures = new AbortController();
 
     state.document ??= loadPdf(url);
     function mount(pdf) {
@@ -188,16 +189,28 @@
         event.preventDefault();
         move(event.key === 'ArrowRight' ? 1 : -1);
       });
-      let start;
+      let start = null;
+      const zoomed = () => (window.visualViewport?.scale || 1) > 1.01;
+      const updatePan = () => display.classList.toggle('motrix-book-zoomed', zoomed());
+      const onResize = () => {
+        if (!display.isConnected) gestures.abort();
+        else updatePan();
+      };
+      window.visualViewport?.addEventListener('resize', onResize, { signal: gestures.signal });
+      updatePan();
       display.addEventListener('touchstart', event => {
-        start = event.touches.length === 1 ? event.touches[0] : null;
+        start = !zoomed() && event.touches.length === 1 ? event.touches[0] : null;
+      }, { passive: true });
+      display.addEventListener('touchmove', event => {
+        if (zoomed() || event.touches.length !== 1) start = null;
       }, { passive: true });
       display.addEventListener('touchend', event => {
-        if (!start) return;
-        const touch = event.changedTouches[0];
-        const dx = touch.clientX - start.clientX;
-        const dy = touch.clientY - start.clientY;
+        const origin = start;
         start = null;
+        if (!origin || zoomed() || event.touches.length) return;
+        const touch = event.changedTouches[0];
+        const dx = touch.clientX - origin.clientX;
+        const dy = touch.clientY - origin.clientY;
         if (Math.abs(dx) >= 45 && Math.abs(dx) > Math.abs(dy) * 1.3) move(dx < 0 ? 1 : -1);
       }, { passive: true });
       display.addEventListener('touchcancel', () => { start = null; });
@@ -228,7 +241,7 @@
         }
       });
     });
-    return () => { disposed = true; rendering?.cancel(); };
+    return () => { disposed = true; gestures.abort(); rendering?.cancel(); };
   }
 
   function createBookState(href) {
