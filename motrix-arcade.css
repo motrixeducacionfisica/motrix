@@ -16,9 +16,20 @@
   --arcade-display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
 }
 
+/* Los colores de cada apartado se aplican a sus propios controles y paneles. */
+body[data-apartado="ia"] { --arcade-sky:#0076ce; --arcade-blue:#003e9b; --arcade-navy:#072e68; }
+body[data-apartado="temas"] { --arcade-sky:#bc4300; --arcade-blue:#a43d00; --arcade-navy:#762b05; }
+body[data-apartado="simulacro"] { --arcade-sky:#9031d1; --arcade-blue:#50129b; --arcade-navy:#391071; }
+body[data-apartado="memoria"] { --arcade-sky:#218300; --arcade-blue:#006a2b; --arcade-navy:#075020; }
+body[data-apartado="biblioteca"] { --arcade-sky:#286894; --arcade-blue:#1d4f77; --arcade-navy:#163951; }
+body[data-apartado="videoteca"] { --arcade-sky:#aa2835; --arcade-blue:#8a2337; --arcade-navy:#74192d; }
+body[data-apartado="examenes"] { --arcade-sky:#235575; --arcade-blue:#1c4765; --arcade-navy:#163951; }
+body[data-apartado="progreso"] { --arcade-sky:#158055; --arcade-blue:#0d6643; --arcade-navy:#0a4932; }
+
 body, body.home-page { background: #fff; color: var(--arcade-ink); }
-body[data-apartado] > .motrix-top { background: #fff; border-bottom: 2px solid var(--arcade-edge); }
+body[data-apartado] > .motrix-top { background: #fff; border-bottom: 2px solid var(--arcade-blue); }
 body[data-apartado] .motrix-brand-apartado {
+  color: var(--arcade-blue);
   font-family: var(--arcade-display);
   font-weight: 800;
   letter-spacing: .02em;
@@ -38,22 +49,10 @@ body[data-apartado] .motrix-brand-apartado {
 }
 
 #contenido .home-modules > .module {
-  --tile-accent: var(--arcade-sky);
-  --tile-base: var(--arcade-blue);
-  --tile-edge: var(--arcade-navy);
-  background: linear-gradient(160deg, var(--tile-accent), var(--tile-base) 68%);
-  color: #fff;
-  border: 2px solid var(--tile-edge);
-  box-shadow: inset 0 1px #ffffff66, 0 3px var(--tile-edge);
+  border-width: 2px;
+  border-style: solid;
+  box-shadow: inset 0 1px #ffffff66, 0 3px #08234750;
 }
-.home-modules > .module:nth-child(2) { --tile-accent:#238767; --tile-base:#086048; --tile-edge:#064734; }
-.home-modules > .module:nth-child(3) { --tile-accent:#aa431d; --tile-base:#90311b; --tile-edge:#682516; }
-.home-modules > .module:nth-child(4) { --tile-accent:#ffe98c; --tile-base:#efaa24; --tile-edge:#875011; color:#382005; }
-.home-modules > .module:nth-child(4) :is(small,.arrow,.icon) { color:#382005; }
-.home-modules > .module:nth-child(5) { --tile-accent:#596dc0; --tile-base:#384d8a; --tile-edge:#263760; }
-.home-modules > .module:nth-child(6) { --tile-accent:#168078; --tile-base:#08635f; --tile-edge:#074743; }
-.home-modules > .module.module-videos { --tile-accent:#a2395f; --tile-base:#7b2a55; --tile-edge:#582040; }
-.home-modules > .module.module-exams { --tile-accent:#3176a9; --tile-base:#164c78; --tile-edge:#133859; }
 .home-modules > .module:hover { filter: brightness(1.07); }
 
 #contenido :is(.panel, .estudio-bloque, .mx49card, .mx50case, #mx-videoteca-root .card) {
@@ -63,15 +62,15 @@ body[data-apartado] .motrix-brand-apartado {
   background-color: #fff;
   box-shadow: 0 3px 0 #dce7f3;
 }
-#contenido .estudio-bloque > summary { background: #eef5ff; color: var(--arcade-ink); }
-#contenido .estudio-bloque[open] > summary { background: #deedff; }
-#contenido :is(.action, .mx-lectura-pdf) {
-  background: linear-gradient(160deg, #2271c1, var(--arcade-blue) 70%);
+#contenido .estudio-bloque > summary { background: color-mix(in srgb, var(--arcade-blue) 8%, white); color: var(--arcade-ink); }
+#contenido .estudio-bloque[open] > summary { background: color-mix(in srgb, var(--arcade-blue) 14%, white); }
+#contenido :is(.action, .mx-lectura-pdf, #mx-videoteca-root .secondary) {
+  background: linear-gradient(160deg, var(--arcade-sky), var(--arcade-blue) 70%);
   color: #fff;
   border: 1px solid var(--arcade-navy);
   box-shadow: inset 0 1px #ffffff54, 0 2px var(--arcade-navy);
 }
-#contenido :is(.action, .mx-lectura-pdf):not(:disabled):hover { filter: brightness(1.1); }
+#contenido :is(.action, .mx-lectura-pdf, #mx-videoteca-root .secondary):not(:disabled):hover { filter: brightness(1.1); }
 #contenido .video-carousel { border: 2px solid var(--arcade-navy); box-shadow: 0 3px var(--arcade-navy); }
 #contenido :is(.quiz-option,.mx-opcion-practica):not(:disabled) {
   border: 1px solid var(--arcade-edge);
@@ -79,7 +78,7 @@ body[data-apartado] .motrix-brand-apartado {
 }
 
 body > nav {
-  background: linear-gradient(160deg, var(--arcade-blue), #0d2853);
+  background: linear-gradient(160deg, #174b94, #0d2853);
   border-top: 2px solid #4796dc;
 }
 body > nav button.active { color: #ffe18d; }
