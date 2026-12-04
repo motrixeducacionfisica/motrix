@@ -34,12 +34,26 @@ button{font:inherit;min-height:44px;cursor:pointer}
 :focus-visible{outline:3px solid #d88300;outline-offset:3px}
 footer{color:#415875;text-align:center;margin:20px 0 26px}
 footer a{color:#0755a5}
+.banner-line{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:12px}
+.banner-words{display:inline-grid;min-width:7ch;overflow:hidden;color:#ffc454;font-weight:900;text-align:left}
+.banner-words span{grid-area:1/1;opacity:0;transform:translateY(100%);animation:reto-banner-word 9.6s ease-in-out infinite}
+.banner-words span:nth-child(1){animation-delay:-.4s}
+.banner-words span:nth-child(2){animation-delay:2.8s}
+.banner-words span:nth-child(3){animation-delay:6s}
+.banner-line[data-pausado] .banner-words span{animation-play-state:paused}
+.banner-pausa{min-width:44px;border:1px solid #c5dbf3;border-radius:9px;background:#133b67;color:#fff}
+@keyframes reto-banner-word{0%{opacity:0;transform:translateY(100%)}4%,28%{opacity:1;transform:translateY(0)}33.333%,100%{opacity:0;transform:translateY(-100%)}}
+@media(prefers-reduced-motion:reduce){.banner-words span{animation:none;transform:none}.banner-words span:first-child{opacity:1}.banner-pausa{display:none}}
 </style>
 </head>
 <body>
 <header><div><a class="brand" href="./"><span>RETO</span> MOTRIX</a></div></header>
 <main>
  <section class="hero" aria-labelledby="tema">
+  <div class="banner-line" id="banner-reto">
+   <p aria-label="Aprende, practica y mejora"><span aria-hidden="true">Aquí tú </span><span class="banner-words" aria-hidden="true"><span>aprendes</span><span>practicas</span><span>mejoras</span></span></p>
+   <button class="banner-pausa" type="button" aria-label="Pausar animación del banner">Ⅱ</button>
+  </div>
   <h1 id="tema">Habilidades motrices básicas</h1>
   <p>Correr, saltar, lanzar y resolver situaciones de clase.</p>
  </section>
@@ -112,6 +126,13 @@ function montarRetoMotriz(panel){
  inicio();
 }
 montarRetoMotriz(document.getElementById("reto"));
+const bannerReto=document.getElementById("banner-reto");
+const pausaBanner=bannerReto.querySelector("button");
+pausaBanner.addEventListener("click",()=>{
+ const pausado=bannerReto.toggleAttribute("data-pausado");
+ pausaBanner.textContent=pausado?"▶":"Ⅱ";
+ pausaBanner.setAttribute("aria-label",pausado?"Reanudar animación del banner":"Pausar animación del banner");
+});
 </script>
 </body>
 </html>
