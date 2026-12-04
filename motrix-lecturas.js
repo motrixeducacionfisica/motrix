@@ -48,6 +48,148 @@
     return { actions, orient, get angle() { return angle; } };
   }
 
+  function pdfSource(href) {
+    const source = new URL(href, location.href);
+    if (source.protocol !== 'https:' && source.origin !== location.origin) return null;
+    if (source.hostname !== 'drive.google.com') {
+      return /\.pdf$/i.test(source.pathname) ? source.href : null;
+    }
+    const id = source.pathname.match(/^\/file\/d\/([\w-]+)(?:\/|$)/)?.[1] || source.searchParams.get('id');
+    if (!id || !/^[\w-]+$/.test(id)) return null;
+    const url = new URL('https://drive.usercontent.google.com/download');
+    url.searchParams.set('id', id);
+    url.searchParams.set('export', 'download');
+    if (source.searchParams.has('resourcekey')) url.searchParams.set('resourcekey', source.searchParams.get('resourcekey'));
+    return url.href;
+  }
+
+  const bookStates = new WeakMap();
+  let pdfModule;
+  function loadPdf(url) {
+    pdfModule ??= import('./lector-pdf/pdf.min.mjs').then(pdf => {
+      pdf.GlobalWorkerOptions.workerSrc = new URL('./lector-pdf/pdf.worker.min.mjs', location.href).href;
+      return pdf;
+    });
+    return pdfModule.then(pdf => pdf.getDocument({ url, disableRange: true, isEvalSupported: false }).promise);
+  }
+
+  function showBook(parent, href, title, state) {
+    const url = pdfSource(href);
+    if (!url) return;
+    const book = document.createElement('section');
+    book.className = 'motrix-book';
+    book.setAttribute('aria-label', 'Lectura por páginas de ' + title);
+    const navigation = document.createElement('div');
+    navigation.className = 'motrix-pdf-controls';
+    const status = document.createElement('span');
+    status.setAttribute('aria-live', 'polite');
+    function button(label) {
+      const element = document.createElement('button');
+      element.type = 'button';
+      element.textContent = label;
+      return element;
+    }
+    const previous = button('← Anterior');
+    const next = button('Siguiente →');
+    navigation.append(previous, status, next);
+    const actions = document.createElement('div');
+    actions.className = 'motrix-reading-actions motrix-pdf-rotation';
+    const rotate = button('Girar hoja 90°');
+    const reset = button('Restablecer');
+    rotate.className = reset.className = 'motrix-reading-close';
+    actions.append(rotate, reset);
+    const display = document.createElement('div');
+    display.className = 'motrix-book-page';
+    display.tabIndex = 0;
+    display.setAttribute('aria-label', 'Desliza a la izquierda para avanzar, o usa las flechas');
+    const canvas = document.createElement('canvas');
+    canvas.setAttribute('role', 'img');
+    display.append(canvas);
+    book.append(navigation, actions, display);
+    const progress = document.createElement('p');
+    progress.className = 'motrix-book-progress';
+    progress.setAttribute('role', 'status');
+    progress.textContent = 'Preparando lectura por páginas…';
+    parent.append(progress);
+    let request = 0;
+    let rendering;
+    let disposed = false;
+
+    state.document ??= loadPdf(url);
+    state.document.then(pdf => {
+      if (disposed || !parent.isConnected) return;
+      progress.remove();
+      parent.replaceChildren(book);
+      async function paint() {
+        const index = ++request;
+        rendering?.cancel();
+        const number = state.page = Math.max(1, Math.min(state.page, pdf.numPages));
+        const angle = state.rotations.get(number) || 0;
+        status.textContent = 'Hoja ' + number + ' de ' + pdf.numPages;
+        previous.disabled = number === 1;
+        next.disabled = number === pdf.numPages;
+        reset.disabled = angle === 0;
+        canvas.setAttribute('aria-label', title + ', hoja ' + number);
+        try {
+          const page = await pdf.getPage(number);
+          if (disposed || index !== request) return;
+          const viewport = page.getViewport({ scale: 1, rotation: (page.rotate + angle) % 360 });
+          const size = Math.min(3, 1800 / Math.max(viewport.width, viewport.height));
+          const pixels = page.getViewport({ scale: size, rotation: viewport.rotation });
+          canvas.width = Math.ceil(pixels.width);
+          canvas.height = Math.ceil(pixels.height);
+          rendering = page.render({ canvasContext: canvas.getContext('2d'), viewport: pixels });
+          await rendering.promise;
+        } catch (error) {
+          if (disposed || index !== request || error.name === 'RenderingCancelledException') return;
+          status.textContent = 'No se pudo cargar la hoja ' + number;
+        }
+      }
+      function move(direction) {
+        const nextPage = state.page + direction;
+        if (nextPage < 1 || nextPage > pdf.numPages) return;
+        state.page = nextPage;
+        paint();
+      }
+      previous.onclick = () => move(-1);
+      next.onclick = () => move(1);
+      rotate.onclick = () => {
+        state.rotations.set(state.page, ((state.rotations.get(state.page) || 0) + 90) % 360);
+        paint();
+      };
+      reset.onclick = () => { state.rotations.delete(state.page); paint(); };
+      display.addEventListener('keydown', event => {
+        if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+        event.preventDefault();
+        move(event.key === 'ArrowRight' ? 1 : -1);
+      });
+      let start;
+      display.addEventListener('touchstart', event => {
+        start = event.touches.length === 1 ? event.touches[0] : null;
+      }, { passive: true });
+      display.addEventListener('touchend', event => {
+        if (!start) return;
+        const touch = event.changedTouches[0];
+        const dx = touch.clientX - start.clientX;
+        const dy = touch.clientY - start.clientY;
+        start = null;
+        if (Math.abs(dx) >= 45 && Math.abs(dx) > Math.abs(dy) * 1.3) move(dx < 0 ? 1 : -1);
+      }, { passive: true });
+      display.addEventListener('touchcancel', () => { start = null; });
+      paint();
+    }).catch(() => {
+      delete state.document;
+      if (disposed) return;
+      progress.textContent = 'La lectura por hojas no está disponible para este archivo.';
+    });
+    return () => { disposed = true; rendering?.cancel(); };
+  }
+
+  function createBookState(href) {
+    const page = Number(new URL(href, location.href).hash.match(/^#page=(\d+)$/)?.[1]);
+    return { page: Math.max(1, page || 1), rotations: new Map() };
+  }
+
   function openReading(link, preview) {
     const infographic = link.hasAttribute('data-study-infographic');
     const source = new URL(link.href);
@@ -96,8 +238,17 @@
       footer.append(enlarge, ' · ');
     }
     footer.append(original);
-    dialog.append(toolbar, viewport, footer);
+    const reading = document.createElement('div');
+    reading.className = 'motrix-reading-body';
+    reading.append(viewport);
+    dialog.append(toolbar, reading, footer);
+    let stopBook;
+    if (!image) {
+      const state = bookStates.get(link) || createBookState(link.href);
+      stopBook = showBook(reading, link.href, heading.textContent, { ...state, rotations: state.rotations });
+    }
     dialog.addEventListener('close', () => {
+      stopBook?.();
       dialog.remove();
       link.focus();
     });
@@ -150,10 +301,14 @@
     original.target = '_blank';
     original.rel = 'noopener noreferrer';
     links.append(expand, original);
-    carousel.append(heading, controls, rotation.actions, viewport, links);
+    const reading = document.createElement('div');
+    reading.append(rotation.actions, viewport);
+    carousel.append(heading, controls, reading, links);
     parent.append(carousel);
 
     let index = 0;
+    let stopBook;
+    const states = new Map();
     function show(nextIndex) {
       const previousIndex = index;
       index = Math.max(0, Math.min(nextIndex, slides.length - 1));
@@ -162,6 +317,13 @@
         delete expand.dataset.studyAngle;
       }
       const slide = slides[index];
+      stopBook?.();
+      reading.replaceChildren(rotation.actions, viewport);
+      if (!states.has(slide.href)) states.set(slide.href, createBookState(slide.href));
+      const state = states.get(slide.href);
+      bookStates.set(expand, state);
+      stopBook = showBook(reading, slide.href, slide.title, state);
+      controls.hidden = slides.length < 2;
       heading.textContent = slide.title;
       viewport.hidden = rotation.actions.hidden = !slide.preview;
       if (slide.preview && frame.src !== slide.preview) frame.src = slide.preview;

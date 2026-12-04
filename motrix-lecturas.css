@@ -88,3 +88,22 @@
   background: var(--arcade-navy, #103769);
 }
 .motrix-pdf-rotation[hidden] { display: none; }
+
+.motrix-pdf-controls[hidden] { display: none; }
+.motrix-reading-body { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; }
+.motrix-book { min-width: 0; min-height: 0; display: grid; grid-template-rows: auto auto minmax(0, 1fr); }
+.motrix-book-page {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  height: clamp(240px, 56svh, 600px);
+  padding: 5px;
+  box-sizing: border-box;
+  background: #e9edf3;
+  touch-action: pan-y pinch-zoom;
+}
+.motrix-reading .motrix-book-page { height: 100%; }
+.motrix-book-page canvas { display: block; width: 100%; height: 100%; object-fit: contain; min-height: 0; }
+.motrix-book-progress { margin: 0; padding: 8px; text-align: center; }
+.motrix-reading:has(.motrix-book) .motrix-reading-toolbar .motrix-reading-close:not(:last-child) { display: none; }
