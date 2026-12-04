@@ -166,28 +166,36 @@ main .source-line{line-height:1.6}
 }
  .level-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;list-style:none;padding:0;margin:16px 0}
  .level-card{
-  --level-panel:#152747;--level-light:#8bd6ff;--level-tint:#253e66;
+  --level-panel:#174b94;--level-light:#def6ff;--level-tint:#267bd4;
+  --level-border:#103769;--level-ink:#fff;--level-badge:#10366c;--level-shadow:#102d58;
   display:grid;grid-template-rows:auto 1fr auto auto;gap:8px;width:100%;height:100%;
-  align-items:start;text-align:left;color:#f3f7ff;
-  background:radial-gradient(ellipse at top right,var(--level-tint),transparent 72%),var(--level-panel);
-  border:1px solid color-mix(in srgb,var(--level-light) 50%,var(--level-panel));
-  border-top:3px solid var(--level-light);border-radius:15px;padding:11px 12px;line-height:1.22;
+  align-items:start;text-align:left;color:var(--level-ink);
+  background:linear-gradient(160deg,var(--level-tint),var(--level-panel) 66%);
+  border:2px solid var(--level-border);border-radius:13px;padding:11px 12px;line-height:1.22;
+  box-shadow:inset 0 2px #ffffff65,0 3px var(--level-shadow),0 5px 8px #17274623;
  }
- .level-card[data-state="available"]{--level-panel:#251850;--level-light:#dbb5ff;--level-tint:#6336b8;box-shadow:0 0 0 2px #9067eb55,0 7px 14px #5c2ba644}
- .level-card[data-state="complete"]{--level-panel:#093829;--level-light:#74efbb;--level-tint:#17674d}
- .level-card[data-state="review"]{--level-panel:#491d3f;--level-light:#ffb4d8;--level-tint:#77366e}
- .level-list li:nth-child(3n+2) .level-card[data-state="locked"]{--level-light:#b3afff;--level-tint:#354174}
- .level-list li:nth-child(3n) .level-card[data-state="locked"]{--level-light:#8cecdc;--level-tint:#204958}
+ .level-card[data-state="available"]{
+  --level-panel:#efaa24;--level-light:#402105;--level-tint:#ffe98c;
+  --level-border:#875011;--level-ink:#382005;--level-badge:#fff2b5;--level-shadow:#78430d;
+ }
+ .level-card[data-state="complete"]{
+  --level-panel:#08734a;--level-light:#e0ffac;--level-tint:#218654;
+  --level-border:#095235;--level-badge:#085a39;--level-shadow:#0b422b;
+ }
+ .level-card[data-state="review"]{
+  --level-panel:#ad3c25;--level-light:#fff1d1;--level-tint:#be4924;
+  --level-border:#842c20;--level-badge:#832b1b;--level-shadow:#6d271d;
+ }
  .level-card:enabled:hover{filter:brightness(1.15)}
- .level-card:focus-visible{outline:3px solid #5426a8;outline-offset:3px}
+ .level-card:focus-visible{outline:3px solid #1268af;outline-offset:3px}
  .level-card:disabled{opacity:1;cursor:default}
  .level-card strong{font-size:.9rem}
- .level-card small{font-size:.75rem;color:#d6e4fa}
+ .level-card small{font-size:.75rem;color:var(--level-ink)}
  .level-card-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px}
  .level-card .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
  .level-number{font-size:1.72rem;line-height:1;color:var(--level-light);font-weight:900;font-variant-numeric:tabular-nums}
- .level-status{font-size:.7rem;font-weight:750;color:var(--level-light);background:#080f2480;padding:4px 7px;border-radius:8px}
- .level-track{display:block;height:6px;background:#f1f5ff30;border-radius:99px;overflow:hidden}
+ .level-status{font-size:.7rem;font-weight:750;color:var(--level-light);background:var(--level-badge);padding:4px 7px;border-radius:8px}
+ .level-track{display:block;height:6px;background:#07182f45;border-radius:99px;overflow:hidden}
  .level-track span{display:block;height:100%;background:var(--level-light);border-radius:inherit}
  @media(max-width:480px){
   .level-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -456,7 +464,7 @@ const questionsPerLevel=10;
 const levelCount=Math.ceil(bankOrder.length/questionsPerLevel);
 const levels=Array.from({length:levelCount},(_,i)=>{
  const questions=bankOrder.slice(i*questionsPerLevel,(i+1)*questionsPerLevel);
- const name=i<levelCount/3?'Lectura breve':i<2*levelCount/3?'Lectura intermedia':'Lectura extensa';
+ const name=i<levelCount/3?'Conceptos clave':i<2*levelCount/3?'Aplicación práctica':'Análisis de casos';
  return {name,questions};
 });
 const levelStorage='reto-motrix:v2:banco-completo';
