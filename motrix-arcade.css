@@ -1,0 +1,90 @@
+@font-face {
+  font-family: "Barlow Condensed";
+  src: url("./reto-motrix/assets/barlow-condensed-800-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 800;
+  font-display: swap;
+}
+
+:root {
+  --arcade-ink: #142d50;
+  --arcade-navy: #103769;
+  --arcade-blue: #174b94;
+  --arcade-sky: #267bd4;
+  --arcade-gold: #ffce58;
+  --arcade-edge: #becfe2;
+  --arcade-display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+}
+
+body, body.home-page { background: #fff; color: var(--arcade-ink); }
+body[data-apartado] > .motrix-top { background: #fff; border-bottom: 2px solid var(--arcade-edge); }
+body[data-apartado] .motrix-brand-apartado {
+  font-family: var(--arcade-display);
+  font-weight: 800;
+  letter-spacing: .02em;
+}
+
+#contenido :is(h1, h2, .sport-heading) {
+  font-family: var(--arcade-display);
+  font-style: italic;
+  font-weight: 800;
+  letter-spacing: .025em;
+}
+#contenido .sport-heading {
+  font-size: clamp(1.25rem, 4vw, 1.65rem);
+  background: linear-gradient(160deg, #ffe98c, var(--arcade-gold));
+  border: 1px solid #95651f;
+  box-shadow: 0 2px #95651f;
+}
+
+#contenido .home-modules > .module {
+  --tile-accent: var(--arcade-sky);
+  --tile-base: var(--arcade-blue);
+  --tile-edge: var(--arcade-navy);
+  background: linear-gradient(160deg, var(--tile-accent), var(--tile-base) 68%);
+  color: #fff;
+  border: 2px solid var(--tile-edge);
+  box-shadow: inset 0 1px #ffffff66, 0 3px var(--tile-edge);
+}
+.home-modules > .module:nth-child(2) { --tile-accent:#238767; --tile-base:#086048; --tile-edge:#064734; }
+.home-modules > .module:nth-child(3) { --tile-accent:#aa431d; --tile-base:#90311b; --tile-edge:#682516; }
+.home-modules > .module:nth-child(4) { --tile-accent:#ffe98c; --tile-base:#efaa24; --tile-edge:#875011; color:#382005; }
+.home-modules > .module:nth-child(4) :is(small,.arrow,.icon) { color:#382005; }
+.home-modules > .module:nth-child(5) { --tile-accent:#596dc0; --tile-base:#384d8a; --tile-edge:#263760; }
+.home-modules > .module:nth-child(6) { --tile-accent:#168078; --tile-base:#08635f; --tile-edge:#074743; }
+.home-modules > .module.module-videos { --tile-accent:#a2395f; --tile-base:#7b2a55; --tile-edge:#582040; }
+.home-modules > .module.module-exams { --tile-accent:#3176a9; --tile-base:#164c78; --tile-edge:#133859; }
+.home-modules > .module:hover { filter: brightness(1.07); }
+
+#contenido :is(.panel, .estudio-bloque, .mx49card, .mx50case, #mx-videoteca-root .card) {
+  border: 1px solid var(--arcade-edge);
+  border-top: 3px solid var(--arcade-blue);
+  border-radius: 13px;
+  background-color: #fff;
+  box-shadow: 0 3px 0 #dce7f3;
+}
+#contenido .estudio-bloque > summary { background: #eef5ff; color: var(--arcade-ink); }
+#contenido .estudio-bloque[open] > summary { background: #deedff; }
+#contenido :is(.action, .mx-lectura-pdf) {
+  background: linear-gradient(160deg, #2271c1, var(--arcade-blue) 70%);
+  color: #fff;
+  border: 1px solid var(--arcade-navy);
+  box-shadow: inset 0 1px #ffffff54, 0 2px var(--arcade-navy);
+}
+#contenido :is(.action, .mx-lectura-pdf):not(:disabled):hover { filter: brightness(1.1); }
+#contenido .video-carousel { border: 2px solid var(--arcade-navy); box-shadow: 0 3px var(--arcade-navy); }
+#contenido :is(.quiz-option,.mx-opcion-practica):not(:disabled) {
+  border: 1px solid var(--arcade-edge);
+  box-shadow: 0 2px #dce7f3;
+}
+
+body > nav {
+  background: linear-gradient(160deg, var(--arcade-blue), #0d2853);
+  border-top: 2px solid #4796dc;
+}
+body > nav button.active { color: #ffe18d; }
+body > nav button.active span { color: var(--arcade-gold); }
+:is(#contenido, body > nav, body > header) :is(button, a, summary, input, select):focus-visible {
+  outline: 3px solid #be6f14;
+  outline-offset: 2px;
+}
