@@ -88,47 +88,6 @@ body > nav button.active span { color: var(--arcade-gold); }
   outline-offset: 2px;
 }
 
-.motrix-pdf-carousel {
-  margin: 12px 0 16px;
-  border: 1px solid var(--arcade-edge);
-  border-top: 3px solid var(--arcade-blue);
-  border-radius: 13px;
-  overflow: hidden;
-  background: #fff;
-}
-.motrix-pdf-carousel h4 { margin: 0; padding: 12px 10px; text-align: center; }
-.motrix-pdf-controls {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  gap: 6px;
-  align-items: center;
-  padding: 6px;
-  color: #fff;
-  background: var(--arcade-navy);
-  touch-action: pan-y;
-  user-select: none;
-}
-.motrix-pdf-controls button {
-  min-height: 44px;
-  padding: 4px;
-  border: 1px solid #fff;
-  border-radius: 8px;
-  background: #fff;
-  color: var(--arcade-ink);
-  font: 700 .83rem system-ui, sans-serif;
-}
-.motrix-pdf-controls button:disabled { opacity: .65; cursor: default; }
-.motrix-pdf-controls span { white-space: nowrap; font-size: .8rem; font-variant-numeric: tabular-nums; }
-.motrix-pdf-carousel iframe {
-  display: block;
-  width: 100%;
-  height: clamp(245px, 53vh, 560px);
-  border: 0;
-  background: #eef3fa;
-}
-.motrix-pdf-carousel iframe[hidden] { display: none; }
-.motrix-pdf-links { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 12px; padding: 6px 10px; }
-.motrix-pdf-links .action { width: auto; margin: 0; padding: 10px 12px; text-decoration: none; }
 
 .motrix-study-cards {
   display: grid;

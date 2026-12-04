@@ -22,6 +22,32 @@
     '1AzoiUZ7QSBnI7k86AAX04p64_CpETMcu': [54, 57]
   };
 
+  function rotationControls(viewport, frame, initialAngle = 0) {
+    const rotate = document.createElement('button');
+    rotate.type = 'button';
+    rotate.className = 'motrix-reading-close';
+    rotate.textContent = 'Girar 90°';
+    const reset = document.createElement('button');
+    reset.type = 'button';
+    reset.className = 'motrix-reading-close';
+    reset.textContent = 'Restablecer';
+    reset.disabled = true;
+    const actions = document.createElement('div');
+    actions.className = 'motrix-reading-actions';
+    actions.append(rotate, reset);
+    let angle;
+    function orient(degrees) {
+      angle = degrees % 360;
+      viewport.classList.toggle('motrix-reading-quarter', angle % 180 !== 0);
+      frame.style.setProperty('--motrix-reading-angle', angle + 'deg');
+      reset.disabled = angle === 0;
+    }
+    rotate.addEventListener('click', () => orient(angle + 90));
+    reset.addEventListener('click', () => orient(0));
+    orient(initialAngle);
+    return { actions, orient, get angle() { return angle; } };
+  }
+
   function openReading(link, preview) {
     const infographic = link.hasAttribute('data-study-infographic');
     const source = new URL(link.href);
@@ -45,20 +71,6 @@
     close.addEventListener('click', () => dialog.close());
     const toolbar = document.createElement('div');
     toolbar.className = 'motrix-reading-toolbar';
-    const rotate = document.createElement('button');
-    rotate.type = 'button';
-    rotate.className = 'motrix-reading-close';
-    rotate.textContent = 'Girar 90°';
-    const reset = document.createElement('button');
-    reset.type = 'button';
-    reset.className = 'motrix-reading-close';
-    reset.textContent = 'Restablecer';
-    reset.disabled = true;
-    const actions = document.createElement('div');
-    actions.className = 'motrix-reading-actions';
-    actions.append(rotate, reset, close);
-    toolbar.append(heading, actions);
-
     const viewport = document.createElement('div');
     viewport.className = 'motrix-reading-viewport';
     const frame = document.createElement(image ? 'img' : 'iframe');
@@ -66,15 +78,9 @@
     if (image) frame.alt = heading.textContent;
     frame.src = corrected || (image ? link.href : preview);
     viewport.append(frame);
-    let angle = 0;
-    function orient(degrees) {
-      angle = degrees % 360;
-      viewport.classList.toggle('motrix-reading-quarter', angle % 180 !== 0);
-      frame.style.setProperty('--motrix-reading-angle', angle + 'deg');
-      reset.disabled = angle === 0;
-    }
-    rotate.addEventListener('click', () => orient(angle + 90));
-    reset.addEventListener('click', () => orient(0));
+    const rotation = rotationControls(viewport, frame, Number(link.dataset.studyAngle) || 0);
+    rotation.actions.append(close);
+    toolbar.append(heading, rotation.actions);
     const original = document.createElement('a');
     original.href = link.dataset.studyPdfOriginal || link.href;
     original.target = '_blank';
@@ -122,8 +128,16 @@
     next.type = 'button';
     next.textContent = 'Siguiente →';
     controls.append(previous, status, next);
+    const viewport = document.createElement('div');
+    viewport.className = 'motrix-reading-viewport motrix-pdf-viewport';
     const frame = document.createElement('iframe');
     frame.loading = 'lazy';
+    viewport.append(frame);
+    const rotation = rotationControls(viewport, frame);
+    rotation.actions.classList.add('motrix-pdf-rotation');
+    rotation.actions.addEventListener('click', () => {
+      expand.dataset.studyAngle = String(rotation.angle);
+    });
     const links = document.createElement('div');
     links.className = 'motrix-pdf-links';
     const expand = document.createElement('a');
@@ -136,15 +150,20 @@
     original.target = '_blank';
     original.rel = 'noopener noreferrer';
     links.append(expand, original);
-    carousel.append(heading, controls, frame, links);
+    carousel.append(heading, controls, rotation.actions, viewport, links);
     parent.append(carousel);
 
     let index = 0;
     function show(nextIndex) {
+      const previousIndex = index;
       index = Math.max(0, Math.min(nextIndex, slides.length - 1));
+      if (index !== previousIndex) {
+        rotation.orient(0);
+        delete expand.dataset.studyAngle;
+      }
       const slide = slides[index];
       heading.textContent = slide.title;
-      frame.hidden = !slide.preview;
+      viewport.hidden = rotation.actions.hidden = !slide.preview;
       if (slide.preview && frame.src !== slide.preview) frame.src = slide.preview;
       frame.title = 'Vista previa de ' + slide.title;
       expand.href = slide.href;
