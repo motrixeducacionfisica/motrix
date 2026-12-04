@@ -409,8 +409,9 @@ body[data-apartado="reto"] #contenido{padding:0}
 .mx-reto-opciones button{font:inherit;color:#102b49;background:#fff;border:1px solid #9db8d0;border-radius:9px;padding:11px 12px;min-height:44px}
 .mx-reto-motriz [data-reto-feedback] .action{margin:6px 0 12px}
 </style>
-<link rel="stylesheet" href="./motrix-arcade.css?v=4">
+<link rel="stylesheet" href="./motrix-arcade.css?v=5">
 <script defer src="./motrix-lecturas.js?v=2"></script>
+<script defer src="./motrix-tarjetas.js?v=1"></script>
 </head>
 <body>
 
@@ -1040,6 +1041,16 @@ consultaEstudio=async function(t){
 };
 </script>
 <script>
+function mxTarjetasEstudio(panel,entries,backLabel){
+ if(window.motrixStudyCards){window.motrixStudyCards(panel,entries,backLabel);return;}
+ for(const [title,description] of entries){
+  const heading=document.createElement('h4');
+  const text=document.createElement('p');
+  heading.textContent=title;
+  text.textContent=description;
+  panel.append(heading,text);
+ }
+}
 const mxFichasBloque1 = {"EF-01-01": ["La enseñanza parte de las necesidades, experiencias y posibilidades del estudiante. Promueve aprendizajes significativos, participación, inclusión y evaluación formativa.", "Plantear un reto de movimiento con alternativas de dificultad y retroalimentar según las evidencias.", "Reto, participación y retroalimentación."], "EF-01-02": ["El enfoque de la corporeidad comprende a la persona como una unidad que integra dimensiones motrices, cognitivas, afectivas y sociales.", "Explorar movimientos para expresar emociones y resolver retos con compañeros.", "Cuerpo vivido, no solo cuerpo biológico."], "EF-01-03": ["La corporeidad alude a la experiencia integral del cuerpo; la motricidad comprende la acción corporal intencionada y significativa.", "Crear una secuencia de movimientos que comunique una experiencia personal.", "Corporeidad: ser; motricidad: actuar con sentido."], "EF-01-04": ["Las estrategias motrices son formas de organizar y ajustar acciones para resolver situaciones de movimiento.", "Probar diferentes trayectorias para superar un circuito y explicar cuál resultó más eficaz.", "Explorar, decidir, ajustar."], "EF-01-05": ["La psicomotricidad relaciona movimiento, procesos cognitivos, afectividad y relaciones con el entorno.", "Realizar recorridos con cambios de dirección, equilibrio y reconocimiento corporal.", "Movimiento, pensamiento y emoción."], "EF-01-06": ["La Educación Física inclusiva identifica y reduce barreras para que todos participen y aprendan.", "Modificar reglas, espacios o materiales según las necesidades del grupo sin excluir estudiantes.", "Adaptar la tarea, no excluir a la persona."], "EF-01-07": ["La atención a necesidades educativas requiere identificar barreras y proporcionar apoyos pertinentes, respetando la autonomía y dignidad.", "Ofrecer consignas visuales, demostraciones y materiales de distinto tamaño según las necesidades observadas.", "Barreras, apoyos, participación."], "EF-01-08": ["La competencia Se desenvuelve de manera autónoma a través de su motricidad comprende las capacidades Comprende su cuerpo y Se expresa corporalmente.", "Resolver un circuito ajustando movimientos y crear gestos para comunicar emociones.", "Comprender y expresar."], "EF-01-09": ["La competencia Asume una vida saludable comprende las capacidades Comprende las relaciones entre la actividad física, alimentación, postura e higiene personal y del ambiente, y la salud; e Incorpora prácticas que mejoran su calidad de vida.", "Reconocer cambios corporales durante el esfuerzo y decidir cuándo hidratarse y descansar.", "Comprender relaciones e incorporar prácticas."]};
 const mxRevision02Tema = abrirTemaEstudio;
 abrirTemaEstudio = function(id){
@@ -1063,13 +1074,13 @@ abrirTemaEstudio = function(id){
    ['Conciencia ambiental','La clase acuerda cómo usar y cuidar el patio y los materiales al organizar su circuito.'],
    ['Creatividad e innovación','Los equipos diseñan una variante del circuito, la ponen a prueba y mejoran su propuesta.']
   ];
-  for(const [name,example] of examples){add('h4',name);add('p',example);}
+  mxTarjetasEstudio(sec,examples,'Ejemplo en Educación Física');
   add('h4','Cómo reconocer el principio en una casuística');
   add('p','Si el cambio elimina una barrera para participar, observa la inclusión. Si la medida distribuye un apoyo según una necesidad particular para ofrecer oportunidades comparables, observa la equidad. En un caso pueden aparecer ambos. Decide según el propósito preguntado.');
 
  }else{
   add('h3','MOTRIX ESTUDIO');
-  ['Concepto','Aplicación pedagógica','Clave para recordar'].forEach((h,i)=>{add('h4',h);add('p',f[i]);});
+  mxTarjetasEstudio(sec,['Concepto','Aplicación en Educación Física','Clave para recordar'].map((title,i)=>[title,f[i]]));
   add('small','Síntesis pedagógica de elaboración propia; no es una transcripción oficial.');
  }
  pantalla.insertBefore(sec,ia).dataset.fichaEstudio='1';
@@ -1084,7 +1095,7 @@ abrirTemaEstudio = function(id){
  const ia=document.getElementById('estudioConsultar')?.closest('.panel');if(!ia)return;
  const sec=document.createElement('section');sec.className='panel';
  const add=(tag,txt)=>{const el=document.createElement(tag);el.textContent=txt;sec.append(el);};
- add('h3','MOTRIX ESTUDIO');['Concepto','Aplicación pedagógica','Clave para recordar'].forEach((h,i)=>{add('h4',h);add('p',f[i]);});
+ add('h3','MOTRIX ESTUDIO');mxTarjetasEstudio(sec,['Concepto','Aplicación en Educación Física','Clave para recordar'].map((title,i)=>[title,f[i]]));
  add('small','Síntesis pedagógica de elaboración propia; no es una transcripción oficial.');
  pantalla.insertBefore(sec,ia).dataset.fichaEstudio='1';
 };
@@ -1098,7 +1109,7 @@ abrirTemaEstudio = function(id){
  const ia=document.getElementById('estudioConsultar')?.closest('.panel');if(!ia)return;
  const sec=document.createElement('section');sec.className='panel';
  const add=(tag,txt)=>{const el=document.createElement(tag);el.textContent=txt;sec.append(el);};
- add('h3','MOTRIX ESTUDIO');['Concepto','Aplicación pedagógica','Clave para recordar'].forEach((h,i)=>{add('h4',h);add('p',f[i]);});
+ add('h3','MOTRIX ESTUDIO');mxTarjetasEstudio(sec,['Concepto','Aplicación en Educación Física','Clave para recordar'].map((title,i)=>[title,f[i]]));
  add('small','Síntesis pedagógica de elaboración propia; no es una transcripción oficial.');
  pantalla.insertBefore(sec,ia).dataset.fichaEstudio='1';
 };
@@ -1112,7 +1123,7 @@ abrirTemaEstudio = function(id){
  const ia=document.getElementById('estudioConsultar')?.closest('.panel');if(!ia)return;
  const sec=document.createElement('section');sec.className='panel';
  const add=(tag,txt)=>{const el=document.createElement(tag);el.textContent=txt;sec.append(el);};
- add('h3','MOTRIX ESTUDIO');['Concepto','Aplicación pedagógica','Clave para recordar'].forEach((h,i)=>{add('h4',h);add('p',f[i]);});
+ add('h3','MOTRIX ESTUDIO');mxTarjetasEstudio(sec,['Concepto','Aplicación en Educación Física','Clave para recordar'].map((title,i)=>[title,f[i]]));
  add('small','Síntesis pedagógica de elaboración propia; no es una transcripción oficial.');
  pantalla.insertBefore(sec,ia).dataset.fichaEstudio='1';
 };
@@ -1126,7 +1137,7 @@ abrirTemaEstudio = function(id){
  const ia=document.getElementById('estudioConsultar')?.closest('.panel');if(!ia)return;
  const sec=document.createElement('section');sec.className='panel';
  const add=(tag,txt)=>{const el=document.createElement(tag);el.textContent=txt;sec.append(el);};
- add('h3','MOTRIX ESTUDIO');['Concepto','Aplicación pedagógica','Clave para recordar'].forEach((h,i)=>{add('h4',h);add('p',f[i]);});
+ add('h3','MOTRIX ESTUDIO');mxTarjetasEstudio(sec,['Concepto','Aplicación en Educación Física','Clave para recordar'].map((title,i)=>[title,f[i]]));
  add('small','Síntesis pedagógica de elaboración propia; no es una transcripción oficial.');
  pantalla.insertBefore(sec,ia).dataset.fichaEstudio='1';
 };
@@ -1140,7 +1151,7 @@ abrirTemaEstudio = function(id){
  const ia=document.getElementById('estudioConsultar')?.closest('.panel');if(!ia)return;
  const sec=document.createElement('section');sec.className='panel';
  const add=(tag,txt)=>{const el=document.createElement(tag);el.textContent=txt;sec.append(el);};
- add('h3','MOTRIX ESTUDIO');['Concepto','Aplicación pedagógica','Clave para recordar'].forEach((h,i)=>{add('h4',h);add('p',f[i]);});
+ add('h3','MOTRIX ESTUDIO');mxTarjetasEstudio(sec,['Concepto','Aplicación en Educación Física','Clave para recordar'].map((title,i)=>[title,f[i]]));
  add('small','Síntesis pedagógica de elaboración propia; no es una transcripción oficial.');
  pantalla.insertBefore(sec,ia).dataset.fichaEstudio='1';
 };
@@ -1154,7 +1165,7 @@ abrirTemaEstudio = function(id){
  const ia=document.getElementById('estudioConsultar')?.closest('.panel');if(!ia)return;
  const sec=document.createElement('section');sec.className='panel';
  const add=(tag,txt)=>{const el=document.createElement(tag);el.textContent=txt;sec.append(el);};
- add('h3','MOTRIX ESTUDIO');['Concepto','Aplicación pedagógica','Clave para recordar'].forEach((h,i)=>{add('h4',h);add('p',f[i]);});
+ add('h3','MOTRIX ESTUDIO');mxTarjetasEstudio(sec,['Concepto','Aplicación en Educación Física','Clave para recordar'].map((title,i)=>[title,f[i]]));
  add('small','Síntesis pedagógica de elaboración propia; no es una transcripción oficial.');
  pantalla.insertBefore(sec,ia).dataset.fichaEstudio='1';
 };
@@ -1168,7 +1179,7 @@ abrirTemaEstudio = function(id){
  const ia=document.getElementById('estudioConsultar')?.closest('.panel');if(!ia)return;
  const sec=document.createElement('section');sec.className='panel';
  const add=(tag,txt)=>{const el=document.createElement(tag);el.textContent=txt;sec.append(el);};
- add('h3','MOTRIX ESTUDIO');['Concepto','Aplicación pedagógica','Clave para recordar'].forEach((h,i)=>{add('h4',h);add('p',f[i]);});
+ add('h3','MOTRIX ESTUDIO');mxTarjetasEstudio(sec,['Concepto','Aplicación en Educación Física','Clave para recordar'].map((title,i)=>[title,f[i]]));
  add('small','Síntesis pedagógica de elaboración propia; no es una transcripción oficial.');
  pantalla.insertBefore(sec,ia).dataset.fichaEstudio='1';
 };
@@ -1182,7 +1193,7 @@ abrirTemaEstudio = function(id){
  const ia=document.getElementById('estudioConsultar')?.closest('.panel');if(!ia)return;
  const sec=document.createElement('section');sec.className='panel';
  const add=(tag,txt)=>{const el=document.createElement(tag);el.textContent=txt;sec.append(el);};
- add('h3','MOTRIX ESTUDIO');['Concepto','Aplicación pedagógica','Clave para recordar'].forEach((h,i)=>{add('h4',h);add('p',f[i]);});
+ add('h3','MOTRIX ESTUDIO');mxTarjetasEstudio(sec,['Concepto','Aplicación en Educación Física','Clave para recordar'].map((title,i)=>[title,f[i]]));
  add('small','Síntesis pedagógica de elaboración propia; no es una transcripción oficial.');
  pantalla.insertBefore(sec,ia).dataset.fichaEstudio='1';
 };
@@ -1196,7 +1207,7 @@ abrirTemaEstudio = function(id){
  const ia=document.getElementById('estudioConsultar')?.closest('.panel');if(!ia)return;
  const sec=document.createElement('section');sec.className='panel';
  const add=(tag,txt)=>{const el=document.createElement(tag);el.textContent=txt;sec.append(el);};
- add('h3','MOTRIX ESTUDIO');['Concepto','Aplicación pedagógica','Clave para recordar'].forEach((h,i)=>{add('h4',h);add('p',f[i]);});
+ add('h3','MOTRIX ESTUDIO');mxTarjetasEstudio(sec,['Concepto','Aplicación en Educación Física','Clave para recordar'].map((title,i)=>[title,f[i]]));
  add('small','Síntesis pedagógica de elaboración propia; no es una transcripción oficial.');
  pantalla.insertBefore(sec,ia).dataset.fichaEstudio='1';
 };
@@ -1211,7 +1222,7 @@ abrirTemaEstudio = function(id){
  const ia=document.getElementById('estudioConsultar')?.closest('.panel');if(!ia)return;
  const sec=document.createElement('section');sec.className='panel';
  const add=(tag,txt)=>{const el=document.createElement(tag);el.textContent=txt;sec.append(el);};
- add('h3','MOTRIX ESTUDIO');['Concepto','Aplicación pedagógica','Clave para recordar'].forEach((h,i)=>{add('h4',h);add('p',f[i]);});
+ add('h3','MOTRIX ESTUDIO');mxTarjetasEstudio(sec,['Concepto','Aplicación en Educación Física','Clave para recordar'].map((title,i)=>[title,f[i]]));
  add('small','Síntesis pedagógica de elaboración propia; no es una transcripción oficial.');
  pantalla.insertBefore(sec,ia).dataset.fichaEstudio='1';
 };
@@ -1226,7 +1237,7 @@ abrirTemaEstudio = function(id){
  const ia=document.getElementById('estudioConsultar')?.closest('.panel');if(!ia)return;
  const sec=document.createElement('section');sec.className='panel';
  const add=(tag,txt)=>{const el=document.createElement(tag);el.textContent=txt;sec.append(el);};
- add('h3','MOTRIX ESTUDIO');['Concepto','Aplicación pedagógica','Clave para recordar'].forEach((h,i)=>{add('h4',h);add('p',f[i]);});
+ add('h3','MOTRIX ESTUDIO');mxTarjetasEstudio(sec,['Concepto','Aplicación en Educación Física','Clave para recordar'].map((title,i)=>[title,f[i]]));
  add('small','Síntesis pedagógica de elaboración propia; no es una transcripción oficial.');
  pantalla.insertBefore(sec,ia).dataset.fichaEstudio='1';
 };
@@ -1240,7 +1251,7 @@ abrirTemaEstudio = function(id){
  const ia=document.getElementById('estudioConsultar')?.closest('.panel');if(!ia)return;
  const sec=document.createElement('section');sec.className='panel';
  const add=(tag,txt)=>{const el=document.createElement(tag);el.textContent=txt;sec.append(el);};
- add('h3','MOTRIX ESTUDIO');['Concepto','Aplicación pedagógica','Clave para recordar'].forEach((h,i)=>{add('h4',h);add('p',f[i]);});
+ add('h3','MOTRIX ESTUDIO');mxTarjetasEstudio(sec,['Concepto','Aplicación en Educación Física','Clave para recordar'].map((title,i)=>[title,f[i]]));
  add('small','Síntesis pedagógica de elaboración propia; no es una transcripción oficial.');
  pantalla.insertBefore(sec,ia).dataset.fichaEstudio='1';
 };
@@ -1255,7 +1266,7 @@ abrirTemaEstudio = function(id){
  const ia=document.getElementById('estudioConsultar')?.closest('.panel');if(!ia)return;
  const sec=document.createElement('section');sec.className='panel';
  const add=(tag,txt)=>{const el=document.createElement(tag);el.textContent=txt;sec.append(el);};
- add('h3','MOTRIX ESTUDIO');['Concepto','Aplicación pedagógica','Clave para recordar'].forEach((h,i)=>{add('h4',h);add('p',f[i]);});
+ add('h3','MOTRIX ESTUDIO');mxTarjetasEstudio(sec,['Concepto','Aplicación en Educación Física','Clave para recordar'].map((title,i)=>[title,f[i]]));
  add('small','Síntesis pedagógica de elaboración propia; no es una transcripción oficial.');
  pantalla.insertBefore(sec,ia).dataset.fichaEstudio='1';
 };
@@ -1421,20 +1432,11 @@ function mxInfografiaPedagogica(parent,before){
   ['Trabajo cooperativo','Distribuye roles complementarios y pide al grupo que evalúe cómo se apoyaron.'],
   ['Pensamiento complejo','Pide que expliquen cómo se relacionan las reglas, el espacio y la participación.']
  ];
- const list=document.createElement('ol');
- list.className='motrix-pedagogy-grid';
- for(const [name,example] of items){
-  const row=document.createElement('li');
-  const sub=document.createElement('h4');
-  const text=document.createElement('p');
-  sub.textContent=name;
-  text.textContent=example;
-  row.append(sub,text);
-  list.append(row);
- }
  const source=document.createElement('small');
  source.textContent='Síntesis MOTRIX basada en el CNEB, sección 6.1, páginas impresas 171–173.';
- panel.append(heading,intro,list,source);
+ panel.append(heading,intro);
+ mxTarjetasEstudio(panel,items,'Ejemplo en Educación Física');
+ panel.append(source);
  parent.insertBefore(panel,before);
 }
 const mxMostrarTemaConFuentes=abrirTemaEstudio;
