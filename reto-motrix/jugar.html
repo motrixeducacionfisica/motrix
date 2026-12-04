@@ -166,7 +166,17 @@ main .source-line{line-height:1.6}
  .free-practice{padding-top:7px;border-top:1px solid #dbe4ed}
 .reto-time{position:sticky;top:0;z-index:2;margin:10px 0 14px;padding:8px 12px;border:1px solid #e9b478;border-radius:10px;background:#fff3dc;color:#4f2605;font-size:.9rem}
 .reto-time span{font-weight:750;font-variant-numeric:tabular-nums;margin-inline-start:6px}
-.reto-card .reto-time progress{height:7px;margin:5px 0 0;accent-color:#ad4b05}
+#reto-time-bar{
+ --timer-start:#068760;
+ --timer-end:#37d77a;
+ width:100%;height:11px;margin:7px 0 0;border:0;border-radius:999px;
+ appearance:none;overflow:hidden;background:#dbe4eb;accent-color:var(--timer-start);
+}
+#reto-time-bar[data-phase="warning"]{--timer-start:#bc6805;--timer-end:#ffcc29}
+#reto-time-bar[data-phase="urgent"]{--timer-start:#be153c;--timer-end:#ff4b66}
+#reto-time-bar::-webkit-progress-bar{background:#dbe4eb;border-radius:999px}
+#reto-time-bar::-webkit-progress-value{background:linear-gradient(90deg,var(--timer-start),var(--timer-end));border-radius:999px}
+#reto-time-bar::-moz-progress-bar{background:linear-gradient(90deg,var(--timer-start),var(--timer-end));border-radius:999px}
 header{display:none}
 </style></head><body>
 <header><div class="bar"><a class="brand" href="#inicio"><img alt="MOTRIX" id="logo"><span>Preparación</span></a><nav aria-label="Secciones"></nav></div></header>
@@ -529,6 +539,7 @@ function startQuestionTimer(){
   const elapsed=Math.min(referenceSeconds,Math.floor((performance.now()-start)/1000));
   const remaining=referenceSeconds-elapsed;
   bar.value=elapsed;
+  bar.dataset.phase=remaining<=30?'urgent':remaining<=60?'warning':'normal';
   if(remaining===0){
    clearInterval(questionTimer);
    text.textContent='0:00 · Puedes seguir respondiendo';
