@@ -1471,7 +1471,11 @@ abrirTemaEstudio=function(id){
   {code:id,type:'PDF',title:'Currículo Nacional de la Educación Básica · págs. impresas '+mxCurriculoEstudio[id][0],id:mxCurriculoId},
   ...complementarios.map(([title,fileId])=>({code:id,type:'PDF',title,id:fileId}))
  ];
+ const primaryIds=new Set(items.map(item=>item.id));
+ const supplemental=mxDriveCatalog.filter(item=>item.code===id&&item.type==='PDF'&&!primaryIds.has(item.id));
+ const distinct=[...new Map(supplemental.map(item=>[(item.url||item.id),item])).values()];
  mxDrivePanel(pantalla,items,'Materiales de estudio',pantalla.lastElementChild);
+ mxDrivePanel(pantalla,distinct,'Lecturas complementarias',pantalla.lastElementChild);
 };
 </script>
 <script>
