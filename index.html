@@ -495,7 +495,7 @@ ${modulo('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-widt
 "Videos y conocimientos disciplinares","abrir('temas')")}
 ${modulo('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-12h-7z"/></svg>',"Quiero ponerme a prueba",
 "Preguntas y simulacros","simulacro()")}
-${modulo('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 3h8v6a4 4 0 0 1-8 0V3Zm0 2H4v2a3 3 0 0 0 4 3m8-5h4v2a3 3 0 0 1-4 3m-4 3v5m-4 2h8"/></svg>',"Modo Reto MOTRIX","Supera 19 niveles y vuelve a resolver tus errores más adelante","abrir('reto')")}
+${modulo('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 3h8v6a4 4 0 0 1-8 0V3Zm0 2H4v2a3 3 0 0 0 4 3m8-5h4v2a3 3 0 0 1-4 3m-4 3v5m-4 2h8"/></svg>',"Modo Reto MOTRIX","Practica preguntas de especialidad y vuelve a resolver tus errores más adelante","abrir('reto')")}
 ${modulo('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5c-4-5-10 0-8 5-4 3-1 9 3 8 0 5 5 4 5 0V5zm0 0c4-5 10 0 8 5 4 3 1 9-3 8 0 5-5 4-5 0M5 10l3 2m11-2-3 2"/></svg>',"Quiero memorizar y repasar",
 "Mnemotecnias y cartillas","abrir('memoria')")}
 ${modulo('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l5 5v13H6zM14 3v6h5M9 13h7m-7 4h7"/></svg>',"Biblioteca digital",
@@ -654,7 +654,7 @@ let ruta='inicio', enCurso=false, destinoTrasIntento=null;
 function renderReto(){
  marcarNav(5);
  window.scrollTo(0,0);
- pantalla.innerHTML='<iframe class="motrix-reto-frame" src="./reto-motrix/jugar.html" title="Modo Reto MOTRIX"></iframe>';
+ pantalla.innerHTML='<iframe class="motrix-reto-frame" src="./reto-motrix/jugar.html?v=especialidad-tiempo" title="Modo Reto MOTRIX"></iframe>';
 }
 function mostrar(r){ruta=r;actualizarCabecera(r); if(r==='inicio')renderInicio();else if(r==='simulacro')renderSimulacro();else if(r==='progreso')renderProgreso();else if(r==='reto')renderReto();else renderAbrir(r);}
 function permiso(){return !enCurso || confirm('¿Deseas abandonar el entrenamiento? Perderás las respuestas de este intento.');}
