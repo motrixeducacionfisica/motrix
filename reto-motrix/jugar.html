@@ -164,6 +164,9 @@ main .source-line{line-height:1.6}
  .level-card:disabled{background:#f0f2f4;color:#536276;border-color:#d0d9e3;cursor:default}
  .level-current,.level-result{font-weight:800}
  .free-practice{padding-top:7px;border-top:1px solid #dbe4ed}
+.reto-time{margin:10px 0 14px;font-size:.85rem}
+.reto-time span{font-weight:750;font-variant-numeric:tabular-nums;margin-inline-start:6px}
+.reto-time progress{display:block;height:5px;margin-top:5px;accent-color:#ad4b05}
 header{display:none}
 </style></head><body>
 <header><div class="bar"><a class="brand" href="#inicio"><img alt="MOTRIX" id="logo"><span>Preparación</span></a><nav aria-label="Secciones"></nav></div></header>
@@ -488,11 +491,31 @@ function practice(){
  start.onclick=()=>{const questions=selectQuestions(Number(size.value),process.value);if(questions.length)beginRound(questions)};
 }
 function image(src){return /^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(src??'')?'<img class="question-image" src="'+clean(src)+'" alt="Figura del caso de examen">':''}
+const referenceSeconds=180;
+let questionTimer;
+function startQuestionTimer(){
+ const text=document.getElementById('reto-time-text');
+ const bar=document.getElementById('reto-time-bar');
+ const start=performance.now();
+ questionTimer=setInterval(()=>{
+  const elapsed=Math.min(referenceSeconds,Math.floor((performance.now()-start)/1000));
+  const remaining=referenceSeconds-elapsed;
+  bar.value=elapsed;
+  if(remaining===0){
+   clearInterval(questionTimer);
+   text.textContent='Tiempo de referencia cumplido. Puedes seguir respondiendo.';
+   return;
+  }
+  text.textContent=Math.floor(remaining/60)+':'+String(remaining%60).padStart(2,'0');
+ },250);
+}
 function paintQuestion(){
+ clearInterval(questionTimer);
  const {questions,index,chosen,score}=session;const q=questions[index],last=index===questions.length-1,done=chosen!==null;
  const context=(q.context??[]).map(c=>c.text?'<p class="context">'+clean(c.text)+'</p>':image(c.image)).join('');
  screen.innerHTML='<article class="reto-card"><div class="reto-top"><span>Pregunta '+(index+1)+' de '+questions.length+'</span><span>Aciertos '+score+'</span><button class="secondary" id="leave">Salir</button></div>'+
  '<progress aria-label="Avance del reto" value="'+(index+Number(done))+'" max="'+questions.length+'"></progress>'+
+ (done?'':'<div class="reto-time"><div>Tiempo de referencia <span id="reto-time-text">3:00</span></div><progress id="reto-time-bar" aria-label="Tiempo de referencia transcurrido" value="0" max="'+referenceSeconds+'"></progress></div>')+
  (session.level==null?'':reviewQueue.has(q.id)?'<p class="level-current">Repaso espaciado</p>':levels[session.level]?'<p class="level-current">Nivel '+(session.level+1)+' · '+levels[session.level].name+'</p>':'<p class="level-current">Ronda de consolidación</p>')+'<span class="reto-label">'+clean(q.concurso+' '+q.year)+'</span>'+context+'<h2 tabindex="-1">'+clean(q.p)+'</h2>'+(q.images??[]).map(image).join('')+
  q.a.map((answer,i)=>{
   const status=done?(i===q.r?'correct':'wrong'):'';
@@ -503,7 +526,8 @@ function paintQuestion(){
    (label?'<small class="reto-choice-status">'+label+'</small>':'')+'</span></button>';
  }).join('')+
  (done?'<div id="feedback" tabindex="-1">'+answerFeedback(q,chosen)+'</div><button class="primary" id="next">'+(last?'Ver resultado':'Siguiente pregunta')+'</button>':'')+'</article>';
- document.getElementById('leave').onclick=()=>{if(session.level!=null||confirm('¿Salir y descartar este intento?')){session=null;practice();window.scrollTo(0,0)}};
+ if(!done)startQuestionTimer();
+ document.getElementById('leave').onclick=()=>{if(session.level!=null||confirm('¿Salir y descartar este intento?')){clearInterval(questionTimer);session=null;practice();window.scrollTo(0,0)}};
  screen.querySelectorAll('[data-answer]').forEach(b=>{b.onclick=()=>{if(session.chosen!==null)return;session.chosen=Number(b.dataset.answer);session.answers[index]=session.chosen;if(session.chosen===q.r)session.score++;else session.missed.push(questionId(q));saveRound();paintQuestion();document.getElementById('feedback').focus({preventScroll:true});screen.querySelector('.choice.selected').scrollIntoView({block:'nearest'})}});
  const next=document.getElementById('next');if(next)next.onclick=()=>{if(!last){session.index++;session.chosen=null;saveRound();paintQuestion();screen.querySelector('.reto-card h2').focus();window.scrollTo(0,0);return}const finished=session;session=null;record(finished.score,questions.length,finished.missed);paintPracticeResult(finished,finishLevel(finished));window.scrollTo(0,0);};
 }
