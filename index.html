@@ -399,7 +399,9 @@ main :is(button.mx-opcion-practica[data-resultado="incorrecta"],button.quiz-opti
 main .mx-opcion-practica .mx-estado-opcion{color:inherit}
 </style>
 <style>
-.motrix-reto-frame{display:block;width:100%;height:calc(100vh - 155px);height:calc(100dvh - 155px - env(safe-area-inset-bottom));min-height:260px;border:0;border-radius:14px;background:#10243c}
+body[data-apartado="reto"]{background:#fff}
+body[data-apartado="reto"] #contenido{padding:0}
+.motrix-reto-frame{display:block;width:100%;height:calc(100vh - 125px);height:calc(100dvh - 125px - env(safe-area-inset-bottom));min-height:260px;border:0;background:#fff}
 .mx-reto-motriz{border:1px solid #adc7df;margin-bottom:16px}
 .mx-reto-niveles,.mx-reto-opciones{display:grid;gap:8px}
 .mx-reto-niveles .action{min-height:44px;margin:0}
@@ -661,7 +663,7 @@ let ruta='inicio', enCurso=false, destinoTrasIntento=null;
 function renderReto(){
  marcarNav(5);
  window.scrollTo(0,0);
- pantalla.innerHTML='<iframe class="motrix-reto-frame" src="./reto-motrix/jugar.html?v=niveles-lectura" title="Modo Reto MOTRIX"></iframe>';
+ pantalla.innerHTML='<iframe class="motrix-reto-frame" src="./reto-motrix/jugar.html?v=portada-deportiva" title="Modo Reto MOTRIX"></iframe>';
 }
 function mostrar(r){ruta=r;actualizarCabecera(r); if(r==='inicio')renderInicio();else if(r==='simulacro')renderSimulacro();else if(r==='progreso')renderProgreso();else if(r==='reto')renderReto();else renderAbrir(r);}
 function permiso(){return !enCurso || confirm('¿Deseas abandonar el entrenamiento? Perderás las respuestas de este intento.');}
