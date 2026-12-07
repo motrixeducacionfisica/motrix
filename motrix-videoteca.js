@@ -183,12 +183,12 @@ function openVideoGallery(entries,control,mount){
 window.montarVideosFuerzaMotrix = function (panel) {
  const entries = [
   { title:'Sentadilla · Animación 3D', tag:'video', url:'./sentadillas.mp4', poster:'./sentadillas-poster.webp' },
-  { title:'Fuerza máxima · Qué la distingue', id:'Es7NRDV9Cbo' },
-  { title:'Fuerza explosiva · Saltos horizontales', id:'CFOL1dbnqik' },
-  { title:'Fuerza-resistencia · Ejemplos de ejercicios repetidos', id:'hi-Xy8vJHnY' },
+  { title:'Fuerza máxima · Intento de levantamiento', tag:'video', url:'./videos-fuerza/maxima.mp4' },
+  { title:'Fuerza explosiva · Impulso en el salto', tag:'video', url:'./videos-fuerza/explosiva.mp4' },
+  { title:'Fuerza-resistencia · Flexiones repetidas', tag:'video', url:'./videos-fuerza/resistencia.mp4' },
   { title:'Contracción isotónica · Flexión y descenso del brazo', tag:'video', url:'./biceps.mp4' },
-  { title:'Contracción isométrica · Plancha', id:'nR7J73LCL1w' }
- ].map(entry => entry.id ? {...entry,tag:'iframe',url:'https://www.youtube-nocookie.com/embed/'+entry.id} : entry);
+  { title:'Contracción isométrica · Plancha', tag:'video', url:'./videos-fuerza/isometrica.mp4' }
+ ];
  const heading=document.createElement('h4');
  heading.textContent='Videos de fuerza muscular';
  const mount=document.createElement('div');
@@ -200,7 +200,16 @@ window.montarVideosFuerzaMotrix = function (panel) {
  license.target='_blank';
  license.rel='noopener noreferrer';
  credit.append(license);
- panel.append(heading,mount,credit);
+ const moreCredits=document.createElement('details');
+ const summary=document.createElement('summary');
+ summary.textContent='Créditos de los videos';
+ const sources=document.createElement('p');
+ sources.textContent='Levantamiento: US Marine Corps. Salto de longitud: FISUTV (CC BY 3.0). Flexiones: CDC. Plancha: Jaykayfit (CC BY-SA 3.0).';
+ const licenses=document.createElement('a');
+ licenses.href='./videos-fuerza/creditos.txt';
+ licenses.textContent='Fuentes y licencias';
+ moreCredits.append(summary,credit,sources,licenses);
+ panel.append(heading,mount,moreCredits);
  openVideoGallery(entries,null,mount);
 };
 window.abrirGaleriaVideosMotrix=openVideoGallery;
