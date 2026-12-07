@@ -113,7 +113,10 @@ function openVideoGallery(entries,control,mount){
    media.textContent='Este video requiere acceso.';
   }else if(selected.tag==='video'){
    media.controls=true;
+   media.controlsList='nodownload';
    media.playsInline=true;
+   media.preload='metadata';
+   if(selected.poster)media.poster=selected.poster;
    media.style.cssText='width:100%;height:100%;min-height:0';
   }else{
    media.loading='lazy';
@@ -177,6 +180,29 @@ function openVideoGallery(entries,control,mount){
  control.setAttribute('aria-expanded','true');
  dialog.showModal();
 }
+window.montarVideosFuerzaMotrix = function (panel) {
+ const entries = [
+  { title:'Sentadilla · Animación 3D', tag:'video', url:'./sentadillas.mp4', poster:'./sentadillas-poster.webp' },
+  { title:'Fuerza máxima · Qué la distingue', id:'Es7NRDV9Cbo' },
+  { title:'Fuerza explosiva · Saltos horizontales', id:'CFOL1dbnqik' },
+  { title:'Fuerza-resistencia · Ejemplos de ejercicios repetidos', id:'hi-Xy8vJHnY' },
+  { title:'Contracción isotónica · Concéntrica y excéntrica', id:'5IdEB47PDaA' },
+  { title:'Contracción isométrica · Plancha', id:'nR7J73LCL1w' }
+ ].map(entry => entry.id ? {...entry,tag:'iframe',url:'https://www.youtube-nocookie.com/embed/'+entry.id} : entry);
+ const heading=document.createElement('h4');
+ heading.textContent='Videos de fuerza muscular';
+ const mount=document.createElement('div');
+ const credit=document.createElement('small');
+ credit.textContent='Sentadilla 3D de Paola Altamirano Jiménez. Adaptación a MP4 · Wikimedia Commons · ';
+ const license=document.createElement('a');
+ license.href='https://creativecommons.org/licenses/by-sa/4.0/';
+ license.textContent='CC BY-SA 4.0';
+ license.target='_blank';
+ license.rel='noopener noreferrer';
+ credit.append(license);
+ panel.append(heading,mount,credit);
+ openVideoGallery(entries,null,mount);
+};
 window.abrirGaleriaVideosMotrix=openVideoGallery;
 window.montarCarruselMotrix=(mount,entries)=>openVideoGallery(entries,null,mount);
 function ensureVideoStyles(){

@@ -1,0 +1,6 @@
+Sentadillas, animación 3D. Paola Altamirano Jiménez.
+Supervisión: Lorena Gutierrez Madroñal y Juan Antonio Reyes Duarte.
+Fuente: https://commons.wikimedia.org/wiki/File:Sentadillas.ogv
+Licencia: Creative Commons Atribución-CompartirIgual 4.0 Internacional.
+https://creativecommons.org/licenses/by-sa/4.0/
+Cambios: conversión a MP4 (H.264), reducción a 720 píxeles de ancho y extracción de un fotograma WebP. Se aplica la misma licencia a ambos archivos.
