@@ -186,14 +186,14 @@ window.montarVideosFuerzaMotrix = function (panel) {
   { title:'Fuerza máxima · Qué la distingue', id:'Es7NRDV9Cbo' },
   { title:'Fuerza explosiva · Saltos horizontales', id:'CFOL1dbnqik' },
   { title:'Fuerza-resistencia · Ejemplos de ejercicios repetidos', id:'hi-Xy8vJHnY' },
-  { title:'Contracción isotónica · Concéntrica y excéntrica', id:'5IdEB47PDaA' },
+  { title:'Contracción isotónica · Flexión y descenso del brazo', tag:'video', url:'./biceps.mp4' },
   { title:'Contracción isométrica · Plancha', id:'nR7J73LCL1w' }
  ].map(entry => entry.id ? {...entry,tag:'iframe',url:'https://www.youtube-nocookie.com/embed/'+entry.id} : entry);
  const heading=document.createElement('h4');
  heading.textContent='Videos de fuerza muscular';
  const mount=document.createElement('div');
  const credit=document.createElement('small');
- credit.textContent='Sentadilla 3D de Paola Altamirano Jiménez. Adaptación a MP4 · Wikimedia Commons · ';
+ credit.textContent='Sentadilla 3D de Paola Altamirano Jiménez y movimiento del bíceps de Estefania Henriquez. Adaptaciones a MP4 · Wikimedia Commons · ';
  const license=document.createElement('a');
  license.href='https://creativecommons.org/licenses/by-sa/4.0/';
  license.textContent='CC BY-SA 4.0';

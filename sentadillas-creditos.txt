@@ -4,3 +4,8 @@ Fuente: https://commons.wikimedia.org/wiki/File:Sentadillas.ogv
 Licencia: Creative Commons Atribución-CompartirIgual 4.0 Internacional.
 https://creativecommons.org/licenses/by-sa/4.0/
 Cambios: conversión a MP4 (H.264), reducción a 720 píxeles de ancho y extracción de un fotograma WebP. Se aplica la misma licencia a ambos archivos.
+
+Movimiento del bíceps. Estefania Henriquez.
+Fuente: https://commons.wikimedia.org/wiki/File:Movimiento_del_biceps.webm
+Licencia: CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
+Cambios: conversión a MP4 (H.264) y reducción a 640 píxeles de ancho.
