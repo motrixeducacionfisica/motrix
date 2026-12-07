@@ -212,6 +212,28 @@ window.montarVideosFuerzaMotrix = function (panel) {
  panel.append(heading,mount,moreCredits);
  openVideoGallery(entries,null,mount);
 };
+const capacityVideos = {
+ 'EF-07-02': { title:'Tipos de velocidad', tag:'video', url:'./videos-capacidades/velocidad.mp4' },
+ 'EF-07-03': { title:'Resistencia aeróbica · Carrera', tag:'video', url:'./videos-capacidades/resistencia.mp4' },
+ 'EF-07-04': { title:'Flexibilidad · Estiramiento de isquiotibiales', tag:'video', url:'./videos-capacidades/flexibilidad.mp4' }
+};
+window.montarVideosCapacidadMotrix = (panel,code) => {
+ const entry=capacityVideos[code];
+ if(code!=='EF-07-01'&&!entry)return false;
+ panel.setAttribute('data-mx-capacity-video','');
+ panel.querySelector(':scope > p:last-child')?.remove();
+ if(code==='EF-07-01'){
+  window.montarVideosFuerzaMotrix(panel);
+  return true;
+ }
+ const mount=document.createElement('div');
+ const credits=document.createElement('a');
+ credits.href='./videos-capacidades/creditos.txt';
+ credits.textContent='Fuente y licencia del video';
+ panel.append(mount,credits);
+ openVideoGallery([entry],null,mount);
+ return true;
+};
 window.abrirGaleriaVideosMotrix=openVideoGallery;
 window.montarCarruselMotrix=(mount,entries)=>openVideoGallery(entries,null,mount);
 function ensureVideoStyles(){
