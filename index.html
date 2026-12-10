@@ -647,6 +647,7 @@ try{nota=localStorage.getItem("motrixResultado")}catch(e){}
 pantalla.innerHTML=`
 
 <div class="panel">
+<h3>Cuenta docente</h3><p><a class="action" href="./cuenta.html">Entrar o crear cuenta</a></p></div><div class="panel">
 <h3>Último entrenamiento</h3>
 <h1>${nota===null?"Sin resultados":nota+"%"}</h1>
 <p>Tu progreso se guarda en este dispositivo.</p>
@@ -673,7 +674,7 @@ let ruta='inicio', enCurso=false, destinoTrasIntento=null;
 function renderReto(){
  marcarNav(5);
  window.scrollTo(0,0);
- pantalla.innerHTML='<iframe class="motrix-reto-frame" src="./reto-motrix/jugar.html?v=banco-unico-2026" title="Modo Reto MOTRIX"></iframe>';
+ pantalla.innerHTML='<iframe class="motrix-reto-frame" src="./reto-motrix/jugar.html?v=cuentas-docentes" title="Modo Reto MOTRIX"></iframe>';
 }
 function mostrar(r){ruta=r;actualizarCabecera(r); if(r==='inicio')renderInicio();else if(r==='simulacro')renderSimulacro();else if(r==='progreso')renderProgreso();else if(r==='reto')renderReto();else renderAbrir(r);}
 function permiso(){return !enCurso || confirm('¿Deseas abandonar el entrenamiento? Perderás las respuestas de este intento.');}

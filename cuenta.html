@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cuenta docente · MOTRIX</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#132849;background:#eef4ff;color-scheme:light}body{margin:0}main{max-width:30rem;margin:clamp(16px,8vh,80px) auto;padding:22px;background:#fff;border:1px solid #c5d8ee;border-radius:18px;box-shadow:0 12px 30px #16385a19}h1{margin:0 0 10px;font-size:1.65rem}p{line-height:1.5}form{display:grid;gap:12px}label{display:grid;gap:6px;font-weight:650}input,button{font:inherit;padding:10px 12px;border:1px solid #9ab4d2;border-radius:8px}button{cursor:pointer;background:#edf4ff;color:inherit;font-weight:650}button[type=submit]{background:#16376a;color:#fff}.acciones{display:flex;flex-wrap:wrap;gap:8px}a{color:#164b93}[hidden]{display:none!important}@media(max-width:550px){main{margin:16px}}
+</style>
+</head>
+<body><main>
+<h1>Cuenta docente MOTRIX</h1>
+<p id="estado" role="status">Cargando tu cuenta…</p>
+<form id="cuenta" hidden>
+<label id="correo-label">Correo electrónico<input name="email" type="email" autocomplete="email" required></label>
+<label id="clave-label">Contraseña<input name="password" type="password" autocomplete="current-password" required minlength="8"></label>
+<button type="submit" id="enviar">Entrar</button>
+<div class="acciones"><button type="button" id="registro">Crear cuenta</button><button type="button" id="recuperar">Olvidé mi contraseña</button></div>
+</form>
+<section id="perfil" hidden>
+<p id="correo"></p>
+<div class="acciones"><button id="actualizar">Actualizar estado</button><button id="salir">Cerrar sesión</button></div>
+</section>
+<p id="aplicativos"><a href="./">MOTRIX principal</a> · <a href="./motrix-circuito.html">MOTRIX Circuito</a></p>
+</main><script type="module" src="./motrix-formulario-cuenta.js"></script></body></html>

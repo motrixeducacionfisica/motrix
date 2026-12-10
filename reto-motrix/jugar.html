@@ -480,7 +480,15 @@ const levels=Array.from({length:levelCount},(_,i)=>{
  const name=i<levelCount/3?'Conceptos clave':i<2*levelCount/3?'Aplicación práctica':'Análisis de casos';
  return {name,questions};
 });
-const levelStorage='reto-motrix:v2:banco-completo';
+let cuentaReto=null;
+let errorCuenta=false;
+try{
+ if(localStorage.getItem('motrix-supabase-session')){
+  const {conectarReto}=await import('../motrix-cuenta.js');
+  cuentaReto=await conectarReto();
+ }
+}catch{errorCuenta=true;}
+const levelStorage='reto-motrix:v2:banco-completo'+(cuentaReto?':'+cuentaReto.id:'');
 const questionById=new Map(DATA.questions.map(q=>[q.id,q]));
 const occurrenceById=new Map(allOccurrences.map(q=>[q.id,q]));
 const canonicalId=id=>canonicalIds.get(id);
@@ -496,7 +504,9 @@ function readJourney(){
  }catch{}
  return {solved:[],active:null,seen:[],turn:0,review:{}};
 }
-const journey=readJourney();
+const guardado=readJourney();
+const journey=cuentaReto?.estado?cuentaReto.combinar(guardado,cuentaReto.estado):guardado;
+if(cuentaReto?.estado&&!guardado.active)journey.active=cuentaReto.estado.active;
 const solved=new Set(journey.solved);
 const seen=new Set(journey.seen);
 const reviewGap=10;
@@ -520,6 +530,7 @@ function bankProgress(){
 function saveJourney(){
  try{localStorage.setItem(levelStorage,JSON.stringify(journey));journeySaved=true}
  catch{journeySaved=false}
+ if(cuentaReto)cuentaReto.guardar(journey).catch(()=>{journeySaved=false;});
 }
 function saveRound(){
  if(session?.level==null)return;
@@ -578,7 +589,7 @@ function practice(){
    '<span class="level-track" aria-hidden="true"><span style="width:'+100*done/total+'%"></span></span></button></li>';
  }).join('');
  screen.innerHTML='<article class="reto-card reto-setup"><div class="reto-banner"><img class="reto-cover-image" src="assets/jhohan-manrique.webp" alt="Jhohan Manrique, profesor de Educación Física" width="640" height="640"><div><h1>RETO <span>MOTRIX</span></h1><p>Preguntas de Educación Física</p></div></div>'+
- bankProgress()+(finalized?'<p class="level-result">¡Acertaste todas las preguntas del banco!</p>':'<button class="primary" id="play-level">'+label+'</button>')+'<ol class="level-list" aria-label="Niveles del reto">'+levelsList+'</ol>'+
+ '<p><a href="../cuenta.html" target="_top">Cuenta docente</a>'+(cuentaReto?' · Avance vinculado':errorCuenta?' · No se pudo conectar la cuenta':'')+'</p>'+bankProgress()+(finalized?'<p class="level-result">¡Acertaste todas las preguntas del banco!</p>':'<button class="primary" id="play-level">'+label+'</button>')+'<ol class="level-list" aria-label="Niveles del reto">'+levelsList+'</ol>'+
  '<details class="free-practice"><summary>Práctica libre</summary><div class="controls"><label>Proceso <select id="quiz-process"><option value="todos">Combinar concursos</option><option>Ascenso</option><option>Nombramiento</option></select></label><label>Preguntas <select id="quiz-size"></select></label></div><button class="primary" id="start">Iniciar práctica</button><p id="quiz-available" class="muted"></p></details></article>';
  const playLevel=document.getElementById('play-level');
  if(playLevel)playLevel.onclick=()=>{if(active){session=active;paintQuestion();window.scrollTo(0,0)}else startLevel(next)};
