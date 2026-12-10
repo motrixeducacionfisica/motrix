@@ -38,8 +38,7 @@ function combinarAvances(local, remoto) {
   return {...local,solved,seen,turn,review};
 }
 
-export async function conectarReto() {
-  const cuenta=await cuentaActual();
+export async function conectarReto(cuenta) {
   if(cuenta?.estado!=='aprobado')return null;
   let remoto=await leerAvance(cuenta.id);
   let cola=Promise.resolve();

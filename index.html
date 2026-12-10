@@ -674,7 +674,7 @@ let ruta='inicio', enCurso=false, destinoTrasIntento=null;
 function renderReto(){
  marcarNav(5);
  window.scrollTo(0,0);
- pantalla.innerHTML='<iframe class="motrix-reto-frame" src="./reto-motrix/jugar.html?v=cuentas-docentes" title="Modo Reto MOTRIX"></iframe>';
+ pantalla.innerHTML='<iframe class="motrix-reto-frame" src="./reto-motrix/jugar.html?v=reto-aprobado" title="Modo Reto MOTRIX"></iframe>';
 }
 function mostrar(r){ruta=r;actualizarCabecera(r); if(r==='inicio')renderInicio();else if(r==='simulacro')renderSimulacro();else if(r==='progreso')renderProgreso();else if(r==='reto')renderReto();else renderAbrir(r);}
 function permiso(){return !enCurso || confirm('¿Deseas abandonar el entrenamiento? Perderás las respuestas de este intento.');}

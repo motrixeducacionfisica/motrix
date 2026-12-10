@@ -33,6 +33,7 @@ async function actualizar(){
   form.hidden=true;
   el('perfil').hidden=false;
   el('correo').textContent=cuenta.email;
+  el('abrir-reto').hidden=cuenta.estado!=='aprobado';
   status.textContent={
     pendiente:'Tu solicitud está pendiente de aprobación.',
     aprobado:'Cuenta aprobada. Tu avance del Reto se guardará en tu cuenta.',
