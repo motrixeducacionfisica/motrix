@@ -2,7 +2,10 @@
   'use strict';
 
   const secondsPerQuestion = 144;
-  const fullAscensoSeconds = 3 * 60 * 60;
+  const officialExams = {
+    'Ascenso 2026 · Primaria': {count:60, seconds:10800, label:'Ascenso 2026 · Cuadernillo completo · 3 h'},
+    'Nombramiento 2024 · Primaria': {count:75, seconds:13500, label:'Nombramiento 2024 · Cuadernillo completo · 3 h 45 min'}
+  };
   const ascensoTopics = (
     '12-08 05-01 07-01 03-05 02-01 01-08 04-03 02-07 01-06 12-08 ' +
     '08-03 05-06 14-05 11-01 02-07 02-08 10-09 10-09 13-02 03-03 ' +
@@ -224,8 +227,10 @@
     if (!rows.every(Boolean)) return;
     const pending = [];
     const mastered = [];
+    const examBlocks = [0,0];
     const totals = new Map();
     rows.forEach((q,i) => {
+      if (row.answers[i] === q.r) examBlocks[q.n <= 25 ? 0 : 1]++;
       (row.answers[i] === q.r ? mastered : pending).push(reviewCard(q,row.answers[i],i));
       const id = topicId(q);
       const score = totals.get(id) ?? {correct:0,total:0};
@@ -235,11 +240,14 @@
     });
     const breakdown = [...totals].sort((a,b) => a[1].correct/a[1].total - b[1].correct/b[1].total)
       .map(([id,r]) => '<li>' + escQuiz(topicName(id)) + ' · ' + r.correct + ' de ' + r.total + '</li>').join('');
-    const prior = historyRows().find(other => other.finished < row.finished && other.exam === row.exam && other.ids.length === row.ids.length);
+    const prior = historyRows().find(other => other.finished < row.finished && other.exam === row.exam && other.ids.length === row.ids.length && Boolean(other.official) === Boolean(row.official));
+    const officialBreakdown = row.official && row.exam.startsWith('Nombramiento')
+      ? '<p>Habilidades generales · ' + examBlocks[0] + ' de 25. Especialidad · ' + examBlocks[1] + ' de 50.</p>'
+      : row.official ? '<p>Puntaje del cuadernillo · ' + (row.correct * 1.5).toLocaleString('es-PE') + ' de 90</p>' : '';
     pantalla.innerHTML = '<section class="panel"><h2>Informe del simulacro</h2><p>' + escQuiz(row.exam || 'Exámenes combinados') +
       '</p><p><strong>' + row.correct + ' de ' + rows.length + ' correctas</strong> · Tiempo ' + timeLabel(row.elapsed) +
       '</p><p>' + row.answers.filter(a => a === null).length + ' sin responder</p>' +
-      (prior ? '<p>Intento anterior comparable · ' + prior.correct + ' de ' + prior.ids.length + ' correctas</p>' : '') +
+      officialBreakdown + (prior ? '<p>Intento anterior comparable · ' + prior.correct + ' de ' + prior.ids.length + ' correctas</p>' : '') +
       '<h3>Aciertos por tema</h3><ul>' + breakdown + '</ul><button class="action" data-menu>Volver a Entrenar</button></section>' +
       (pending.length ? '<h2>Preguntas para repasar</h2>' + pending.join('') : '') +
       (mastered.length ? '<details class="panel"><summary>Ver las respuestas correctas y sus argumentos</summary>' + mastered.join('') + '</details>' : '');
@@ -261,7 +269,8 @@
     card.innerHTML = '<h2>Simulacros cronometrados</h2><p>Ritmo de referencia de 2 min 24 s por pregunta, como en Modo Reto. Las explicaciones aparecen al entregar.</p>' +
       '<div class="mx-sim-actions">' + [5,10,30,60].map(n => '<button class="action" data-length="' + n + '">' + n +
         ' preguntas · ' + timeLabel(n * secondsPerQuestion) + '</button>').join('') + '</div>' +
-      '<button class="action" data-exam>Ascenso 2026 · Cuadernillo completo · 3 h</button><p aria-live="polite" data-notice></p>';
+      Object.entries(officialExams).map(([exam, setup]) => '<button class="action" data-exam="' + escQuiz(exam) + '">' +
+        escQuiz(setup.label) + '</button>').join('') + '<p aria-live="polite" data-notice></p>';
     panel.after(card);
     const notice = card.querySelector('[data-notice]');
     const start = (n, exam, official) => {
@@ -271,10 +280,13 @@
       if (pool.length < n) { notice.textContent = 'Este examen tiene ' + pool.length + ' preguntas disponibles.'; return; }
       const ids = (official ? [...pool].sort((a,b) => a.n - b.n) : barajar([...pool]).slice(0,n)).map(q => q.id);
       const started = Date.now();
-      launch({id:crypto.randomUUID(),exam,ids,index:0,answers:ids.map(() => null),started,deadline:started+(official ? fullAscensoSeconds : n*secondsPerQuestion)*1000});
+      launch({id:crypto.randomUUID(),exam,official:Boolean(official),ids,index:0,answers:ids.map(() => null),started,deadline:started+(official?.seconds ?? n*secondsPerQuestion)*1000});
     };
-    for (const b of card.querySelectorAll('[data-length]')) b.onclick = () => start(Number(b.dataset.length),select.value,false);
-    card.querySelector('[data-exam]').onclick = () => start(60,'Ascenso 2026 · Primaria',true);
+    for (const b of card.querySelectorAll('[data-length]')) b.onclick = () => start(Number(b.dataset.length),select.value,null);
+    for (const b of card.querySelectorAll('[data-exam]')) b.onclick = () => {
+      const setup = officialExams[b.dataset.exam];
+      start(setup.count, b.dataset.exam, setup);
+    };
     const draft = activeDraft();
     if (draft) {
       const resume = document.createElement('button');
