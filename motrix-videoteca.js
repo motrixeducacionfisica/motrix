@@ -109,11 +109,7 @@ function openVideoGallery(entries,control,mount){
  const alternate=document.createElement('button');
  alternate.type='button';
  alternate.onclick=()=>{alternateActive=!alternateActive;show();};
- const original=document.createElement('a');
- original.target='_blank';
- original.rel='noopener noreferrer';
- original.textContent='Abrir fuente';
- tools.append(expand,reload,alternate,original);
+ tools.append(expand,reload,alternate);
  const navigation=document.createElement('div');
  navigation.className='video-dialog-toolbar video-swipe-navigation';
 
@@ -135,16 +131,13 @@ function openVideoGallery(entries,control,mount){
   const provider=selected.tag==='iframe'?new URL(selected.url,location.href).hostname:'';
   viewport.classList.toggle('video-drive',provider==='drive.google.com');
   viewport.classList.toggle('video-portrait',Boolean(selected.vertical));
-  const source=selected.original||(provider==='drive.google.com'?selected.url.replace(/\/preview(?=\?|$)/,'/view'):null);
-  original.hidden=!source;
-  if(source)original.href=source;
   reload.hidden=expand.hidden=!selected.tag;
   media.title=selected.title;
   if(!selected.tag){
-   media.textContent='La fuente requiere acceso para este video. Puedes consultar el archivo original.';
+   media.textContent='La fuente requiere acceso para reproducir este video.';
   }else if(selected.tag==='video'){
    media.controls=true;
-   media.controlsList='nodownload';
+   media.setAttribute('controlslist','nodownload');
    media.playsInline=true;
    media.preload='metadata';
    if(selected.poster)media.poster=selected.poster;

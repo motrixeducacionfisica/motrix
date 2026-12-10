@@ -44,6 +44,7 @@
   };
   let profile = 'visita';
   let account;
+  let greetingName = '';
   let client;
   let online = 'dispositivo';
   let session;
@@ -51,6 +52,7 @@
   let work = Promise.resolve();
   const key = type => 'motrix:simulacros:v1:' + section + ':' + profile + ':' + type;
   const historyRows = () => read(key('historial'), []);
+  window.motrixPrivateKey = legacy => key('local:' + legacy);
   const merge = (local, remote) => [...new Map([...remote, ...local].map(row => [row.id, row])).values()]
     .sort((a,b) => b.finished - a.finished).slice(0, 20);
   async function sync() {
@@ -87,7 +89,14 @@
   const profileReady = (async () => {
     try {
       const module = await import('./motrix-cuenta.js');
+      if (!localStorage.getItem('motrix-supabase-session')) return;
       const current = await module.cuentaActual();
+      if (current) {
+        const {data:{session}} = await module.auth.auth.getSession();
+        const user = session?.user;
+        const name = user?.user_metadata?.full_name || user?.user_metadata?.name;
+        greetingName = String(name || current.email?.split('@')[0] || '').trim().slice(0,70);
+      }
       if (current?.estado === 'aprobado') {
         client = module.auth;
         account = current;
@@ -299,19 +308,66 @@
   empezarQuiz = function (mode, count) { stopClock(); startLegacy(mode,count); };
   function addResumeButton() {
     if (pantalla.querySelector('[data-mx-resume-home]')) return;
+    const card = document.createElement('section');
+    card.className = 'panel mx-docente-asistente';
+    card.dataset.mxResumeHome = '';
+    const heading = document.createElement('h2');
+    const message = document.createElement('p');
     const button = document.createElement('button');
     button.className = 'action';
-    button.textContent = 'Continuar mi preparación';
-    button.dataset.mxResumeHome = '';
-    button.onclick = () => navegar('progreso');
-    pantalla.querySelector('.home-hero')?.after(button);
+    const open = document.createElement('button');
+    open.className = 'action';
+    open.textContent = 'Ver mi progreso';
+    open.onclick = () => navegar('progreso');
+    card.append(heading,message,button,open);
+    pantalla.querySelector('.home-hero')?.after(card);
+    function paint() {
+      if (!card.isConnected) return;
+      const draft = activeDraft();
+      const latest = historyRows()[0];
+      heading.textContent = greetingName ? 'Hola, ' + greetingName : 'Bienvenido a MOTRIX';
+      message.textContent = 'Haz un simulacro para recibir sugerencias de repaso según tus respuestas.';
+      button.textContent = 'Empezar un simulacro';
+      button.onclick = () => navegar('simulacro');
+      if (draft && draft.deadline > Date.now()) {
+        const answered = draft.answers.filter(a => a !== null).length;
+        message.textContent = 'Te quedaste en la pregunta ' + (draft.index + 1) + ' de ' + draft.ids.length +
+          '. Llevas ' + answered + ' de ' + draft.ids.length + ' preguntas respondidas.';
+        button.textContent = 'Retomar mi simulacro';
+        button.onclick = () => navegar('simulacro');
+      } else if (draft) {
+        message.textContent = 'Terminó el tiempo de tu simulacro. Abre el intento guardado para ver el resultado.';
+        button.textContent = 'Abrir intento guardado';
+      } else if (latest) {
+        const missed = latest.ids.length - latest.correct;
+        const score = 'En tu último simulacro acertaste ' + latest.correct + ' de ' + latest.ids.length + '.';
+        message.textContent = score + (missed ? ' Tienes ' + missed + ' preguntas por repasar.' : ' Puedes probar otro cuadernillo.');
+        button.textContent = 'Ver mi último informe';
+        button.onclick = () => navegar('progreso');
+        if (missed) bankReady().then(() => {
+          if (!card.isConnected || activeDraft() || historyRows()[0]?.id !== latest.id) return;
+          const counts = new Map();
+          lookup(latest.ids).forEach((q,i) => {
+            if (!q || latest.answers[i] === q.r) return;
+            const topic = topicId(q);
+            if (topic && topic !== 'general') counts.set(topic,(counts.get(topic) ?? 0)+1);
+          });
+          const topics = [...counts].sort((a,b) => b[1]-a[1]).slice(0,3).map(([id]) => topicName(id));
+          if (topics.length) message.textContent = score + ' Te conviene repasar ' +
+            new Intl.ListFormat('es-PE').format(topics) + '.';
+        }).catch(()=>{});
+      }
+    }
+    paint();
+    profileReady.then(paint);
+    profileReady.then(()=>work).then(paint);
   }
   renderInicio = function () { homeLegacy(); addResumeButton(); };
   if (ruta === 'inicio') addResumeButton();
   renderProgreso = async function () {
-    progressLegacy();
     await profileReady;
     if (ruta !== 'progreso') return;
+    progressLegacy();
     const card = document.createElement('section');
     card.className = 'panel';
     pantalla.prepend(card);
