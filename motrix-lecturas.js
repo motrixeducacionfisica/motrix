@@ -48,6 +48,18 @@
     return { actions, orient, get angle() { return angle; } };
   }
 
+  const privatePdfNames = new Set([
+    'flexibilidad-laminas.pdf', 'fuerza-laminas.pdf',
+    'resistencia-laminas.pdf', 'velocidad-laminas.pdf'
+  ]);
+
+  function privatePdfName(url) {
+    const base = new URL('./lector-pdf/', location.href);
+    if (url.origin !== base.origin || !url.pathname.startsWith(base.pathname)) return null;
+    const name = url.pathname.slice(base.pathname.length);
+    return privatePdfNames.has(name) ? name : null;
+  }
+
   function pdfSource(href) {
     const source = new URL(href, location.href);
     if (source.protocol !== 'https:' && source.origin !== location.origin) return null;
@@ -77,8 +89,17 @@
   }
 
   async function loadPdf(url) {
-    const sources = [url];
     const source = new URL(url, location.href);
+    const privateName = privatePdfName(source);
+    if (privateName) {
+      const { auth } = await import('./motrix-cuenta.js');
+      const { data: { session }, error: sessionError } = await auth.auth.getSession();
+      if (sessionError || !session) throw new Error('Cuenta requerida');
+      const { data, error } = await auth.storage.from('motrix-materiales').download(privateName);
+      if (error || !data) throw new Error('Material privado no disponible para esta cuenta');
+      return decodePdf(await data.arrayBuffer());
+    }
+    const sources = [url];
     if (source.hostname === 'drive.usercontent.google.com') {
       const alternate = new URL('https://drive.google.com/uc');
       alternate.search = source.search;
@@ -220,6 +241,14 @@
     state.document.then(mount).catch(error => {
       delete state.document;
       if (disposed || !parent.isConnected) return;
+      if (privatePdfName(new URL(url, location.href))) {
+        progress.textContent = 'Este material está disponible para docentes con una cuenta aprobada.';
+        const accountLink = document.createElement('a');
+        accountLink.href = './cuenta.html';
+        accountLink.textContent = 'Entrar a mi cuenta';
+        progress.append(document.createTextNode(' '), accountLink);
+        return;
+      }
       console.warn('MOTRIX: lectura por hojas', error.name, error.message);
       progress.textContent = 'Este documento no está disponible para lectura en línea. Si ya tienes el PDF, puedes abrirlo en este visor.';
       const field = document.createElement('input');
