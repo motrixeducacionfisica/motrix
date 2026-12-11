@@ -638,7 +638,7 @@ let preguntas=[], banco=[], actual=0, aciertos=0, bloqueado=false, modo='rapida'
 const escQuiz=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const barajar=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 function erroresGuardados(){try{return JSON.parse(localStorage.getItem((window.motrixPrivateKey?.('motrixErrores') ?? 'motrixErrores'))||'[]')}catch{return []}}
-async function renderSimulacro(){marcarNav(2);enCurso=false;clearInterval(timer);window.scrollTo(0,0);pantalla.innerHTML='<p>Cargando banco de preguntas…</p>';try{if(!banco.length){const r=await fetch('./preguntas.json?rev=contextos-cuadernillo-2');if(!r.ok)throw Error();banco=await r.json();}if(ruta!=='simulacro')return;const exams=[...new Set(banco.map(q=>q.concurso+' '+q.year+' · '+q.nivel))];pantalla.innerHTML=`<div class="panel"><label for="examenFiltro">Examen</label><select id="examenFiltro" style="width:100%;padding:12px;margin:8px 0"><option value="">Todos los exámenes</option>${exams.map(x=>`<option>${escQuiz(x)}</option>`).join('')}</select><button class="action" onclick="empezarQuiz('rapida',10)">Práctica rápida · 10 preguntas</button><button class="action" onclick="empezarQuiz('examen',0)">Practicar selección completa en orden</button><button class="action" onclick="empezarQuiz('simulacro',30)">Simulacro · 30 preguntas</button><button class="action" onclick="empezarQuiz('simulacro',60)">Simulacro · 60 preguntas</button><button class="action" onclick="empezarQuiz('errores',0)">Repasar mis errores (${erroresGuardados().length})</button></div>`;}catch(e){pantalla.innerHTML='<p>No se pudo cargar preguntas.json?rev=contextos-cuadernillo-2"action" onclick="renderSimulacro()">Reintentar</button>';}}
+async function renderSimulacro(){marcarNav(2);enCurso=false;clearInterval(timer);window.scrollTo(0,0);pantalla.innerHTML='<p>Cargando banco de preguntas…</p>';try{if(!banco.length){const r=await fetch('./preguntas.json?rev=cneb-desde-2018');if(!r.ok)throw Error();banco=await r.json();}if(ruta!=='simulacro')return;const exams=[...new Set(banco.map(q=>q.concurso+' '+q.year+' · '+q.nivel))];pantalla.innerHTML=`<div class="panel"><label for="examenFiltro">Examen</label><select id="examenFiltro" style="width:100%;padding:12px;margin:8px 0"><option value="">Todos los exámenes</option>${exams.map(x=>`<option>${escQuiz(x)}</option>`).join('')}</select><button class="action" onclick="empezarQuiz('rapida',10)">Práctica rápida · 10 preguntas</button><button class="action" onclick="empezarQuiz('examen',0)">Practicar selección completa en orden</button><button class="action" onclick="empezarQuiz('simulacro',30)">Simulacro · 30 preguntas</button><button class="action" onclick="empezarQuiz('simulacro',60)">Simulacro · 60 preguntas</button><button class="action" onclick="empezarQuiz('errores',0)">Repasar mis errores (${erroresGuardados().length})</button></div>`;}catch(e){pantalla.innerHTML='<p>No se pudo cargar preguntas.json?rev=cneb-desde-2018"action" onclick="renderSimulacro()">Reintentar</button>';}}
 let rotacionEntrenar;
 function empezarQuiz(m,n){modo=m;filtro=document.getElementById('examenFiltro').value;let pool=banco.filter(q=>!filtro||q.concurso+' '+q.year+' · '+q.nivel===filtro);if(m==='errores')pool=pool.filter(q=>erroresGuardados().includes(q.id));if(!pool.length){alert('No hay preguntas para esta selección.');return;}if(m==='examen')preguntas=pool;
 else if(m==='errores')preguntas=barajar(pool);
@@ -692,7 +692,7 @@ let ruta='inicio', enCurso=false, destinoTrasIntento=null;
 function renderReto(){
  marcarNav(5);
  window.scrollTo(0,0);
- pantalla.innerHTML='<iframe class="motrix-reto-frame" src="./reto-motrix/jugar.html?v=sin-duplicados" title="Modo Reto MOTRIX"></iframe>';
+ pantalla.innerHTML='<iframe class="motrix-reto-frame" src="./reto-motrix/jugar.html?v=cneb-desde-2018" title="Modo Reto MOTRIX"></iframe>';
 }
 window.addEventListener('message',event=>{
  const frame=pantalla.querySelector('.motrix-reto-frame');
@@ -1638,7 +1638,7 @@ function montarPracticaEstudio(seccion,tema,elegir,encabezado,clave=tema){
   zona.textContent="Cargando preguntas…";
   try{
    if(!intento){
-    if(!banco.length){const r=await fetch("./preguntas.json?rev=contextos-cuadernillo-2");if(!r.ok)throw Error();banco=await r.json();}
+    if(!banco.length){const r=await fetch("./preguntas.json?rev=cneb-desde-2018");if(!r.ok)throw Error();banco=await r.json();}
     const items=elegir(banco);
     if(!items.length){zona.textContent="Aún no hay preguntas de examen vinculadas a este tema.";return;}
     guardarIntento({items,indice:0,respuestas:[],repaso:false});
@@ -1803,6 +1803,6 @@ abrirTemaEstudio=function(id){
 };
 </script>
 <script src="./motrix-videoteca.js?v=drive-sin-salida"></script>
-<script src="./motrix-simulacros.js?v=contextos-cuadernillo-2"></script>
+<script src="./motrix-simulacros.js?v=cneb-desde-2018"></script>
 </body>
 </html>

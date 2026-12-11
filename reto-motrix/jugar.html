@@ -275,7 +275,7 @@ const questionGroups=new Map();
 const canonicalIds=new Map();
 screen.innerHTML='<p role="status">Cargando preguntas de especialidad…</p>';
 try{
- const response=await fetch('../preguntas.json?rev=contextos-cuadernillo-2');
+ const response=await fetch('../preguntas.json?rev=cneb-desde-2018');
  if(!response.ok)throw new Error('Banco no disponible');
  const bank=await response.json();
  const specialty=bank.filter(q=>q.concurso==='Ascenso'||(q.concurso==='Nombramiento'&&Number(q.n)>=specialtyStart[q.year]));
