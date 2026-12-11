@@ -113,7 +113,7 @@
   };
   const bankReady = async () => {
     if (banco.length) return;
-    const response = await fetch('./preguntas.json?rev=retroalimentacion-completa');
+    const response = await fetch('./preguntas.json?rev=contextos-cuadernillo-2');
     if (!response.ok) throw Error('Banco no disponible');
     banco = await response.json();
   };
