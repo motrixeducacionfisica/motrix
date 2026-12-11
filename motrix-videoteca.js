@@ -352,6 +352,11 @@ function ensureVideoStyles(){
  }
 }
 
+/* Drive displays an external-open control inside its cross-origin iframe. */
+.video-gallery-viewport.video-drive>iframe{
+ clip-path:polygon(0 0,calc(100% - 60px) 0,calc(100% - 60px) 60px,100% 60px,100% 100%,0 100%);
+}
+
 `;
     document.head.append(styles);
   }
