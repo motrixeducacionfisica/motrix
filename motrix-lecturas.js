@@ -60,9 +60,17 @@
     return privatePdfNames.has(name) ? name : null;
   }
 
+  const cnebId = '13ep8Gn57ZDSXGOcLHBOwXs1o52lV9tFn';
+  const cnebPages = [21,29,30,31,32,33,34,35,36,37,38,48,49,50,51,52,53,54,55,56,57,58,59,60,170,171,172,173,176,177,178,179,180,181];
+  function isCneb(url) {
+    return (url.hostname === 'drive.google.com' && url.pathname.startsWith('/file/d/' + cnebId + '/')) ||
+      (url.hostname === 'www.minedu.gob.pe' && url.pathname === '/curriculo/pdf/curriculo-nacional-de-la-educacion-basica.pdf');
+  }
+
   function pdfSource(href) {
     const source = new URL(href, location.href);
     if (source.protocol !== 'https:' && source.origin !== location.origin) return null;
+    if (isCneb(source)) return new URL('./lector-pdf/cneb-seleccion.pdf', location.href).href;
     if (source.hostname !== 'drive.google.com') {
       return /\.pdf$/i.test(source.pathname) ? source.href : null;
     }
@@ -108,7 +116,7 @@
     let failure;
     for (const href of sources) {
       try {
-        const response = await fetch(href, { credentials: 'omit', signal: AbortSignal.timeout(20000) });
+        const response = await fetch(href, { credentials: 'omit', signal: AbortSignal.timeout(7000) });
         if (!response.ok) throw new Error('HTTP ' + response.status);
         const bytes = await response.arrayBuffer();
         if (new TextDecoder().decode(bytes.slice(0, 1024)).includes('%PDF-')) return decodePdf(bytes);
@@ -171,15 +179,18 @@
       async function paint() {
         const index = ++request;
         rendering?.cancel();
-        const number = state.page = Math.max(1, Math.min(state.page, pdf.numPages));
+        const pages = state.pages;
+        const total = pages?.length || pdf.numPages;
+        const number = state.page = Math.max(1, Math.min(state.page, total));
+        const pdfPage = pages ? cnebPages.indexOf(pages[number - 1]) + 1 : number;
         const angle = state.rotations.get(number) || 0;
-        status.textContent = 'Hoja ' + number + ' de ' + pdf.numPages;
+        status.textContent = pages ? 'Pág. impresa ' + pages[number - 1] + ' · Hoja ' + number + ' de ' + total : 'Hoja ' + number + ' de ' + total;
         previous.disabled = number === 1;
-        next.disabled = number === pdf.numPages;
+        next.disabled = number === total;
         reset.disabled = angle === 0;
         canvas.setAttribute('aria-label', title + ', hoja ' + number);
         try {
-          const page = await pdf.getPage(number);
+          const page = await pdf.getPage(pdfPage);
           if (disposed || index !== request) return;
           const viewport = page.getViewport({ scale: 1, rotation: (page.rotate + angle) % 360 });
           const size = Math.min(3, 1800 / Math.max(viewport.width, viewport.height));
@@ -195,7 +206,7 @@
       }
       function move(direction) {
         const nextPage = state.page + direction;
-        if (nextPage < 1 || nextPage > pdf.numPages) return;
+        if (nextPage < 1 || nextPage > (state.pages?.length || pdf.numPages)) return;
         state.page = nextPage;
         paint();
       }
@@ -250,32 +261,42 @@
         return;
       }
       console.warn('MOTRIX: lectura por hojas', error.name, error.message);
-      progress.textContent = 'Este documento no está disponible para lectura en línea. Si ya tienes el PDF, puedes abrirlo en este visor.';
-      const field = document.createElement('input');
-      field.type = 'file';
-      field.accept = 'application/pdf,.pdf';
-      const label = document.createElement('label');
-      label.append('Cargar PDF de mi dispositivo ', field);
-      progress.append(document.createElement('br'), label);
-      field.addEventListener('change', async () => {
-        const file = field.files[0];
-        if (!file) return;
-        try {
-          const job = file.arrayBuffer().then(decodePdf);
-          const pdf = await job;
-          if (disposed || !parent.isConnected) return;
-          state.document = job;
-          mount(pdf);
-        } catch {
-          progress.firstChild.textContent = 'No se pudo leer ese PDF. Selecciona otro archivo. ';
-        }
-      });
+      const origin = new URL(href, location.href);
+      progress.textContent = 'No se pudo cargar la lectura por páginas.';
+      if (origin.origin !== location.origin && origin.protocol === 'https:') {
+        const frame = document.createElement('iframe');
+        frame.title = title + ' · Vista previa';
+        frame.setAttribute('sandbox', 'allow-scripts allow-same-origin');
+        frame.referrerPolicy = 'no-referrer';
+        frame.src = previewFor(href);
+        frame.style.cssText = 'width:100%;height:65vh;min-height:360px;border:0;display:block';
+        progress.textContent = 'Vista previa del documento';
+        parent.append(frame);
+      }
+      const retry = button('Reintentar lectura');
+      retry.className = 'action';
+      retry.onclick = () => {
+        disposed = true;
+        parent.replaceChildren();
+        showBook(parent, href, title, state);
+      };
+      progress.append(document.createTextNode(' '), retry);
     });
     return () => { disposed = true; gestures.abort(); rendering?.cancel(); };
   }
 
-  function createBookState(href) {
-    const page = Number(new URL(href, location.href).hash.match(/^#page=(\d+)$/)?.[1]);
+  function createBookState(href, title = '') {
+    const source = new URL(href, location.href);
+    if (isCneb(source)) {
+      const printed = title.match(/págs?\. impresas? (.+)$/i)?.[1];
+      const ranges = [...(printed || '').matchAll(/(\d+)(?:[–-](\d+))?/g)].map(m => [+m[1], +(m[2] || m[1])]);
+      if (!ranges.length && /orientaciones pedagógicas/i.test(title)) ranges.push([170,173]);
+      const pages = ranges.length ? cnebPages.filter(n => ranges.some(([a,b]) => n >= a && n <= b)) : cnebPages;
+      const requested = Number(source.hash.match(/^#page=(\d+)$/)?.[1]) - 2;
+      const selected = pages.length ? pages : cnebPages;
+      return { page: Math.max(1, selected.indexOf(requested) + 1), pages: selected, rotations: new Map() };
+    }
+    const page = Number(source.hash.match(/^#page=(\d+)$/)?.[1]);
     return { page: Math.max(1, page || 1), rotations: new Map() };
   }
 
@@ -320,7 +341,7 @@
     dialog.append(toolbar, reading);
     let stopBook;
     if (!image) {
-      const state = bookStates.get(link) || createBookState(href);
+      const state = bookStates.get(link) || createBookState(href, heading.textContent);
       stopBook = showBook(reading, href, heading.textContent, { ...state, rotations: state.rotations });
     }
     dialog.addEventListener('close', () => {
@@ -374,7 +395,7 @@
       const slide = slides[index];
       stopBook?.();
       reading.replaceChildren();
-      if (!states.has(slide.href)) states.set(slide.href, createBookState(slide.href));
+      if (!states.has(slide.href)) states.set(slide.href, createBookState(slide.href, slide.title));
       const state = states.get(slide.href);
       bookStates.set(expand, state);
       stopBook = showBook(reading, slide.href, slide.title, state);
