@@ -275,7 +275,7 @@ const questionGroups=new Map();
 const canonicalIds=new Map();
 screen.innerHTML='<p role="status">Cargando preguntas de especialidad…</p>';
 try{
- const response=await fetch('../preguntas.json?rev=retroalimentacion-completa');
+ const response=await fetch('../preguntas.json?rev=contextos-repaso');
  if(!response.ok)throw new Error('Banco no disponible');
  const bank=await response.json();
  const specialty=bank.filter(q=>q.concurso==='Ascenso'||(q.concurso==='Nombramiento'&&Number(q.n)>=specialtyStart[q.year]));
@@ -323,6 +323,10 @@ function render(){
  if(route==='inicio'){cover();return;}
  const page=route==='panel'?'inicio':Object.hasOwn(sections,route)?route:'inicio';
  document.querySelector('nav').innerHTML=Object.entries(sections).map(([name,label])=>'<button data-go="'+(name==='inicio'?'panel':name)+'" '+(name===page?'aria-current="page"':'')+'>'+label+'</button>').join('');
+ if(page==='practicar'&&/^repaso-\d+$/.test(id??'')){
+  const level=Number(id.slice(7));
+  if(levels[level]){reviewLevel(level);return;}
+ }
  if(page==='estudiar'&&id==='ascenso'){ascensoStudy();return;}
  if(page==='estudiar'&&id?.startsWith('cpm-')){const i=Number(id.slice(4))-1;if(cpmTopics[i]){cpmTopic(i);return;}}
  if(page==='estudiar'&&id==='biblioteca'){libraryStudy();return;}
@@ -495,7 +499,7 @@ function readingLoad(question){
  const words=text.replace(/\\n/g,' ').match(/[\p{L}\p{N}]+/gu)?.length??0;
  const figures=context.filter(part=>part.image).length+(question.images??[]).length;
  // Una figura también requiere tiempo para observar e interpretar.
- return words+35*figures;
+ return words+35*figures+(question.previousContextWordCount??0);
 }
 const bankOrder=DATA.questions
  .map(question=>({question,load:readingLoad(question)}))
@@ -603,7 +607,7 @@ function practice(){
   const done=total-pendingQuestions(i).length;
   const status=done===total?'Completado':i<completed?'Pendiente de repaso':i===completed?'Disponible':'Bloqueado';
   const state=done===total?'complete':i<completed?'review':i===completed?'available':'locked';
-  return '<li><button class="level-card" type="button" data-level="'+i+'" data-state="'+state+'" '+(i!==completed?'disabled':'aria-current="step"')+'>'+
+  return '<li><button class="level-card" type="button" data-level="'+i+'" data-state="'+state+'" '+(state==='available'?'aria-current="step"':state==='review'?'':'disabled')+'>'+
    '<span class="level-card-head"><span class="level-number"><span class="sr-only">Nivel </span>'+String(i+1).padStart(2,'0')+'</span><span class="level-status">'+status+'</span></span>'+
    '<strong>'+level.name+'</strong><small>'+done+' de '+total+' acertadas</small>'+
    '<span class="level-track" aria-hidden="true"><span style="width:'+100*done/total+'%"></span></span></button></li>';
@@ -615,6 +619,7 @@ function practice(){
  if(playLevel)playLevel.onclick=()=>{if(active){session=active;paintQuestion();window.scrollTo(0,0)}else startLevel(next)};
  screen.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>{
   const level=Number(b.dataset.level);
+  if(b.dataset.state==='review'){navigate('practicar/repaso-'+level);window.scrollTo(0,0);return}
   if(active&&active.level===level){session=active;paintQuestion();window.scrollTo(0,0);return}
   if(active){session=active;paintQuestion();window.scrollTo(0,0);return}
   startLevel(level);
@@ -623,6 +628,44 @@ function practice(){
  const options=()=>{const count=practicePool(process.value).length;size.innerHTML=[5,10,60].map(n=>'<option '+(n>count?'disabled':'')+'>'+n+'</option>').join('');document.getElementById('quiz-available').textContent=count+' preguntas oficiales disponibles.'};
  process.onchange=options;options();
  start.onclick=()=>{const questions=selectQuestions(Number(size.value),process.value);if(questions.length)beginRound(questions)};
+}
+let studyMapping;
+async function reviewLevel(level){
+ const pending=pendingQuestions(level);
+ screen.innerHTML='<article class="reto-card reto-setup">'+
+  button('Volver a los niveles','practicar')+
+  '<h1>Repaso del nivel '+(level+1)+'</h1><div id="level-review" aria-live="polite">Buscando temas de estudio…</div></article>';
+ const panel=document.getElementById('level-review');
+ try{
+  studyMapping??=await fetch('./temas-repaso.json').then(response=>{
+   if(!response.ok)throw Error('Temas no disponibles');
+   return response.json();
+  });
+ }catch{
+  if(panel.isConnected){
+   panel.innerHTML='<p>No se pudieron cargar los temas.</p><button class="secondary" type="button">Reintentar</button>';
+   panel.querySelector('button').onclick=()=>reviewLevel(level);
+  }
+  return;
+ }
+ if(!panel.isConnected)return;
+ panel.innerHTML=pending.map(q=>{
+  const group=questionGroups.get(duplicateBankIds[q.bankId]??q.bankId)??[q];
+  const ids=new Set(group.flatMap(entry=>studyMapping[entry.bankId]??[]));
+  const links=topics.filter(t=>ids.has(t.id)).map(t=>
+   '<button class="secondary" type="button" data-study-topic="'+clean(t.id)+'">Estudiar '+clean(t.nombre)+'</button>'
+  ).join('');
+  return '<article class="card"><h2>'+clean(q.p)+'</h2>'+
+   (links?'<div class="actions">'+links+'</div>':'<p>Esta pregunta aún no tiene un tema vinculado.</p>')+
+   '<details><summary>Ver explicación</summary>'+answerFeedback(q,null)+'</details></article>';
+ }).join('')||'<p>Ya acertaste todas las preguntas de este nivel.</p>';
+ panel.addEventListener('click',event=>{
+  const control=event.target.closest('[data-study-topic]');
+  if(!control)return;
+  const id=control.dataset.studyTopic;
+  if(window.parent!==window)window.parent.postMessage({type:'motrix:study-topic',id},location.origin);
+  else {navigate('estudiar/'+id);window.scrollTo(0,0);}
+ });
 }
 function image(src){return /^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(src??'')?'<img class="question-image" src="'+clean(src)+'" alt="Figura del caso de examen">':''}
 // Dos horas de la prueba para 50 preguntas de especialidad.
@@ -676,7 +719,7 @@ function answerFeedback(q,chosen,review=false){
  const answer=i=>clean(letter(i)+'. '+q.a[i]);
  const correct=chosen===q.r;
  return '<div class="feedback '+(correct?'feedback-correct':'feedback-wrong')+'">'+
- (!correct?'<p><strong>Tu respuesta.</strong> '+answer(chosen)+'</p>':'')+
+ (!correct&&chosen!=null?'<p><strong>Tu respuesta.</strong> '+answer(chosen)+'</p>':'')+
  ((review||!correct)?'<p><strong>Respuesta correcta.</strong> '+answer(q.r)+'</p>':'')+
  '<p><strong>¿Por qué es correcta?</strong> '+clean(q.e)+'</p>'+
  '<small class="source-line">'+clean(q.concurso+' '+q.year+' · '+q.form+' · Pregunta '+q.n)+
