@@ -715,12 +715,13 @@ function mxVideoSource(raw){
 function mxAbrirVideoEnFicha(link,title){
  const source=mxVideoSource(link.href);
  if(!source)return;
- const original=link.href;
+ const entry={...source,control:link,title};
  link.setAttribute('aria-expanded','false');
  link.textContent='Reproducir video';
  link.addEventListener('click',e=>{
   if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
   e.preventDefault();
+  if(window.abrirGaleriaVideosMotrix){window.abrirGaleriaVideosMotrix([entry],link);return;}
   const current=document.querySelector('.mx-video-player');
   const same=current?.previousElementSibling===link;
   if(current){
@@ -1223,7 +1224,7 @@ abrirTemaEstudio=function(id){
  mxDrivePanel(pantalla,items,'Materiales de estudio',pantalla.lastElementChild);
 };
 </script>
-<script src="./motrix-videoteca.js?v=consulta-en-app"></script>
+<script src="./motrix-videoteca.js?v=controles-moviles"></script>
 <script src="./motrix-simulacros.js?v=asistente-docente"></script>
 </body>
 </html>

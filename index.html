@@ -896,7 +896,7 @@ function mxAbrirVideoEnFicha(link,title){
   e.preventDefault();
   const scope=link.closest('.mx-esquema-recursos')||pantalla;
   const list=Array.from(scope.querySelectorAll('[data-mx-study-video]'),a=>mxStudyVideoEntries.get(a)).filter(Boolean);
-  if(list.length>1&&window.abrirGaleriaVideosMotrix){
+  if(list.length&&window.abrirGaleriaVideosMotrix){
    window.abrirGaleriaVideosMotrix(list,link);
    return;
   }
@@ -1789,7 +1789,7 @@ abrirTemaEstudio=function(id){
  montarRetoMotriz(panel);
 };
 </script>
-<script src="./motrix-videoteca.js?v=consulta-en-app"></script>
+<script src="./motrix-videoteca.js?v=controles-moviles"></script>
 <script src="./motrix-simulacros.js?v=asistente-docente"></script>
 </body>
 </html>
