@@ -919,12 +919,14 @@ function mxAbrirVideoEnFicha(link,title){
   if(source.vertical){media.style.aspectRatio='9 / 16';media.style.maxWidth='min(100%, 360px, 38svh)';media.style.marginInline='auto';}
   if(source.tag==='iframe'){
    media.title=title;
-   media.allow='encrypted-media; picture-in-picture; fullscreen';
-   media.allowFullscreen=true;
+   media.allow="encrypted-media; fullscreen 'none'";
    media.setAttribute('sandbox','allow-scripts allow-same-origin allow-presentation');
    media.referrerPolicy='strict-origin-when-cross-origin';
   }else{
    media.controls=true;
+   media.setAttribute('controlslist','nodownload nofullscreen noremoteplayback');
+   media.disablePictureInPicture=true;
+   media.disableRemotePlayback=true;
    media.playsInline=true;
    media.preload='metadata';
    media.setAttribute('aria-label',title);
@@ -1792,7 +1794,7 @@ abrirTemaEstudio=function(id){
  montarRetoMotriz(panel);
 };
 </script>
-<script src="./motrix-videoteca.js?v=visor-interno"></script>
+<script src="./motrix-videoteca.js?v=encuadre-interno"></script>
 <script src="./motrix-simulacros.js?v=asistente-docente"></script>
 </body>
 </html>
