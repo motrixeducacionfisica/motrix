@@ -48,7 +48,17 @@
     return { actions, orient, get angle() { return angle; } };
   }
 
+  const privateDrivePdfs = new Map([
+    ['1dSUqJ8p63MxcfZ6akoYGAYOg_JKoMBNW', 'buenas-practicas-comunicacion.pdf'],
+    ['1MaLoXOlyUNfKvo2OzE1AYv9jSK82Wl_f', 'buenas-practicas-salud.pdf'],
+    ['1_z3UvIwpXdbEfW6jdoT9MRcgVA7xO1sV', 'actividad-fisica-unicef.pdf'],
+    ['1L0t_G3E_dx95Z4DJxk-EUSZW4syh1O0Z', 'oficio-00052-2026.pdf'],
+    ['1oyg8RCDtl8i_DQit9UNZ0Hf8VqE59xaN', 'pardef-2026.pdf'],
+    ['1uERKdQZypX_HMG-Rw1zm_FHmO7Y0lVED', 'esquema-corporal-extracto.pdf'],
+    ['1bxN7Z3v3N5TNjIks7BXVdVfNShQ_JoG-', 'principios-pedagogicos-extracto.pdf']
+  ]);
   const privatePdfNames = new Set([
+    ...privateDrivePdfs.values(),
     'flexibilidad-laminas.pdf', 'fuerza-laminas.pdf',
     'resistencia-laminas.pdf', 'velocidad-laminas.pdf'
   ]);
@@ -76,6 +86,7 @@
     }
     const id = source.pathname.match(/^\/file\/d\/([\w-]+)(?:\/|$)/)?.[1] || source.searchParams.get('id');
     if (!id || !/^[\w-]+$/.test(id)) return null;
+    if (privateDrivePdfs.has(id)) return new URL('./lector-pdf/' + privateDrivePdfs.get(id), location.href).href;
     if (id === '1QQ9dlXS9GlXxPaUKgDZWnNKFZ2Bi9LzY') return new URL('./lector-pdf/corporeidad-minedu.pdf', location.href).href;
     if (id === '1UzHgu9KklXgSNZr977xgJrsBVykozvHD') return new URL('./lector-pdf/fuerza-laminas.pdf', location.href).href;
     const url = new URL('https://drive.usercontent.google.com/download');
