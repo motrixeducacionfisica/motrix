@@ -716,10 +716,12 @@ function mxAbrirVideoEnFicha(link,title){
  const source=mxVideoSource(link.href);
  if(!source)return;
  const entry={...source,control:link,title};
+ link.removeAttribute('target');
+ link.href='#video';
  link.setAttribute('aria-expanded','false');
  link.textContent='Reproducir video';
  link.addEventListener('click',e=>{
-  if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+  if(e.defaultPrevented)return;
   e.preventDefault();
   if(window.abrirGaleriaVideosMotrix){window.abrirGaleriaVideosMotrix([entry],link);return;}
   const current=document.querySelector('.mx-video-player');
@@ -740,6 +742,7 @@ function mxAbrirVideoEnFicha(link,title){
    media.title=title;
    media.allow='encrypted-media; picture-in-picture; fullscreen';
    media.allowFullscreen=true;
+   media.setAttribute('sandbox','allow-scripts allow-same-origin allow-presentation');
    media.referrerPolicy='strict-origin-when-cross-origin';
   }else{
    media.controls=true;
@@ -1224,7 +1227,7 @@ abrirTemaEstudio=function(id){
  mxDrivePanel(pantalla,items,'Materiales de estudio',pantalla.lastElementChild);
 };
 </script>
-<script src="./motrix-videoteca.js?v=visor-horizontal"></script>
+<script src="./motrix-videoteca.js?v=visor-interno"></script>
 <script src="./motrix-simulacros.js?v=asistente-docente"></script>
 </body>
 </html>

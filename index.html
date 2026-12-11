@@ -889,10 +889,12 @@ function mxAbrirVideoEnFicha(link,title){
  link.dataset.mxStudyVideo='1';
  mxStudyVideoEntries.set(link,{...source,control:link,title,original});
  mxScheduleStudyCarousel(link);
+ link.removeAttribute('target');
+ link.href='#video';
  link.setAttribute('aria-expanded','false');
  link.textContent='Reproducir video';
  link.addEventListener('click',e=>{
-  if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+  if(e.defaultPrevented)return;
   e.preventDefault();
   const scope=link.closest('.mx-esquema-recursos')||pantalla;
   const list=Array.from(scope.querySelectorAll('[data-mx-study-video]'),a=>mxStudyVideoEntries.get(a)).filter(Boolean);
@@ -919,6 +921,7 @@ function mxAbrirVideoEnFicha(link,title){
    media.title=title;
    media.allow='encrypted-media; picture-in-picture; fullscreen';
    media.allowFullscreen=true;
+   media.setAttribute('sandbox','allow-scripts allow-same-origin allow-presentation');
    media.referrerPolicy='strict-origin-when-cross-origin';
   }else{
    media.controls=true;
@@ -1789,7 +1792,7 @@ abrirTemaEstudio=function(id){
  montarRetoMotriz(panel);
 };
 </script>
-<script src="./motrix-videoteca.js?v=visor-horizontal"></script>
+<script src="./motrix-videoteca.js?v=visor-interno"></script>
 <script src="./motrix-simulacros.js?v=asistente-docente"></script>
 </body>
 </html>

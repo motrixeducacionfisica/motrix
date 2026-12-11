@@ -194,6 +194,7 @@ function openVideoGallery(entries,control,mount){
    },{once:true});
   }else{
    media.loading='eager';
+   media.setAttribute('sandbox','allow-scripts allow-same-origin allow-presentation');
    media.allowFullscreen=true;
    media.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
    media.referrerPolicy='strict-origin-when-cross-origin';
