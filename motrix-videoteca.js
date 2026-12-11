@@ -96,10 +96,42 @@ function openVideoGallery(entries,control,mount){
  const expand=document.createElement('button');
  expand.type='button';
  expand.textContent='Ampliar video';
- expand.onclick=()=>{
-  const expanded=dialog.classList.toggle('video-player-expanded');
+ expand.setAttribute('aria-pressed','false');
+ function setExpanded(expanded){
+  dialog.classList.toggle('video-player-expanded',expanded);
   expand.textContent=expanded?'Reducir video':'Ampliar video';
   expand.setAttribute('aria-pressed',String(expanded));
+ }
+ function syncFullscreen(){
+  if(document.fullscreenElement===dialog)return;
+  document.removeEventListener('fullscreenchange',syncFullscreen);
+  setExpanded(false);
+ }
+ function closeExpanded(){
+  if(document.fullscreenElement===dialog){
+   document.exitFullscreen().catch(()=>{});
+   return;
+  }
+  if(dialog.hasAttribute('popover'))dialog.hidePopover();
+  dialog.removeAttribute('popover');
+  setExpanded(false);
+  expand.focus({preventScroll:true});
+ }
+ expand.onclick=async()=>{
+  if(dialog.classList.contains('video-player-expanded')){closeExpanded();return;}
+  setExpanded(true);
+  if(dialog.requestFullscreen){
+   try{
+    await dialog.requestFullscreen();
+    document.addEventListener('fullscreenchange',syncFullscreen);
+    return;
+   }catch{}
+  }
+  if(mount&&dialog.showPopover){
+   dialog.setAttribute('popover','manual');
+   try{dialog.showPopover();}catch{dialog.removeAttribute('popover');}
+  }
+  expand.focus({preventScroll:true});
  };
  const reload=document.createElement('button');
  reload.type='button';
@@ -189,7 +221,7 @@ function openVideoGallery(entries,control,mount){
   surface.addEventListener('pointercancel',()=>{start=null});
  }
  dialog.addEventListener('keydown',event=>{
-  if(event.key==='Escape'&&dialog.classList.contains('video-player-expanded')){
+  if(event.key==='Escape'&&dialog.classList.contains('video-player-expanded')&&document.fullscreenElement!==dialog){
    event.preventDefault();
    expand.click();
    return;
@@ -300,6 +332,16 @@ function ensureVideoStyles(){
  .video-carousel .video-swipe-navigation span,.video-dialog .video-swipe-navigation span{font-size:.78rem}
  .video-carousel .video-swipe-navigation button,.video-dialog .video-swipe-navigation button{font-size:.78rem;white-space:nowrap}
 }
+.video-carousel.video-player-expanded,.video-dialog.video-player-expanded[open]{
+ position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr);
+ width:100%;max-width:none;height:100%;height:100dvh;max-height:none;margin:0;
+ border:0;border-radius:0;box-sizing:border-box;background:#000;overflow:hidden;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.video-player-expanded .video-dialog-toolbar,.video-player-expanded .video-player-tools button:not([aria-pressed=true]){display:none}
+.video-player-expanded .video-player-tools{grid-row:1;justify-content:flex-end;padding:4px 10px}
+.video-player-expanded .video-gallery-viewport{grid-row:2;width:100%;height:100%;min-height:0;aspect-ratio:auto;max-height:none;max-width:none}
+
 `;
     document.head.append(styles);
   }
