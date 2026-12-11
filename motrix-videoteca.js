@@ -97,10 +97,21 @@ function openVideoGallery(entries,control,mount){
  expand.type='button';
  expand.textContent='Ampliar video';
  expand.setAttribute('aria-pressed','false');
+ const mobilePortrait=matchMedia('(max-width: 700px) and (orientation: portrait)');
+ const turn=document.createElement('button');
+ turn.type='button';
+ turn.className='video-turn-button';
+ function setHorizontal(horizontal){
+  dialog.classList.toggle('video-player-horizontal',horizontal);
+  turn.textContent=horizontal?'Vista vertical':'Vista horizontal';
+ }
+ turn.textContent='Vista horizontal';
+ turn.onclick=()=>setHorizontal(!dialog.classList.contains('video-player-horizontal'));
  function setExpanded(expanded){
   dialog.classList.toggle('video-player-expanded',expanded);
   expand.textContent=expanded?'Reducir video':'Ampliar video';
   expand.setAttribute('aria-pressed',String(expanded));
+  if(!expanded)setHorizontal(false);
  }
  function syncFullscreen(){
   if(document.fullscreenElement===dialog)return;
@@ -120,7 +131,8 @@ function openVideoGallery(entries,control,mount){
  expand.onclick=async()=>{
   if(dialog.classList.contains('video-player-expanded')){closeExpanded();return;}
   setExpanded(true);
-  if(dialog.requestFullscreen){
+  if(mobilePortrait.matches&&!entries[current].vertical)setHorizontal(true);
+  if(!mobilePortrait.matches&&dialog.requestFullscreen){
    try{
     await dialog.requestFullscreen();
     document.addEventListener('fullscreenchange',syncFullscreen);
@@ -141,7 +153,7 @@ function openVideoGallery(entries,control,mount){
  const alternate=document.createElement('button');
  alternate.type='button';
  alternate.onclick=()=>{alternateActive=!alternateActive;show();};
- tools.append(expand,reload,alternate);
+ tools.append(expand,turn,reload,alternate);
  const navigation=document.createElement('div');
  navigation.className='video-dialog-toolbar video-swipe-navigation';
 
@@ -239,7 +251,7 @@ function openVideoGallery(entries,control,mount){
  },{once:true});
  toolbar.append(heading);
  if(!mount)toolbar.append(close);
- dialog.append(toolbar,viewport,tools,navigation);
+ dialog.append(toolbar,tools,viewport,navigation);
  if(mount){
   mount.replaceChildren(dialog);
   return;
@@ -323,12 +335,12 @@ function ensureVideoStyles(){
 .video-carousel .video-swipe-navigation,.video-dialog .video-swipe-navigation{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px;touch-action:pan-y;user-select:none}
 .video-swipe-navigation span{text-align:center;min-width:0;color:#fff}
 .video-carousel .video-swipe-navigation[hidden],.video-dialog .video-swipe-navigation[hidden]{display:none}
-.video-dialog[open],.video-carousel.video-player-expanded{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto}
+.video-dialog[open],.video-carousel.video-player-expanded{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto}
 .video-carousel.video-player-expanded{position:fixed;inset:0;width:100%;height:100%;height:100dvh;z-index:10010;margin:0;border-radius:0;padding-bottom:env(safe-area-inset-bottom);box-sizing:border-box}
 .video-carousel.video-player-expanded .video-gallery-viewport{height:100%;aspect-ratio:auto;max-height:none;max-width:none;min-height:0}
 @media(max-width:640px){
  .video-carousel:not(.video-player-expanded) .video-gallery-viewport.video-drive{aspect-ratio:auto;min-height:360px;height:clamp(360px, 60svh, 540px);max-height:none}
- .video-dialog[open],.video-carousel.video-player-expanded{grid-template-rows:auto minmax(235px,1fr) auto auto;overflow-y:auto}
+ .video-dialog[open],.video-carousel.video-player-expanded{grid-template-rows:auto auto minmax(235px,1fr) auto;overflow-y:auto}
  .video-carousel .video-swipe-navigation span,.video-dialog .video-swipe-navigation span{font-size:.78rem}
  .video-carousel .video-swipe-navigation button,.video-dialog .video-swipe-navigation button{font-size:.78rem;white-space:nowrap}
 }
@@ -341,6 +353,16 @@ function ensureVideoStyles(){
 .video-player-expanded .video-dialog-toolbar,.video-player-expanded .video-player-tools button:not([aria-pressed=true]){display:none}
 .video-player-expanded .video-player-tools{grid-row:1;justify-content:flex-end;padding:4px 10px}
 .video-player-expanded .video-gallery-viewport{grid-row:2;width:100%;height:100%;min-height:0;aspect-ratio:auto;max-height:none;max-width:none}
+
+.video-player-tools .video-turn-button{display:none}
+@media(max-width:700px) and (orientation:portrait){
+ .video-player-expanded .video-player-tools button.video-turn-button:not([hidden]){display:inline-block}
+ .video-carousel.video-player-expanded.video-player-horizontal,
+ .video-dialog.video-player-expanded.video-player-horizontal[open]{
+  inset:50% auto auto 50%;transform:translate(-50%,-50%) rotate(90deg);
+  width:100dvh;height:100dvw;padding:0;
+ }
+}
 
 `;
     document.head.append(styles);
